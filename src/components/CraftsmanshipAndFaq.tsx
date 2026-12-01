@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { FAQ_CATEGORIES } from '../data/catalog';
+
+interface CraftsmanshipAndFaqProps {
+  onOpenCustomCraft?: () => void;
+}
+
+export function CraftsmanshipAndFaq({ onOpenCustomCraft: _onOpenCustomCraft }: CraftsmanshipAndFaqProps) {
+  const [activeCategoryId, setActiveCategoryId] = useState(FAQ_CATEGORIES[0].id);
+  const [openQuestion, setOpenQuestion] = useState<string | null>(
+    FAQ_CATEGORIES[0].items[0].question
+  );
+
+  const activeCategory =
+    FAQ_CATEGORIES.find((c) => c.id === activeCategoryId) || FAQ_CATEGORIES[0];
+
+  const handleCategoryChange = (categoryId: string) => {
+    setActiveCategoryId(categoryId);
+    const nextCat = FAQ_CATEGORIES.find((c) => c.id === categoryId);
+    setOpenQuestion(nextCat?.items[0]?.question ?? null);
+  };
+
+  return (
+    <>
+
+      {/* Editorial FAQ Section */}
+      <section
+        id="faq"
+        className="py-14 lg:py-20 bg-[#F2EFEA]/65 border-t border-[#E6E2DA]"
+      >
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+            {/* Left Column: Heading & Topic Navigation */}
+            <div className="lg:col-span-4">
+              <p className="text-xs font-medium tracking-[0.08em] text-[#244237] mb-2">
+                Answers, Quietly Crafted
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#1A1D1B] mb-3">
+                FAQ
+              </h2>
+              <p className="text-[15px] text-[#4E5551] leading-relaxed mb-8">
+                Delivery windows, custom sizing, warranty, and how to reach our studio when something needs a human.
+              </p>
+
+              <nav aria-label="FAQ topics" className="space-y-0.5 mb-8">
+                {FAQ_CATEGORIES.map((category) => {
+                  const isActive = category.id === activeCategory.id;
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() => handleCategoryChange(category.id)}
+                      className={`w-full text-left py-3 px-1 border-b text-sm transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-[#244237] text-[#1A1D1B] font-semibold'
+                          : 'border-[#E6E2DA] text-[#6C736F] hover:text-[#1A1D1B] font-medium'
+                      }`}
+                    >
+                      {category.label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="text-sm">
+                <p className="text-[#6C736F] mb-1">Need personal assistance?</p>
+                <a
+                  href="mailto:studio@aswaninteriors.com"
+                  className="font-medium text-[#1A1D1B] underline underline-offset-4 decoration-[#244237]/50 hover:text-[#244237] transition-colors"
+                >
+                  studio@aswaninteriors.com
+                </a>
+              </div>
+            </div>
+
+            {/* Right Column: Hairline Accordion List */}
+            <div className="lg:col-span-8">
+              <div className="bg-white rounded-2xl border border-[#E6E2DA] divide-y divide-[#E6E2DA] px-6 sm:px-8">
+                {activeCategory.items.map((item) => {
+                  const isOpen = openQuestion === item.question;
+                  return (
+                    <div key={item.question} className="py-5 sm:py-6">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenQuestion(isOpen ? null : item.question)
+                        }
+                        aria-expanded={isOpen}
+                        className="w-full flex items-center justify-between gap-6 text-left cursor-pointer"
+                      >
+                        <span className="text-[16px] sm:text-[17px] font-medium text-[#1A1D1B] leading-snug">
+                          {item.question}
+                        </span>
+                        <ChevronDown
+                          className={`w-5 h-5 text-[#4E5551] shrink-0 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-[#244237]' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div className="pt-3.5 pr-8 text-[15px] text-[#4E5551] leading-relaxed">
+                          {item.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

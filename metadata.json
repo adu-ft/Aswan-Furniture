@@ -1,0 +1,6 @@
+{
+  "name": "Aaranya Living",
+  "description": "Handcrafted solid-wood furniture storefront featuring Sheesham and Teak collections, interactive room styling, and bespoke customization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,312 @@
+import { ArrowUp, Mail, Phone, Ruler } from 'lucide-react';
+import { IMAGES, type RoomCategory } from '../data/catalog';
+
+interface FooterProps {
+  onSelectRoom: (room: RoomCategory | 'All') => void;
+  onOpenCustomCraft: () => void;
+  onShowToast: (message: string) => void;
+}
+
+export function Footer({
+  onSelectRoom,
+  onOpenCustomCraft,
+  onShowToast,
+}: FooterProps) {
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleRoomLink = (room: RoomCategory) => {
+    onSelectRoom(room);
+    scrollTo('catalog');
+  };
+
+  return (
+    <footer className="bg-[#EFECE6] border-t border-[#DFDAD0] text-[#1A1D1B]">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-14 pb-10">
+        {/* Top Row: Brand & 4 Navigation Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#DDD8CE]">
+          {/* Brand & Direct Studio Actions */}
+          <div className="lg:col-span-4 space-y-5">
+            <div>
+              <img
+                src={IMAGES.brandLockup}
+                alt="Aswan Furniture & Interiors — Custom Design. Perfectly Yours."
+                referrerPolicy="no-referrer"
+                className="w-[220px] sm:w-[240px] h-auto mix-blend-multiply -ml-2 select-none"
+              />
+              <p className="text-sm text-[#4E5551] leading-relaxed mt-3 max-w-sm">
+                Handcrafted solid-wood furniture &amp; bespoke interiors for modern Indian homes. Seasoned timbers, enduring joinery, delivered with care.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href="tel:+917670923369"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors tabular-nums"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#244237]" />
+                +91 76709 23369
+              </a>
+              <a
+                href="mailto:studio@aswaninteriors.com"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#244237]" />
+                Email Studio
+              </a>
+              <button
+                type="button"
+                onClick={onOpenCustomCraft}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#244237] hover:bg-[#1B332A] text-white text-xs font-medium transition-colors cursor-pointer"
+              >
+                <Ruler className="w-3.5 h-3.5" />
+                Custom Consult
+              </button>
+            </div>
+          </div>
+
+          {/* Company */}
+          <div className="lg:col-span-2">
+            <h3 className="font-sans text-xs font-semibold tracking-[0.08em] text-[#6C736F] mb-4">
+              Company
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#4E5551]">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Home
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('shop-the-room')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Shop the Room
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('about')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Our Manufacturing Unit
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onShowToast('Showroom visits are open Mon–Sat, 10 AM – 7 PM in Jubilee Hills, Hyderabad.')
+                  }
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Visit Hyderabad Studio
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Shop */}
+          <div className="lg:col-span-2">
+            <h3 className="font-sans text-xs font-semibold tracking-[0.08em] text-[#6C736F] mb-4">
+              Shop
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#4E5551]">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleRoomLink('Living')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Living
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleRoomLink('Bedroom')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Bedroom
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleRoomLink('Storage')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Storage
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => handleRoomLink('Dining')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Dining
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Support */}
+          <div className="lg:col-span-2">
+            <h3 className="font-sans text-xs font-semibold tracking-[0.08em] text-[#6C736F] mb-4">
+              Support
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#4E5551]">
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenCustomCraft}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Customise Your Product
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('faq')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  FAQs
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onShowToast('Track any order by emailing your order number to studio@aswaninteriors.com.')
+                  }
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Track Order
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('faq')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Shipping &amp; Care
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Policies */}
+          <div className="lg:col-span-2">
+            <h3 className="font-sans text-xs font-semibold tracking-[0.08em] text-[#6C736F] mb-4">
+              Policies
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#4E5551]">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('faq')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  5-Year Warranty
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('faq')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Return &amp; Refund Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('faq')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Payment &amp; EMI Terms
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('faq')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  GST Invoice Policy
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Middle Row: Heritage, Registered Office & ISO Certification */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-9 border-b border-[#DDD8CE]">
+          <div>
+            <p className="font-serif text-lg font-medium text-[#1A1D1B] mb-1.5">
+              Proudly Handcrafted in India
+            </p>
+            <p className="text-xs text-[#4E5551] leading-relaxed">
+              Supporting family-run woodworking ateliers across Jodhpur and Telangana while preserving heirloom timber joinery.
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold tracking-[0.06em] text-[#6C736F] mb-1.5">
+              Registered Office
+            </p>
+            <p className="text-sm font-medium text-[#1A1D1B]">
+              A Furniture Tales India Pvt Ltd Studio
+            </p>
+            <p className="text-xs text-[#4E5551] leading-relaxed mt-1">
+              2nd Floor, Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033 · CIN U47591TS2026PTC220497
+            </p>
+          </div>
+
+          <div className="flex items-start md:justify-end">
+            <div className="bg-white rounded-xl border border-[#DDD8CE] px-4 py-3 text-left">
+              <p className="text-xs font-semibold text-[#244237]">
+                ISO 9001:2015 Certified Quality
+              </p>
+              <p className="text-[11px] text-[#6C736F] mt-0.5">
+                Kiln-seasoned moisture verification &amp; structural load tested
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Row: Payments, Copyright & Back to Top */}
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6C736F]">
+            <span>© 2026 Aswan Furniture &amp; Interiors. All rights reserved.</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-medium text-[#4E5551]">
+              Visa · Mastercard · RuPay · UPI · Net Banking
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Back to top"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors cursor-pointer"
+          >
+            Back to top
+            <ArrowUp className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </footer>
+  );
+}
