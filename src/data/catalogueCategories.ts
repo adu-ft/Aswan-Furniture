@@ -1,4 +1,5 @@
 import type { Product, RoomCategory } from './catalog';
+import { NAV_CATEGORIES, type NavGroup } from './navigation';
 
 export type CatalogueCategoryId =
   | 'all'
@@ -68,6 +69,25 @@ export const CATALOGUE_CATEGORIES: CatalogueCategoryMeta[] = [
   },
 ];
 
+const getNavGroupsForRoom = (room: RoomCategory): NavGroup[] =>
+  NAV_CATEGORIES.find((category) => category.id === room)?.columns.flatMap(
+    (column) => column.groups
+  ) ?? [];
+
+export const CATALOGUE_SUBCATEGORY_GROUPS: Record<CatalogueCategoryId, NavGroup[]> = {
+  all: [],
+  sofa: getNavGroupsForRoom('Living'),
+  beds: getNavGroupsForRoom('Bedroom'),
+  dining: getNavGroupsForRoom('Dining'),
+  'tv-unit': getNavGroupsForRoom('Storage'),
+  'coffee-table': [
+    {
+      heading: 'TABLES',
+      items: ['Center Table', 'Coffee Table', 'Side Table'],
+    },
+  ],
+};
+
 export const TRENDING_DISPLAY_ORDER = [
   'zenvora-walnut-sofa',
   'nimbus-dining-set',
@@ -104,6 +124,34 @@ export function matchesCatalogueCategory(
     default:
       return true;
   }
+}
+
+export function matchesCatalogueSubcategory(
+  product: Product,
+  subcategory: string | null
+): boolean {
+  if (!subcategory) return true;
+  const subLower = subcategory.toLowerCase();
+
+  if (product.subcategories.some((s) => s.toLowerCase() === subLower)) {
+    return true;
+  }
+
+  const idAndName = `${product.id} ${product.name}`.toLowerCase();
+  if (
+    subLower === 'coffee table' &&
+    (idAndName.includes('coffee') || idAndName.includes('center table'))
+  ) {
+    return true;
+  }
+  if (subLower === 'center table' && idAndName.includes('center table')) {
+    return true;
+  }
+  if (subLower === 'side table' && idAndName.includes('side table')) {
+    return true;
+  }
+
+  return false;
 }
 
 export function roomToCatalogueCategory(room: RoomCategory | 'All'): CatalogueCategoryId {

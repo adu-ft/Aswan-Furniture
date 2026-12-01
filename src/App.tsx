@@ -56,6 +56,7 @@ export default function App() {
   const [catalogueCategory, setCatalogueCategory] = useState<CatalogueCategoryId | null>(() =>
     getProductFromHash() ? null : getCatalogueFromHash()
   );
+  const [catalogueSubcategory, setCatalogueSubcategory] = useState<string | null>(null);
   const [returnCatalogueCategory, setReturnCatalogueCategory] =
     useState<CatalogueCategoryId | null>(null);
   const [isBagOpen, setIsBagOpen] = useState(false);
@@ -125,6 +126,7 @@ export default function App() {
     setSelectedProduct(null);
     setReturnCatalogueCategory(null);
     setCatalogueCategory(category);
+    setCatalogueSubcategory(null);
     const targetHash = `#catalogue/${category}`;
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash);
@@ -134,6 +136,7 @@ export default function App() {
 
   const closeCataloguePage = () => {
     setCatalogueCategory(null);
+    setCatalogueSubcategory(null);
     setReturnCatalogueCategory(null);
     if (window.location.hash.startsWith('#catalogue')) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
@@ -175,15 +178,17 @@ export default function App() {
     setSelectedProduct(null);
     setReturnCatalogueCategory(null);
 
-    if (catalogueCategory && room !== 'All' && !subcategory) {
+    if (catalogueCategory && room !== 'All') {
       const nextCat = roomToCatalogueCategory(room);
       setCatalogueCategory(nextCat);
+      setCatalogueSubcategory(subcategory ?? null);
       window.history.pushState(null, '', `#catalogue/${nextCat}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     setCatalogueCategory(null);
+    setCatalogueSubcategory(null);
     if (
       window.location.hash.startsWith('#product/') ||
       window.location.hash.startsWith('#catalogue')
@@ -387,6 +392,7 @@ export default function App() {
           <CatalogPage
             products={PRODUCTS}
             initialCategory={catalogueCategory}
+            initialSubcategory={catalogueSubcategory}
             wishlistIds={wishlistIds}
             onBackHome={closeCataloguePage}
             onChangeCategory={(nextCat) => {
@@ -396,6 +402,7 @@ export default function App() {
                 window.history.replaceState(null, '', nextHash);
               }
             }}
+            onChangeSubcategory={setCatalogueSubcategory}
             onSelectProduct={openProductPage}
             onToggleWishlist={handleToggleWishlist}
             onQuickAdd={handleQuickAdd}

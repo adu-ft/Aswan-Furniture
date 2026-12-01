@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ChevronDown,
   ChevronRight,
   Heart,
   PenLine,
@@ -14,8 +15,10 @@ import {
 import { formatINR, type Product } from '../data/catalog';
 import {
   CATALOGUE_CATEGORIES,
+  CATALOGUE_SUBCATEGORY_GROUPS,
   getProductCategoryLabel,
   matchesCatalogueCategory,
+  matchesCatalogueSubcategory,
   TRENDING_DISPLAY_ORDER,
   type CatalogueCategoryId,
 } from '../data/catalogueCategories';
@@ -25,9 +28,11 @@ import { ResilientImage } from './ResilientImage';
 interface CatalogPageProps {
   products: Product[];
   initialCategory: CatalogueCategoryId;
+  initialSubcategory?: string | null;
   wishlistIds: string[];
   onBackHome: () => void;
   onChangeCategory: (category: CatalogueCategoryId) => void;
+  onChangeSubcategory?: (subcategory: string | null) => void;
   onSelectProduct: (product: Product) => void;
   onToggleWishlist: (productId: string) => void;
   onQuickAdd: (product: Product) => void;
@@ -60,15 +65,21 @@ const FINISH_FILTERS = [
 export function CatalogPage({
   products,
   initialCategory,
+  initialSubcategory = null,
   wishlistIds,
   onBackHome,
   onChangeCategory,
+  onChangeSubcategory,
   onSelectProduct,
   onToggleWishlist,
   onQuickAdd,
   onOpenCustomCraft,
 }: CatalogPageProps) {
   const [activeCategory, setActiveCategory] = useState<CatalogueCategoryId>(initialCategory);
+  const [activeSubcategory, setActiveSubcategory] = useState<string | null>(initialSubcategory);
+  const [expandedCategories, setExpandedCategories] = useState<CatalogueCategoryId[]>(() =>
+    initialCategory !== 'all' ? [initialCategory] : []
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedWoods, setSelectedWoods] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<PriceRangeId>('all');
@@ -78,11 +89,48 @@ export function CatalogPage({
 
   useEffect(() => {
     setActiveCategory(initialCategory);
+    if (initialCategory !== 'all') {
+      setExpandedCategories((prev) =>
+        prev.includes(initialCategory) ? prev : [...prev, initialCategory]
+      );
+    }
   }, [initialCategory]);
+
+  useEffect(() => {
+    setActiveSubcategory(initialSubcategory ?? null);
+  }, [initialSubcategory]);
 
   const handleCategorySelect = (catId: CatalogueCategoryId) => {
     setActiveCategory(catId);
+    setActiveSubcategory(null);
     onChangeCategory(catId);
+    onChangeSubcategory?.(null);
+    if (catId !== 'all') {
+      setExpandedCategories((prev) => (prev.includes(catId) ? prev : [...prev, catId]));
+    }
+  };
+
+  const handleSubcategorySelect = (catId: CatalogueCategoryId, subLabel: string) => {
+    const isSameSelection = activeCategory === catId && activeSubcategory === subLabel;
+    if (isSameSelection) {
+      setActiveSubcategory(null);
+      onChangeSubcategory?.(null);
+      return;
+    }
+
+    if (activeCategory !== catId) {
+      setActiveCategory(catId);
+      onChangeCategory(catId);
+    }
+    setActiveSubcategory(subLabel);
+    onChangeSubcategory?.(subLabel);
+    setExpandedCategories((prev) => (prev.includes(catId) ? prev : [...prev, catId]));
+  };
+
+  const toggleCategoryExpand = (catId: CatalogueCategoryId) => {
+    setExpandedCategories((prev) =>
+      prev.includes(catId) ? prev.filter((id) => id !== catId) : [...prev, catId]
+    );
   };
 
   const toggleWood = (woodId: string) => {
@@ -97,6 +145,8 @@ export function CatalogPage({
     setPriceRange('all');
     setSelectedFinish(null);
     setSortBy('featured');
+    setActiveSubcategory(null);
+    onChangeSubcategory?.(null);
     handleCategorySelect('all');
   };
 
@@ -119,11 +169,27 @@ export function CatalogPage({
     return counts;
   }, [products]);
 
+  const subcategoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const cat of CATALOGUE_CATEGORIES) {
+      const groups = CATALOGUE_SUBCATEGORY_GROUPS[cat.id];
+      for (const group of groups) {
+        for (const item of group.items) {
+          counts[`${cat.id}::${item}`] = products.filter(
+            (p) => matchesCatalogueCategory(p, cat.id) && matchesCatalogueSubcategory(p, item)
+          ).length;
+        }
+      }
+    }
+    return counts;
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     const matched = products.filter((product) => {
       if (!matchesCatalogueCategory(product, activeCategory)) return false;
+      if (!matchesCatalogueSubcategory(product, activeSubcategory)) return false;
 
       if (query) {
         const haystack = [
@@ -178,9 +244,19 @@ export function CatalogPage({
       const idxB = TRENDING_DISPLAY_ORDER.indexOf(b.id);
       return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
     });
-  }, [products, activeCategory, searchQuery, selectedWoods, priceRange, selectedFinish, sortBy]);
+  }, [
+    products,
+    activeCategory,
+    activeSubcategory,
+    searchQuery,
+    selectedWoods,
+    priceRange,
+    selectedFinish,
+    sortBy,
+  ]);
 
   const activeFilterCount =
+    (activeSubcategory ? 1 : 0) +
     (searchQuery.trim() ? 1 : 0) +
     selectedWoods.length +
     (priceRange !== 'all' ? 1 : 0) +
@@ -219,37 +295,133 @@ export function CatalogPage({
         </div>
       </div>
 
-      {/* Category List */}
+      {/* Category & Subcategory List */}
       <div className="pt-5 border-t border-[#F0ECE4]">
-        <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5C635F] mb-3">
-          Category
-        </p>
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5C635F]">
+            Category
+          </p>
+          {activeSubcategory && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSubcategory(null);
+                onChangeSubcategory?.(null);
+              }}
+              className="text-[11px] font-medium text-[#244237] hover:text-[#1B332A] cursor-pointer"
+            >
+              Clear sub
+            </button>
+          )}
+        </div>
         <div className="space-y-1.5">
           {CATALOGUE_CATEGORIES.map((cat) => {
             const isSelected = activeCategory === cat.id;
+            const subGroups = CATALOGUE_SUBCATEGORY_GROUPS[cat.id];
+            const hasSubs = subGroups.length > 0;
+            const isExpanded = hasSubs && expandedCategories.includes(cat.id);
+
             return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  handleCategorySelect(cat.id);
-                  setMobileFiltersOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13.5px] font-medium transition-all cursor-pointer border ${
-                  isSelected
-                    ? 'bg-[#1A1D1B] text-white border-[#1A1D1B] shadow-2xs'
-                    : 'bg-white text-[#333333] border-[#E6E2DA] hover:border-[#244237]/45 hover:bg-[#FAF9F7]'
-                }`}
-              >
-                <span className="truncate">{cat.sidebarLabel}</span>
-                <span
-                  className={`text-[12px] font-semibold tabular-nums ml-2 ${
-                    isSelected ? 'text-[#D6E4DD]' : 'text-[#6C736F]'
+              <div key={cat.id}>
+                <div
+                  className={`flex items-center rounded-xl transition-all border ${
+                    isSelected
+                      ? 'bg-[#1A1D1B] text-white border-[#1A1D1B] shadow-2xs'
+                      : 'bg-white text-[#333333] border-[#E6E2DA] hover:border-[#244237]/45 hover:bg-[#FAF9F7]'
                   }`}
                 >
-                  {categoryCounts[cat.id]}
-                </span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleCategorySelect(cat.id);
+                      if (!hasSubs) {
+                        setMobileFiltersOpen(false);
+                      }
+                    }}
+                    className={`flex-1 min-w-0 flex items-center justify-between py-2.5 pl-3.5 text-[13.5px] font-medium cursor-pointer text-left ${
+                      hasSubs ? 'pr-1.5' : 'pr-3.5'
+                    }`}
+                  >
+                    <span className="truncate">{cat.sidebarLabel}</span>
+                    <span
+                      className={`text-[12px] font-semibold tabular-nums ml-2 shrink-0 ${
+                        isSelected ? 'text-[#D6E4DD]' : 'text-[#6C736F]'
+                      }`}
+                    >
+                      {categoryCounts[cat.id]}
+                    </span>
+                  </button>
+
+                  {hasSubs && (
+                    <button
+                      type="button"
+                      onClick={() => toggleCategoryExpand(cat.id)}
+                      aria-expanded={isExpanded}
+                      aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${cat.sidebarLabel} subcategories`}
+                      className={`px-2 py-2.5 mr-0.5 rounded-r-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                        isSelected
+                          ? 'text-[#D6E4DD] hover:text-white'
+                          : 'text-[#6C736F] hover:text-[#1A1D1B]'
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  )}
+                </div>
+
+                {isExpanded && (
+                  <div className="mt-2 mb-1.5 ml-2.5 pl-3 border-l-2 border-[#E6E2DA] space-y-3">
+                    {subGroups.map((group) => (
+                      <div key={`${cat.id}-${group.heading}`}>
+                        <p className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#7D837F] mb-1 px-1.5">
+                          {group.heading}
+                        </p>
+                        <div className="space-y-0.5">
+                          {group.items.map((subLabel) => {
+                            const isSubSelected =
+                              activeCategory === cat.id && activeSubcategory === subLabel;
+                            const count = subcategoryCounts[`${cat.id}::${subLabel}`] ?? 0;
+
+                            return (
+                              <button
+                                key={`${cat.id}-${group.heading}-${subLabel}`}
+                                type="button"
+                                onClick={() => {
+                                  handleSubcategorySelect(cat.id, subLabel);
+                                  setMobileFiltersOpen(false);
+                                }}
+                                aria-pressed={isSubSelected}
+                                className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-left text-[12.5px] transition-colors cursor-pointer ${
+                                  isSubSelected
+                                    ? 'bg-[#EBF1EE] text-[#244237] font-semibold'
+                                    : 'text-[#4E5551] hover:bg-[#F5F3EF] hover:text-[#1A1D1B]'
+                                }`}
+                              >
+                                <span className="truncate">{subLabel}</span>
+                                <span
+                                  className={`text-[11px] tabular-nums shrink-0 ${
+                                    isSubSelected
+                                      ? 'text-[#244237] font-semibold'
+                                      : count > 0
+                                        ? 'text-[#7D837F]'
+                                        : 'text-[#B8B1A5]'
+                                  }`}
+                                >
+                                  {count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -373,9 +545,28 @@ export function CatalogPage({
             {activeCategory !== 'all' && (
               <>
                 <ChevronRight className="w-3.5 h-3.5 text-[#B8B1A5]" />
-                <span className="text-[#1A1D1B] font-semibold">
-                  {activeCategoryMeta.sidebarLabel}
-                </span>
+                {activeSubcategory ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSubcategory(null);
+                      onChangeSubcategory?.(null);
+                    }}
+                    className="hover:text-[#1A1D1B] cursor-pointer transition-colors"
+                  >
+                    {activeCategoryMeta.sidebarLabel}
+                  </button>
+                ) : (
+                  <span className="text-[#1A1D1B] font-semibold">
+                    {activeCategoryMeta.sidebarLabel}
+                  </span>
+                )}
+              </>
+            )}
+            {activeSubcategory && (
+              <>
+                <ChevronRight className="w-3.5 h-3.5 text-[#B8B1A5]" />
+                <span className="text-[#1A1D1B] font-semibold">{activeSubcategory}</span>
               </>
             )}
           </div>
@@ -411,7 +602,7 @@ export function CatalogPage({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-[268px_minmax(0,1fr)] gap-6 items-start">
           {/* Left Sticky Sidebar (Desktop) */}
-          <aside className="hidden lg:block bg-white rounded-2xl border border-[#E6E2DA] p-5 sticky top-[96px]">
+          <aside className="hidden lg:block bg-white rounded-2xl border border-[#E6E2DA] p-5 sticky top-[96px] max-h-[calc(100vh-116px)] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#F0ECE4]">
               <div className="flex items-center gap-2 text-[#1A1D1B]">
                 <SlidersHorizontal className="w-4 h-4 text-[#244237]" />
@@ -474,13 +665,28 @@ export function CatalogPage({
                     )}
                   </button>
 
-                  <p className="text-[13.5px] text-[#5C635F]">
-                    Showing{' '}
-                    <span className="font-semibold text-[#1A1D1B] tabular-nums">
-                      {filteredProducts.length}
-                    </span>{' '}
-                    handcrafted {filteredProducts.length === 1 ? 'piece' : 'pieces'}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[13.5px] text-[#5C635F]">
+                      Showing{' '}
+                      <span className="font-semibold text-[#1A1D1B] tabular-nums">
+                        {filteredProducts.length}
+                      </span>{' '}
+                      handcrafted {filteredProducts.length === 1 ? 'piece' : 'pieces'}
+                    </p>
+                    {activeSubcategory && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveSubcategory(null);
+                          onChangeSubcategory?.(null);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF1EE] text-[#244237] text-[12px] font-semibold hover:bg-[#DDE7E2] transition-colors cursor-pointer"
+                      >
+                        {activeSubcategory}
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2.5 ml-auto">
@@ -526,7 +732,9 @@ export function CatalogPage({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onOpenCustomCraft(activeCategoryMeta.sidebarLabel)}
+                    onClick={() =>
+                      onOpenCustomCraft(activeSubcategory ?? activeCategoryMeta.sidebarLabel)
+                    }
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E6E2DA] bg-white hover:bg-[#F5F3EF] text-[#1A1D1B] text-[14px] font-medium transition-colors cursor-pointer"
                   >
                     <PenLine className="w-4 h-4 text-[#244237]" />
