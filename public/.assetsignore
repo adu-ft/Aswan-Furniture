@@ -1,0 +1,3 @@
+# Exclude unused chat upload attachments from Cloudflare Workers asset uploads
+assets/aistudio/
+
