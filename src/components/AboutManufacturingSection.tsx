@@ -148,18 +148,20 @@ export function AboutManufacturingSection({
               <Palette className="w-4 h-4" />
               Custom Order
             </button>
-            <button
-              type="button"
+            <a
+              href="https://wa.me/917075485430?text=Hello%20Aswan%20Workshop%2C%20I%20would%20like%20to%20enquire%20about%20a%20custom%20order%20or%20workshop%20video%20tour."
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() =>
                 onShowToast(
-                  'Workshop Floor Desk: Call or WhatsApp +91 76709 23369 (Mon–Sat, 9 AM – 7 PM) for live workshop video tours.'
+                  'Workshop Floor Desk: Call or WhatsApp +91 70754 85430 (Mon–Sat, 9 AM – 7 PM) for live workshop video tours.'
                 )
               }
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#F2EFEA] text-[#1A1D1B] border border-[#DDD8CE] text-[13.5px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <WhatsAppSvg className="w-4 h-4 text-[#244237]" />
               WhatsApp Factory
-            </button>
+            </a>
           </div>
         </div>
 

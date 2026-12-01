@@ -75,14 +75,23 @@ export function CraftsmanshipAndFaq({ onOpenCustomCraft: _onOpenCustomCraft }: C
                 })}
               </nav>
 
-              <div className="text-sm">
-                <p className="text-[#6C736F] mb-1">Need personal assistance?</p>
-                <a
-                  href="mailto:studio@aswaninteriors.com"
-                  className="font-medium text-[#1A1D1B] underline underline-offset-4 decoration-[#244237]/50 hover:text-[#244237] transition-colors"
-                >
-                  studio@aswaninteriors.com
-                </a>
+              <div className="text-sm space-y-1">
+                <p className="text-[#6C736F]">Need personal assistance?</p>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a
+                    href="mailto:aswanfurniture82@gmail.com"
+                    className="font-medium text-[#1A1D1B] underline underline-offset-4 decoration-[#244237]/50 hover:text-[#244237] transition-colors"
+                  >
+                    aswanfurniture82@gmail.com
+                  </a>
+                  <span aria-hidden="true" className="text-[#B8B1A5]">·</span>
+                  <a
+                    href="tel:+917075485430"
+                    className="font-medium text-[#1A1D1B] hover:text-[#244237] transition-colors tabular-nums"
+                  >
+                    +91 70754 85430
+                  </a>
+                </div>
               </div>
             </div>
 

@@ -53,29 +53,31 @@ export function Footer({
 
             <div className="flex flex-wrap gap-2.5">
               <a
-                href="tel:+917670923369"
+                href="tel:+917075485430"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors tabular-nums"
               >
                 <PhoneSvg className="w-3.5 h-3.5 text-[#244237]" />
-                +91 76709 23369
+                +91 70754 85430
               </a>
               <a
-                href="mailto:studio@aswaninteriors.com"
+                href="mailto:aswanfurniture82@gmail.com"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors"
               >
                 <MailEnvelopeSvg className="w-3.5 h-3.5 text-[#244237]" />
-                Email Studio
+                aswanfurniture82@gmail.com
               </a>
-              <button
-                type="button"
+              <a
+                href="https://wa.me/917075485430?text=Hello%20Aswan%20Furniture%20%26%20Interiors%2C%20I%20would%20like%20to%20enquire%20about%20your%20furniture."
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() =>
-                  onShowToast('WhatsApp Concierge: +91 76709 23369 (Mon–Sat, 9 AM – 7 PM).')
+                  onShowToast('WhatsApp Concierge: +91 70754 85430 (Mon–Sat, 9 AM – 7 PM).')
                 }
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors cursor-pointer"
               >
                 <WhatsAppSvg className="w-3.5 h-3.5 text-[#244237]" />
                 WhatsApp
-              </button>
+              </a>
               <button
                 type="button"
                 onClick={onOpenCustomCraft}
@@ -207,7 +209,9 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() =>
-                    onShowToast('Track any order by emailing your order number to studio@aswaninteriors.com.')
+                    onShowToast(
+                      'Track any order by emailing aswanfurniture82@gmail.com or messaging +91 70754 85430 on WhatsApp.'
+                    )
                   }
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
