@@ -1,6 +1,17 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, MessageCircle, Palette } from 'lucide-react';
+import { Palette } from 'lucide-react';
 import { IMAGES } from '../data/catalog';
+import {
+  CarpenterSquareSketchSvg,
+  ChevronLeftSvg,
+  ChevronRightSvg,
+  HandSawSketchSvg,
+  MalletSketchSvg,
+  WhatsAppSvg,
+  WoodChiselSketchSvg,
+  WoodClampSketchSvg,
+  WoodRaspSketchSvg,
+} from './AtelierSvgs';
 import { ResilientImage } from './ResilientImage';
 
 interface AboutManufacturingSectionProps {
@@ -105,9 +116,17 @@ export function AboutManufacturingSection({
   return (
     <section
       id="about"
-      className="py-14 lg:py-20 bg-[#FAF9F7] border-t border-[#E6E2DA] font-redhat"
+      className="relative overflow-hidden py-14 lg:py-20 bg-[#FAF9F7] border-t border-[#E6E2DA] font-redhat"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+      {/* Subtle Background Woodworking Blueprint Sketches */}
+      <MalletSketchSvg className="pointer-events-none absolute hidden lg:block -left-2 top-[10%] h-28 w-28 -rotate-[18deg] text-[#244237]/[0.09]" />
+      <HandSawSketchSvg className="pointer-events-none absolute hidden xl:block left-[4%] bottom-[12%] h-16 w-28 -rotate-[8deg] text-[#9A7B4F]/[0.12]" />
+      <WoodChiselSketchSvg className="pointer-events-none absolute hidden lg:block right-[3%] top-[12%] h-24 w-11 -rotate-[12deg] text-[#244237]/[0.09]" />
+      <CarpenterSquareSketchSvg className="pointer-events-none absolute hidden lg:block right-[2%] bottom-[16%] h-24 w-24 rotate-[8deg] text-[#244237]/[0.09]" />
+      <WoodClampSketchSvg className="pointer-events-none absolute hidden 2xl:block left-[1.5%] top-[44%] h-24 w-[4.5rem] rotate-[6deg] text-[#244237]/[0.08]" />
+      <WoodRaspSketchSvg className="pointer-events-none absolute hidden 2xl:block right-[2.5%] top-[46%] h-16 w-8 -rotate-[14deg] text-[#9A7B4F]/[0.11]" />
+
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header Row: Title, Subtitle & Direct Factory Actions */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7 lg:mb-8">
           <div>
@@ -138,7 +157,7 @@ export function AboutManufacturingSection({
               }
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-[#F2EFEA] text-[#1A1D1B] border border-[#DDD8CE] text-[13.5px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4 text-[#244237]" />
+              <WhatsAppSvg className="w-4 h-4 text-[#244237]" />
               WhatsApp Factory
             </button>
           </div>
@@ -166,7 +185,7 @@ export function AboutManufacturingSection({
             aria-label="Previous workshop photo"
             className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-[#1A1D1B] shadow-[0_4px_16px_rgba(0,0,0,0.22)] flex items-center justify-center transition-all duration-150 cursor-pointer"
           >
-            <ChevronLeft className="w-5 h-5" strokeWidth={1.9} />
+            <ChevronLeftSvg className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </button>
 
           {/* Right Navigation Arrow */}
@@ -176,7 +195,7 @@ export function AboutManufacturingSection({
             aria-label="Next workshop photo"
             className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/90 hover:bg-white text-[#1A1D1B] shadow-[0_4px_16px_rgba(0,0,0,0.22)] flex items-center justify-center transition-all duration-150 cursor-pointer"
           >
-            <ChevronRight className="w-5 h-5" strokeWidth={1.9} />
+            <ChevronRightSvg className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </button>
 
           {/* Bottom Stage Caption, Progress Dots & Counter */}

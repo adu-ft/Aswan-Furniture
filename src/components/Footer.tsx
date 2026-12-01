@@ -1,5 +1,16 @@
-import { ArrowUp, Mail, Phone, Ruler } from 'lucide-react';
+import { ArrowUp, Ruler } from 'lucide-react';
 import { IMAGES, type RoomCategory } from '../data/catalog';
+import {
+  MailEnvelopeSvg,
+  MastercardBadgeSvg,
+  NetBankingBadgeSvg,
+  PhoneSvg,
+  RupayBadgeSvg,
+  SealCheckSvg,
+  UpiBadgeSvg,
+  VisaBadgeSvg,
+  WhatsAppSvg,
+} from './AtelierSvgs';
 
 interface FooterProps {
   onSelectRoom: (room: RoomCategory | 'All') => void;
@@ -45,16 +56,26 @@ export function Footer({
                 href="tel:+917670923369"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors tabular-nums"
               >
-                <Phone className="w-3.5 h-3.5 text-[#244237]" />
+                <PhoneSvg className="w-3.5 h-3.5 text-[#244237]" />
                 +91 76709 23369
               </a>
               <a
                 href="mailto:studio@aswaninteriors.com"
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-[#244237]" />
+                <MailEnvelopeSvg className="w-3.5 h-3.5 text-[#244237]" />
                 Email Studio
               </a>
+              <button
+                type="button"
+                onClick={() =>
+                  onShowToast('WhatsApp Concierge: +91 76709 23369 (Mon–Sat, 9 AM – 7 PM).')
+                }
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors cursor-pointer"
+              >
+                <WhatsAppSvg className="w-3.5 h-3.5 text-[#244237]" />
+                WhatsApp
+              </button>
               <button
                 type="button"
                 onClick={onOpenCustomCraft}
@@ -275,25 +296,35 @@ export function Footer({
           </div>
 
           <div className="flex items-start md:justify-end">
-            <div className="bg-white rounded-xl border border-[#DDD8CE] px-4 py-3 text-left">
-              <p className="text-xs font-semibold text-[#244237]">
-                ISO 9001:2015 Certified Quality
-              </p>
-              <p className="text-[11px] text-[#6C736F] mt-0.5">
-                Kiln-seasoned moisture verification &amp; structural load tested
-              </p>
+            <div className="bg-white rounded-xl border border-[#DDD8CE] px-4 py-3 text-left flex items-start gap-2.5">
+              <SealCheckSvg className="w-5 h-5 text-[#244237] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold text-[#244237]">
+                  ISO 9001:2015 Certified Quality
+                </p>
+                <p className="text-[11px] text-[#6C736F] mt-0.5">
+                  Kiln-seasoned moisture verification &amp; structural load tested
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Bottom Row: Payments, Copyright & Back to Top */}
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6C736F]">
-            <span>© 2026 Aswan Furniture &amp; Interiors. All rights reserved.</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-medium text-[#4E5551]">
-              Visa · Mastercard · RuPay · UPI · Net Banking
+        <div className="pt-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+            <span className="text-xs text-[#6C736F]">
+              © 2026 Aswan Furniture &amp; Interiors. All rights reserved.
             </span>
+
+            {/* Payment Method SVG Badges */}
+            <div className="flex flex-wrap items-center gap-1.5" aria-label="Accepted payment methods">
+              <VisaBadgeSvg className="h-[24px] w-auto" />
+              <MastercardBadgeSvg className="h-[24px] w-auto" />
+              <RupayBadgeSvg className="h-[24px] w-auto" />
+              <UpiBadgeSvg className="h-[24px] w-auto" />
+              <NetBankingBadgeSvg className="h-[24px] w-auto" />
+            </div>
           </div>
 
           <button

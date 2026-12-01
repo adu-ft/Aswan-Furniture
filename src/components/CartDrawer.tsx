@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { formatINR } from '../data/catalog';
+import {
+  MastercardBadgeSvg,
+  NetBankingBadgeSvg,
+  RupayBadgeSvg,
+  UpiBadgeSvg,
+  VisaBadgeSvg,
+} from './AtelierSvgs';
 import { ResilientImage } from './ResilientImage';
 
 export interface CartItem {
@@ -399,6 +406,18 @@ export function CartDrawer({
                 Confirm Order · {formatINR(grandTotal)}
               </button>
             )}
+
+            {/* Accepted Payment SVG Badges */}
+            <div
+              className="pt-1 flex flex-wrap items-center justify-center gap-1.5"
+              aria-label="Accepted payment methods"
+            >
+              <VisaBadgeSvg className="h-[22px] w-auto" />
+              <MastercardBadgeSvg className="h-[22px] w-auto" />
+              <RupayBadgeSvg className="h-[22px] w-auto" />
+              <UpiBadgeSvg className="h-[22px] w-auto" />
+              <NetBankingBadgeSvg className="h-[22px] w-auto" />
+            </div>
           </div>
         )}
       </div>

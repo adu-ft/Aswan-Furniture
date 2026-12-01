@@ -1,6 +1,18 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { HERO_SLIDES, type RoomCategory } from '../data/catalog';
+import {
+  CarpenterSquareSketchSvg,
+  ChevronLeftSvg,
+  ChevronRightSvg,
+  DeliveryTruckSvg,
+  HandPlaneSketchSvg,
+  HandSawSketchSvg,
+  HandshakeSvg,
+  HeadsetSvg,
+  MalletSketchSvg,
+  SealCheckSvg,
+  TimberPlankSketchSvg,
+} from './AtelierSvgs';
 
 interface HeroSectionProps {
   onExploreCategory: (category: RoomCategory | 'All') => void;
@@ -8,8 +20,18 @@ interface HeroSectionProps {
   onOpenCustomCraft?: () => void;
 }
 
+const INITIAL_SALE_SECONDS = 6 * 86400 + 15 * 3600 + 42 * 60 + 36;
+
+const TRUST_HIGHLIGHTS = [
+  { icon: SealCheckSvg, label: '5-Year Timber Warranty' },
+  { icon: DeliveryTruckSvg, label: 'Free Pan-India Delivery' },
+  { icon: HandshakeSvg, label: 'Workshop-Direct Pricing' },
+  { icon: HeadsetSvg, label: 'Dedicated Atelier Support' },
+] as const;
+
 export function HeroSection({ onExploreCategory }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(INITIAL_SALE_SECONDS);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -17,6 +39,19 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
     }, 6500);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    const countdown = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : INITIAL_SALE_SECONDS));
+    }, 1000);
+    return () => window.clearInterval(countdown);
+  }, []);
+
+  const days = Math.floor(secondsLeft / 86400);
+  const hours = Math.floor((secondsLeft % 86400) / 3600);
+  const minutes = Math.floor((secondsLeft % 3600) / 60);
+  const seconds = secondsLeft % 60;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
 
   const currentSlide = HERO_SLIDES[activeIndex];
 
@@ -33,91 +68,232 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleOfferClick = () => {
+    onExploreCategory('All');
+    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section id="top" className="pt-3 pb-4 lg:pt-4 lg:pb-6">
-      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-        {/* Art-Directed Responsive Hero Banner: Portrait on Mobile, 16:9 on Tablet, Wide-Angle Panoramic on Desktop */}
-        <div className="relative w-full aspect-[3/4] max-h-[540px] sm:aspect-[16/9] sm:max-h-none lg:aspect-auto lg:h-[460px] xl:h-[505px] 2xl:h-[545px] rounded-2xl overflow-hidden bg-[#F4F1EA] border border-[#E6E2DA] group">
-          {/* Mobile Portrait Banner (< 640px) */}
-          <img
-            key={`mobile-${currentSlide.id}`}
-            src={currentSlide.mobileImage}
-            alt={currentSlide.title}
-            decoding="async"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="block sm:hidden w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-          />
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 space-y-3">
+        {/* Unified Hero Banner + Attached Promotional Ribbon */}
+        <div className="rounded-2xl overflow-hidden border border-[#E6E2DA] bg-[#F4F1EA]">
+          {/* Art-Directed Responsive Hero Banner */}
+          <div className="relative w-full aspect-[3/4] max-h-[540px] sm:aspect-[16/9] sm:max-h-none lg:aspect-auto lg:h-[450px] xl:h-[495px] 2xl:h-[535px] overflow-hidden bg-[#F4F1EA] group">
+            {/* Mobile Portrait Banner (< 640px) */}
+            <img
+              key={`mobile-${currentSlide.id}`}
+              src={currentSlide.mobileImage}
+              alt={currentSlide.title}
+              decoding="async"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              className="block sm:hidden w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+            />
 
-          {/* Tablet 16:9 Banner (640px - 1023px) */}
-          <img
-            key={`tablet-${currentSlide.id}`}
-            src={currentSlide.tabletImage}
-            alt={currentSlide.title}
-            decoding="async"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="hidden sm:block lg:hidden w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-          />
+            {/* Tablet 16:9 Banner (640px - 1023px) */}
+            <img
+              key={`tablet-${currentSlide.id}`}
+              src={currentSlide.tabletImage}
+              alt={currentSlide.title}
+              decoding="async"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              className="hidden sm:block lg:hidden w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+            />
 
-          {/* Desktop Distant Wide-Angle Panoramic Banner (>= 1024px) */}
-          <img
-            key={`desktop-${currentSlide.id}`}
-            src={currentSlide.desktopImage}
-            alt={currentSlide.title}
-            decoding="async"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="hidden lg:block w-full h-full object-cover object-[center_52%] cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-          />
+            {/* Desktop Distant Wide-Angle Panoramic Banner (>= 1024px) */}
+            <img
+              key={`desktop-${currentSlide.id}`}
+              src={currentSlide.desktopImage}
+              alt={currentSlide.title}
+              decoding="async"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              className="hidden lg:block w-full h-full object-cover object-[center_52%] cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+            />
 
-          {/* Full-banner click area for seamless navigation to featured collection */}
-          <button
-            type="button"
-            onClick={handleBannerClick}
-            aria-label={`Explore ${currentSlide.title}`}
-            className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px]"
-          />
-
-          {/* Carousel Prev / Next Controls */}
-          <div className="absolute top-1/2 -translate-y-1/2 left-2.5 right-2.5 sm:left-5 sm:right-5 z-20 flex items-center justify-between pointer-events-none">
+            {/* Full-banner click area for seamless navigation to featured collection */}
             <button
               type="button"
-              onClick={handlePrev}
-              aria-label="Previous featured collection"
-              className="pointer-events-auto w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/88 hover:bg-white text-[#1A1D1B] flex items-center justify-center shadow-sm border border-[#E6E2DA]/80 transition-all duration-150 cursor-pointer"
+              onClick={handleBannerClick}
+              aria-label={`Explore ${currentSlide.title}`}
+              className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-4px]"
+            />
+
+            {/* Carousel Prev / Next Controls */}
+            <div className="absolute top-1/2 -translate-y-1/2 left-2.5 right-2.5 sm:left-5 sm:right-5 z-20 flex items-center justify-between pointer-events-none">
+              <button
+                type="button"
+                onClick={handlePrev}
+                aria-label="Previous featured collection"
+                className="pointer-events-auto w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/88 hover:bg-white text-[#1A1D1B] flex items-center justify-center shadow-sm border border-[#E6E2DA]/80 transition-all duration-150 cursor-pointer"
+              >
+                <ChevronLeftSvg className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                aria-label="Next featured collection"
+                className="pointer-events-auto w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/88 hover:bg-white text-[#1A1D1B] flex items-center justify-center shadow-sm border border-[#E6E2DA]/80 transition-all duration-150 cursor-pointer"
+              >
+                <ChevronRightSvg className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+              </button>
+            </div>
+
+            {/* Minimal Bottom Slide Indicator Dots */}
+            <div
+              className="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-xs"
+              role="tablist"
+              aria-label="Hero slides"
             >
-              <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              aria-label="Next featured collection"
-              className="pointer-events-auto w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-white/88 hover:bg-white text-[#1A1D1B] flex items-center justify-center shadow-sm border border-[#E6E2DA]/80 transition-all duration-150 cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
+              {HERO_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeIndex}
+                  aria-label={`View slide ${idx + 1}: ${slide.title}`}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === activeIndex ? 'w-8 bg-white' : 'w-2 bg-white/60 hover:bg-white/90'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
-          {/* Minimal Bottom Slide Indicator Dots */}
-          <div
-            className="absolute bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-xs"
-            role="tablist"
-            aria-label="Hero slides"
-          >
-            {HERO_SLIDES.map((slide, idx) => (
+          {/* Attached Promotional Offer Ribbon (Sale Countdown · No-Cost EMI · Buy More Save More) */}
+          <div className="relative overflow-hidden bg-[#FAF2EA] border-t border-[#E8DDD1] px-4 sm:px-6 lg:px-10 py-3.5 sm:py-4">
+            {/* Subtle Woodworking Line-Art Accents */}
+            <MalletSketchSvg className="pointer-events-none absolute left-[1%] top-1/2 -translate-y-1/2 h-11 w-11 sm:h-14 sm:w-14 -rotate-[18deg] text-[#244237]/[0.09]" />
+            <TimberPlankSketchSvg className="pointer-events-none hidden xl:block absolute left-[24%] top-1/2 -translate-y-1/2 h-9 w-28 -rotate-[5deg] text-[#9A7B4F]/[0.12]" />
+            <HandPlaneSketchSvg className="pointer-events-none hidden xl:block absolute right-[23%] top-1/2 -translate-y-1/2 h-8 w-24 rotate-[5deg] text-[#9A7B4F]/[0.11]" />
+            <CarpenterSquareSketchSvg className="pointer-events-none absolute right-[1%] top-1/2 -translate-y-1/2 h-11 w-11 sm:h-14 sm:w-14 rotate-[10deg] text-[#244237]/[0.09]" />
+
+            <div className="relative z-10 flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-0 lg:divide-x lg:divide-[#DFD3C5]">
+              {/* Zone 1: Live Sale Countdown */}
+              <div className="flex items-center justify-center gap-3.5 sm:gap-4 lg:pr-8 xl:pr-10">
+                <div className="text-right leading-none">
+                  <span className="block text-[17px] sm:text-[19px] font-bold tracking-[0.04em] text-[#C85A17]">
+                    SALE
+                  </span>
+                  <span className="block mt-1 text-[11px] sm:text-xs font-medium text-[#8C491C]">
+                    Ends In
+                  </span>
+                </div>
+
+                <div
+                  aria-label="Sale countdown timer"
+                  className="flex items-start gap-1.5 sm:gap-2 tabular-nums"
+                >
+                  {[
+                    { value: pad2(days), unit: 'Days' },
+                    { value: pad2(hours), unit: 'Hrs' },
+                    { value: pad2(minutes), unit: 'Mins' },
+                    { value: pad2(seconds), unit: 'Secs' },
+                  ].map((part, idx) => (
+                    <div key={part.unit} className="flex items-start gap-1.5 sm:gap-2">
+                      <div className="text-center min-w-[28px] sm:min-w-[32px]">
+                        <span className="block text-[18px] sm:text-[21px] font-semibold leading-none text-[#C85A17]">
+                          {part.value}
+                        </span>
+                        <span className="block mt-1 text-[10px] sm:text-[11px] font-medium text-[#4E5551]">
+                          {part.unit}
+                        </span>
+                      </div>
+                      {idx < 3 && (
+                        <span
+                          aria-hidden="true"
+                          className="text-[16px] sm:text-[18px] font-semibold leading-none text-[#C85A17]/75 mt-0.5"
+                        >
+                          :
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Zone 2: No-Cost EMI on Leading Banks */}
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:px-8 xl:px-10 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E8DDD1] w-full lg:w-auto">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="w-8 h-8 rounded-full border border-[#4E5551]/60 bg-white/75 flex items-center justify-center text-sm font-semibold text-[#1A1D1B] shrink-0"
+                  >
+                    %
+                  </span>
+                  <div className="leading-tight">
+                    <span className="block text-[12.5px] sm:text-[13px] font-semibold tracking-[0.02em] text-[#1A1D1B]">
+                      NO COST EMI
+                    </span>
+                    <span className="block text-[11px] text-[#5C635F]">
+                      on leading banks
+                    </span>
+                  </div>
+                </div>
+
+                {/* Crisp Inline Bank Marks */}
+                <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                  <span className="px-2 py-0.5 rounded bg-white border border-[#E6DDD0] text-[10.5px] font-bold tracking-tight text-[#8F281E]">
+                    ICICI Bank
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-white border border-[#E6DDD0] text-[10.5px] font-bold tracking-tight text-[#004C8F]">
+                    HDFC BANK
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-white border border-[#E6DDD0] text-[10.5px] font-bold tracking-tight text-[#97144D]">
+                    AXIS BANK
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-white border border-[#E6DDD0] text-[10.5px] font-bold tracking-tight text-[#1E4F9A]">
+                    SBI
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-white border border-[#E6DDD0] text-[10.5px] font-bold tracking-tight text-[#ED1C24]">
+                    Kotak
+                  </span>
+                </div>
+              </div>
+
+              {/* Zone 3: Buy More, Save More */}
               <button
-                key={slide.id}
                 type="button"
-                role="tab"
-                aria-selected={idx === activeIndex}
-                aria-label={`View slide ${idx + 1}: ${slide.title}`}
-                onClick={() => setActiveIndex(idx)}
-                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  idx === activeIndex ? 'w-8 bg-white' : 'w-2 bg-white/60 hover:bg-white/90'
-                }`}
-              />
-            ))}
+                onClick={handleOfferClick}
+                className="group flex items-center justify-center gap-2.5 lg:pl-8 xl:pl-10 pt-3 lg:pt-0 border-t lg:border-t-0 border-[#E8DDD1] w-full lg:w-auto text-left cursor-pointer"
+              >
+                <SealCheckSvg className="w-7 h-7 sm:w-8 sm:h-8 text-[#C85A17] shrink-0 transition-transform duration-200 group-hover:scale-105" />
+                <div className="leading-snug">
+                  <span className="block text-[13px] sm:text-[14px] font-semibold text-[#C85A17] group-hover:underline">
+                    Buy More, Save More
+                  </span>
+                  <span className="block text-[11.5px] sm:text-xs font-medium text-[#2E3330]">
+                    Instant Coupon Discounts Upto ₹7,000 Off
+                  </span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Slim Craftsmanship Assurance Strip (Using User-Provided Trust Icons & Line Art) */}
+        <div className="relative overflow-hidden rounded-xl bg-white border border-[#E6E2DA] px-4 sm:px-6 lg:px-8 py-3">
+          <HandSawSketchSvg className="pointer-events-none hidden lg:block absolute left-[22%] top-1/2 -translate-y-1/2 h-9 w-20 rotate-[8deg] text-[#244237]/[0.07]" />
+          <HandPlaneSketchSvg className="pointer-events-none hidden lg:block absolute right-[20%] top-1/2 -translate-y-1/2 h-8 w-24 -rotate-[4deg] text-[#9A7B4F]/[0.10]" />
+
+          <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {TRUST_HIGHLIGHTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-start lg:justify-center gap-2.5"
+                >
+                  <Icon className="w-[18px] h-[18px] xl:w-5 xl:h-5 text-[#244237] shrink-0" />
+                  <span className="text-[12px] sm:text-[13px] font-medium text-[#2E3330] truncate">
+                    {item.label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

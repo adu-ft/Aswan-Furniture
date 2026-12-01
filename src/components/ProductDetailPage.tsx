@@ -36,6 +36,12 @@ import {
 } from '../data/productDetails';
 import { ResilientImage } from './ResilientImage';
 
+type DetailTabId =
+  | 'pdp-overview'
+  | 'pdp-specs'
+  | 'pdp-reviews'
+  | 'pdp-qna';
+
 interface ProductDetailPageProps {
   product: Product;
   allProducts: Product[];
@@ -96,6 +102,7 @@ export function ProductDetailPage({
 
   const [emiOpen, setEmiOpen] = useState(false);
   const [showAllSpecs, setShowAllSpecs] = useState(false);
+  const [activeDetailTab, setActiveDetailTab] = useState<DetailTabId | null>(null);
 
   // Interactive Reviews State
   const [userReviews, setUserReviews] = useState<ProductReview[]>([]);
@@ -128,6 +135,7 @@ export function ProductDetailPage({
     setLightboxOpen(false);
     setEmiOpen(false);
     setShowAllSpecs(false);
+    setActiveDetailTab(null);
     setReviewFilter('all');
     setShowReviewForm(false);
     setShowAskForm(false);
@@ -322,8 +330,19 @@ export function ProductDetailPage({
     onShowToast('Your question has been posted.');
   };
 
-  const scrollToAnchor = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openDetailTab = (id: DetailTabId, shouldScroll = false) => {
+    setActiveDetailTab(id);
+    if (shouldScroll) {
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById('pdp-details-bar')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  };
+
+  const toggleDetailTab = (id: DetailTabId) => {
+    setActiveDetailTab((prev) => (prev === id ? null : id));
   };
 
   const visibleSpecGroups = showAllSpecs
@@ -714,7 +733,7 @@ export function ProductDetailPage({
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                 <button
                   type="button"
-                  onClick={() => scrollToAnchor('pdp-reviews')}
+                  onClick={() => openDetailTab('pdp-reviews', true)}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#244237] text-white font-semibold tabular-nums cursor-pointer hover:bg-[#1B332A] transition-colors"
                 >
                   <span>{details.rating.toFixed(1)}</span>
@@ -722,7 +741,7 @@ export function ProductDetailPage({
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollToAnchor('pdp-reviews')}
+                  onClick={() => openDetailTab('pdp-reviews', true)}
                   className="text-[#4E5551] hover:text-[#244237] font-medium tabular-nums cursor-pointer"
                 >
                   {totalRatingCount} Ratings &amp; {totalReviewCount} Reviews
@@ -1107,35 +1126,67 @@ export function ProductDetailPage({
         </div>
       </section>
 
-      {/* In-Page Section Anchor Bar */}
-      <div className="mt-12 lg:mt-16 border-y border-[#E6E2DA] bg-white">
+      {/* In-Page On-Demand Section Bar */}
+      <div
+        id="pdp-details-bar"
+        className="mt-12 lg:mt-16 border-y border-[#E6E2DA] bg-white scroll-mt-24"
+      >
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-          <div className="flex items-center gap-6 sm:gap-9 overflow-x-auto no-scrollbar">
-            {[
-              { id: 'pdp-overview', label: 'Overview & Craft' },
-              { id: 'pdp-specs', label: 'Specifications' },
-              { id: 'pdp-reviews', label: `Ratings & Reviews (${totalReviewCount})` },
-              { id: 'pdp-qna', label: `Questions & Answers (${combinedQuestions.length})` },
-              { id: 'pdp-similar', label: 'Similar Pieces' },
-            ].map((tab) => (
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-6 sm:gap-9 overflow-x-auto no-scrollbar">
+              {(
+                [
+                  { id: 'pdp-overview', label: 'Overview & Craft' },
+                  { id: 'pdp-specs', label: 'Specifications' },
+                  { id: 'pdp-reviews', label: `Ratings & Reviews (${totalReviewCount})` },
+                  { id: 'pdp-qna', label: `Questions & Answers (${combinedQuestions.length})` },
+                ] as { id: DetailTabId; label: string }[]
+              ).map((tab) => {
+                const isActive = activeDetailTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-expanded={isActive}
+                    aria-controls={tab.id}
+                    onClick={() => toggleDetailTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 py-4 text-xs sm:text-[13px] border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'font-semibold text-[#244237] border-[#244237]'
+                        : 'font-medium text-[#4E5551] hover:text-[#244237] border-transparent hover:border-[#244237]/40'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        isActive ? 'rotate-180 text-[#244237]' : 'text-[#8E9490]'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeDetailTab !== null && (
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => scrollToAnchor(tab.id)}
-                className="py-4 text-xs sm:text-[13px] font-medium text-[#4E5551] hover:text-[#244237] border-b-2 border-transparent hover:border-[#244237] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onClick={() => setActiveDetailTab(null)}
+                className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[#6C736F] hover:text-[#1A1D1B] whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {tab.label}
+                <X className="w-3.5 h-3.5" />
+                Hide
               </button>
-            ))}
+            )}
           </div>
         </div>
       </div>
 
       {/* SECTION 1: Editorial Overview, Craft Pillars & Care Guide */}
-      <section
-        id="pdp-overview"
-        className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-12 lg:pt-14 scroll-mt-24"
-      >
+      {activeDetailTab === 'pdp-overview' && (
+        <section
+          id="pdp-overview"
+          className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-8 lg:pt-10 scroll-mt-24"
+        >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-7 space-y-6">
             <div>
@@ -1200,13 +1251,15 @@ export function ProductDetailPage({
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      )}
 
       {/* SECTION 2: Complete Technical Specifications Table (Amazon / Flipkart Style) */}
-      <section
-        id="pdp-specs"
-        className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-12 lg:pt-16 scroll-mt-24"
-      >
+      {activeDetailTab === 'pdp-specs' && (
+        <section
+          id="pdp-specs"
+          className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-8 lg:pt-10 scroll-mt-24"
+        >
         <div className="rounded-2xl bg-white border border-[#E6E2DA] overflow-hidden">
           <div className="px-6 sm:px-8 py-5 border-b border-[#EAE6DF] flex items-center justify-between gap-4">
             <div>
@@ -1266,13 +1319,15 @@ export function ProductDetailPage({
             </div>
           )}
         </div>
-      </section>
+        </section>
+      )}
 
       {/* SECTION 3: Ratings & Customer Reviews (Flipkart / Amazon Breakdown) */}
-      <section
-        id="pdp-reviews"
-        className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-12 lg:pt-16 scroll-mt-24"
-      >
+      {activeDetailTab === 'pdp-reviews' && (
+        <section
+          id="pdp-reviews"
+          className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-8 lg:pt-10 scroll-mt-24"
+        >
         <div className="rounded-2xl bg-white border border-[#E6E2DA] p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#EAE6DF]">
             <div>
@@ -1535,13 +1590,15 @@ export function ProductDetailPage({
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      )}
 
       {/* SECTION 4: Customer Questions & Answers */}
-      <section
-        id="pdp-qna"
-        className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-10 lg:pt-12 scroll-mt-24"
-      >
+      {activeDetailTab === 'pdp-qna' && (
+        <section
+          id="pdp-qna"
+          className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-8 lg:pt-10 scroll-mt-24"
+        >
         <div className="rounded-2xl bg-white border border-[#E6E2DA] p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -1629,77 +1686,78 @@ export function ProductDetailPage({
             )}
           </div>
         </div>
-      </section>
+        </section>
+      )}
 
-      {/* SECTION 5: Similar Pieces You May Like */}
+      {/* Similar Products Shelf (Flipkart-style always-visible recommendation strip) */}
       <section
         id="pdp-similar"
-        className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-14 lg:pt-16 scroll-mt-24"
+        className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 pt-10 lg:pt-12"
       >
-        <div className="flex items-end justify-between gap-4 mb-6">
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#9A7B4F] mb-1">
-              Curated For Your Home
-            </p>
-            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1D1B]">
-              Similar Pieces You May Like
+        <div className="rounded-2xl bg-white border border-[#E6E2DA] overflow-hidden">
+          <div className="px-5 sm:px-7 py-4 sm:py-5 border-b border-[#EAE6DF] flex items-center justify-between gap-4">
+            <h2 className="text-lg sm:text-xl font-semibold text-[#1A1D1B] tracking-tight">
+              Similar Products
             </h2>
+            <button
+              type="button"
+              onClick={() => onSelectCategory(product.category)}
+              className="px-4 py-2 rounded-lg bg-[#244237] hover:bg-[#1B332A] text-white text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            >
+              View All
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onBack}
-            className="text-xs sm:text-sm font-medium text-[#244237] hover:underline whitespace-nowrap cursor-pointer"
-          >
-            View all pieces
-          </button>
-        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {similarProducts.map((item) => {
-            const itemInfo = PRODUCT_EXTENDED_INFO[item.id];
-            const itemDiscount = Math.round(
-              ((item.compareAtPrice - item.price) / item.compareAtPrice) * 100
-            );
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectProduct(item)}
-                className="group text-left flex flex-col cursor-pointer"
-              >
-                <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-[#F2EFEA] mb-3.5">
-                  <ResilientImage
-                    src={item.image}
-                    alt={item.name}
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#6C736F] mb-1">
-                  <span className="truncate">{item.wood}</span>
+          <div className="p-4 sm:p-6 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {similarProducts.map((item) => {
+              const itemInfo = PRODUCT_EXTENDED_INFO[item.id];
+              const itemDiscount = Math.round(
+                ((item.compareAtPrice - item.price) / item.compareAtPrice) * 100
+              );
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectProduct(item)}
+                  className="group text-left flex flex-col rounded-xl border border-[#EFECE6] hover:border-[#D6D0C5] hover:shadow-sm bg-white p-3 transition-all cursor-pointer"
+                >
+                  <div className="aspect-[4/3] w-full rounded-lg overflow-hidden bg-[#F2EFEA] mb-3">
+                    <ResilientImage
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <h3 className="text-[13.5px] sm:text-sm font-medium text-[#1A1D1B] group-hover:text-[#244237] transition-colors leading-snug line-clamp-2 mb-1.5">
+                    {item.name}
+                  </h3>
+                  <p className="text-[11px] text-[#6C736F] truncate mb-2">{item.wood}</p>
                   {itemInfo && (
-                    <span className="inline-flex items-center gap-0.5 text-[#244237] font-semibold tabular-nums shrink-0">
-                      {itemInfo.rating.toFixed(1)}
-                      <Star className="w-2.5 h-2.5 fill-current" />
-                    </span>
+                    <div className="flex items-center gap-1.5 mb-2">
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#244237] text-white text-[11px] font-semibold tabular-nums">
+                        {itemInfo.rating.toFixed(1)}
+                        <Star className="w-2.5 h-2.5 fill-current" />
+                      </span>
+                      <span className="text-[11px] text-[#6C736F] tabular-nums">
+                        ({itemInfo.ratingCount})
+                      </span>
+                    </div>
                   )}
-                </div>
-                <h3 className="text-[15px] font-medium text-[#1A1D1B] group-hover:text-[#244237] transition-colors leading-snug mb-1.5">
-                  {item.name}
-                </h3>
-                <div className="flex items-baseline gap-2 tabular-nums">
-                  <span className="text-sm font-semibold text-[#1A1D1B]">
-                    {formatINR(item.price)}
-                  </span>
-                  <span className="text-xs text-[#7D837F] line-through">
-                    {formatINR(item.compareAtPrice)}
-                  </span>
-                  <span className="text-xs font-medium text-[#244237]">
-                    {itemDiscount}% off
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+                  <div className="mt-auto flex flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
+                    <span className="text-sm sm:text-[15px] font-semibold text-[#1A1D1B]">
+                      {formatINR(item.price)}
+                    </span>
+                    <span className="text-xs text-[#7D837F] line-through">
+                      {formatINR(item.compareAtPrice)}
+                    </span>
+                    <span className="text-xs font-semibold text-[#244237]">
+                      {itemDiscount}% off
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

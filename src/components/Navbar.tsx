@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  ChevronDown,
-  Heart,
-  Menu,
-  Package,
-  PenLine,
-  Search,
-  ShoppingCart,
-  User,
-  X,
-} from 'lucide-react';
 import { formatINR, IMAGES, type Product, type RoomCategory } from '../data/catalog';
 import { NAV_CATEGORIES, type NavCategoryConfig } from '../data/navigation';
+import {
+  ChevronDownSvg,
+  CloseSvg,
+  HeartOutlineSvg,
+  MenuSvg,
+  PackageBoxSvg,
+  PencilEditSvg,
+  SearchSvg,
+  ShoppingCartSvg,
+  UserSvg,
+} from './AtelierSvgs';
 import { ResilientImage } from './ResilientImage';
 
 interface NavbarProps {
@@ -305,7 +305,7 @@ export function Navbar({
                     isCompact ? 'h-9' : 'h-10'
                   }`}
                 >
-                  <Search className="w-4 h-4 text-[#244237] shrink-0" strokeWidth={1.8} />
+                  <SearchSvg className="w-4 h-4 text-[#244237] shrink-0" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -339,7 +339,7 @@ export function Navbar({
                     aria-label="Close search"
                     className="w-7 h-7 rounded-full hover:bg-[#E8E4DC] flex items-center justify-center text-[#4E5551] hover:text-[#1A1D1B] transition-colors cursor-pointer shrink-0"
                   >
-                    <X className="w-4 h-4" strokeWidth={1.8} />
+                    <CloseSvg className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -357,7 +357,7 @@ export function Navbar({
               }`}
             >
               <div className="w-full flex items-center gap-2.5 bg-[#F4F2ED] border border-[#244237]/30 focus-within:border-[#244237] focus-within:bg-white rounded-full pl-3.5 pr-1.5 h-10 transition-colors">
-                <Search className="w-4 h-4 text-[#244237] shrink-0" strokeWidth={1.8} />
+                <SearchSvg className="w-4 h-4 text-[#244237] shrink-0" />
                 <input
                   ref={mobileSearchInputRef}
                   type="text"
@@ -391,7 +391,7 @@ export function Navbar({
                   aria-label="Close search"
                   className="w-7 h-7 rounded-full hover:bg-[#E8E4DC] flex items-center justify-center text-[#4E5551] hover:text-[#1A1D1B] transition-colors cursor-pointer shrink-0"
                 >
-                  <X className="w-4 h-4" strokeWidth={1.8} />
+                  <CloseSvg className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -414,7 +414,7 @@ export function Navbar({
                     : 'w-9 sm:w-10 opacity-100'
                 }`}
               >
-                <Search className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px] shrink-0" strokeWidth={1.65} />
+                <SearchSvg className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px] shrink-0" />
               </button>
 
               <button
@@ -424,7 +424,7 @@ export function Navbar({
                 title="Account"
                 className="hidden sm:flex w-10 h-10 items-center justify-center rounded-full text-[#1A1D1B] hover:bg-[#F4F2ED] transition-colors cursor-pointer"
               >
-                <User className="w-[19px] h-[19px]" strokeWidth={1.65} />
+                <UserSvg className="w-[20px] h-[20px]" />
               </button>
 
               <button
@@ -434,7 +434,7 @@ export function Navbar({
                 title="Saved pieces"
                 className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full text-[#1A1D1B] hover:bg-[#F4F2ED] transition-colors cursor-pointer"
               >
-                <Heart className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px]" strokeWidth={1.65} />
+                <HeartOutlineSvg className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px]" />
                 {wishlistCount > 0 && (
                   <span className="absolute top-1 right-0.5 sm:top-1.5 sm:right-1 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-[#9A7B4F] text-white text-[10px] font-semibold tabular-nums">
                     {wishlistCount}
@@ -449,7 +449,7 @@ export function Navbar({
                 title="Shopping cart"
                 className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full text-[#1A1D1B] hover:bg-[#F4F2ED] transition-colors cursor-pointer"
               >
-                <ShoppingCart className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px]" strokeWidth={1.65} />
+                <ShoppingCartSvg className="w-[19px] h-[19px] sm:w-[20px] sm:h-[20px]" />
                 {bagCount > 0 && (
                   <span className="absolute top-1 right-0.5 sm:top-1.5 sm:right-1 min-w-[16px] h-4 px-1 flex items-center justify-center rounded-full bg-[#244237] text-white text-[10px] font-semibold tabular-nums">
                     {bagCount}
@@ -467,7 +467,7 @@ export function Navbar({
                 aria-expanded={mobileOpen}
                 className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full text-[#1A1D1B] hover:bg-[#F4F2ED] transition-colors cursor-pointer"
               >
-                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileOpen ? <CloseSvg className="w-5 h-5" /> : <MenuSvg className="w-5 h-5" />}
               </button>
             </div>
           </div>
@@ -500,7 +500,7 @@ export function Navbar({
                         }}
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#244237] text-white text-xs font-medium hover:bg-[#1B332A] transition-colors cursor-pointer"
                       >
-                        <PenLine className="w-3.5 h-3.5" />
+                        <PencilEditSvg className="w-3.5 h-3.5" />
                         Custom craft &ldquo;{searchQuery}&rdquo;
                       </button>
                     </div>
@@ -610,7 +610,7 @@ export function Navbar({
                 }}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-sm font-medium transition-colors cursor-pointer"
               >
-                <PenLine className="w-4 h-4" />
+                <PencilEditSvg className="w-4 h-4" />
                 Craft your product
               </button>
 
@@ -623,7 +623,7 @@ export function Navbar({
                   }}
                   className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E6E2DA] text-[13px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
                 >
-                  <User className="w-4 h-4 text-[#244237]" strokeWidth={1.7} />
+                  <UserSvg className="w-4 h-4 text-[#244237]" />
                   Account
                 </button>
                 <button
@@ -634,7 +634,7 @@ export function Navbar({
                   }}
                   className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E6E2DA] text-[13px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
                 >
-                  <Package className="w-4 h-4 text-[#244237]" strokeWidth={1.7} />
+                  <PackageBoxSvg className="w-4 h-4 text-[#244237]" />
                   Track Order
                 </button>
               </div>
@@ -661,7 +661,7 @@ export function Navbar({
                           aria-expanded={expanded}
                           className="w-8 h-8 rounded-lg hover:bg-[#F2EFEA] flex items-center justify-center text-[#4E5551] cursor-pointer"
                         >
-                          <ChevronDown
+                          <ChevronDownSvg
                             className={`w-4 h-4 transition-transform duration-200 ${
                               expanded ? 'rotate-180 text-[#244237]' : ''
                             }`}

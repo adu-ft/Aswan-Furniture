@@ -1,6 +1,12 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { FAQ_CATEGORIES } from '../data/catalog';
+import {
+  ChevronDownSvg,
+  HandPlaneSketchSvg,
+  TimberPlankSketchSvg,
+  WoodChiselSketchSvg,
+  WoodClampSketchSvg,
+} from './AtelierSvgs';
 
 interface CraftsmanshipAndFaqProps {
   onOpenCustomCraft?: () => void;
@@ -27,9 +33,15 @@ export function CraftsmanshipAndFaq({ onOpenCustomCraft: _onOpenCustomCraft }: C
       {/* Editorial FAQ Section */}
       <section
         id="faq"
-        className="py-14 lg:py-20 bg-[#F2EFEA]/65 border-t border-[#E6E2DA]"
+        className="relative overflow-hidden py-14 lg:py-20 bg-[#F2EFEA]/65 border-t border-[#E6E2DA]"
       >
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
+        {/* Subtle Carpentry Line-Art Watermarks */}
+        <HandPlaneSketchSvg className="pointer-events-none absolute hidden lg:block left-[2%] top-[14%] h-14 w-32 rotate-[5deg] text-[#9A7B4F]/[0.12]" />
+        <WoodClampSketchSvg className="pointer-events-none absolute hidden xl:block left-[4%] bottom-[12%] h-24 w-[4.5rem] -rotate-[8deg] text-[#244237]/[0.09]" />
+        <WoodChiselSketchSvg className="pointer-events-none absolute hidden lg:block right-[3%] top-[16%] h-24 w-11 rotate-[12deg] text-[#244237]/[0.09]" />
+        <TimberPlankSketchSvg className="pointer-events-none absolute hidden xl:block right-[3%] bottom-[10%] h-12 w-36 -rotate-[5deg] text-[#9A7B4F]/[0.12]" />
+
+        <div className="relative z-10 max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
             {/* Left Column: Heading & Topic Navigation */}
             <div className="lg:col-span-4">
@@ -92,8 +104,8 @@ export function CraftsmanshipAndFaq({ onOpenCustomCraft: _onOpenCustomCraft }: C
                         <span className="text-[16px] sm:text-[17px] font-medium text-[#1A1D1B] leading-snug">
                           {item.question}
                         </span>
-                        <ChevronDown
-                          className={`w-5 h-5 text-[#4E5551] shrink-0 transition-transform duration-200 ${
+                        <ChevronDownSvg
+                          className={`w-[18px] h-[18px] text-[#4E5551] shrink-0 transition-transform duration-200 ${
                             isOpen ? 'rotate-180 text-[#244237]' : ''
                           }`}
                         />
