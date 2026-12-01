@@ -499,23 +499,13 @@ export function CatalogSection({
 
           {/* 4-Category Showcase Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {CATEGORIES.map((category) => {
-              const isSelected = activeRoom === category.id;
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  onClick={() => {
-                    onChangeTab('all');
-                    onChangeRoom(category.id, null);
-                    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`group text-left rounded-2xl overflow-hidden bg-white border transition-all duration-200 cursor-pointer ${
-                    isSelected
-                      ? 'border-[#244237] ring-1 ring-[#244237]'
-                      : 'border-[#E6E2DA] hover:border-[#C9C3B8]'
-                  }`}
-                >
+            {CATEGORIES.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => onOpenCatalogue(roomToCatalogueCategory(category.id))}
+                className="group text-left rounded-2xl overflow-hidden bg-white border border-[#E6E2DA] hover:border-[#244237]/60 hover:shadow-xs transition-all duration-200 cursor-pointer"
+              >
                   <div className="aspect-[4/3] bg-[#EAE5DC] overflow-hidden">
                     <ResilientImage
                       src={category.image}
@@ -533,9 +523,8 @@ export function CatalogSection({
                       {category.countLabel}
                     </p>
                   </div>
-                </button>
-              );
-            })}
+              </button>
+            ))}
           </div>
         </div>
       </section>
