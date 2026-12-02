@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Heart, PenLine, Star, X } from 'lucide-react';
 import {
-  CATEGORIES,
   formatINR,
+  IMAGES,
   type CuratedTab,
   type Product,
   type RoomCategory,
@@ -140,10 +140,10 @@ export function CatalogSection({
   return (
     <>
       {/* Top Trending Products Section */}
-      <section id="catalog" className="relative pt-4 pb-14 lg:pt-6 lg:pb-20 overflow-hidden">
+      <section id="catalog" className="relative pt-2 pb-8 sm:pt-5 sm:pb-14 lg:pt-6 lg:pb-20 overflow-hidden">
         {/* Top Editorial Hairline Strip: CURATED PIECES FOR EVERYDAY LIVING */}
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 mb-10 lg:mb-12">
-          <div className="relative flex items-center justify-center gap-5 sm:gap-8 py-3">
+        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 mb-5 sm:mb-9 lg:mb-12">
+          <div className="relative flex items-center justify-center gap-4 sm:gap-8 py-2 sm:py-3">
             <div className="flex-1 h-px bg-[#E4DFD6] relative">
               {/* Subtle Architectural Line-Art Accent Left */}
               <svg
@@ -196,8 +196,8 @@ export function CatalogSection({
 
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 relative font-redhat">
           {/* Centered Heading & Clean Underlined Category Filter Tabs */}
-          <div className="text-center mb-7 lg:mb-8">
-            <h2 className="font-redhat text-[24px] sm:text-[28px] font-medium leading-[34px] tracking-[0.35px] text-[#333333]">
+          <div className="text-center mb-5 sm:mb-7 lg:mb-8">
+            <h2 className="font-redhat text-[21px] sm:text-[28px] font-medium leading-[28px] sm:leading-[34px] tracking-[0.35px] text-[#333333]">
               {activeSubcategory
                 ? activeSubcategory
                 : activeRoom !== 'All'
@@ -206,9 +206,9 @@ export function CatalogSection({
             </h2>
 
             {/* Horizontal Category Tabs */}
-            <div className="mt-4 sm:mt-5 flex justify-center">
+            <div className="mt-3 sm:mt-5 flex justify-center">
               <div
-                className="inline-flex items-center gap-5 sm:gap-9 md:gap-11 overflow-x-auto no-scrollbar max-w-full px-1"
+                className="inline-flex items-center gap-4 sm:gap-9 md:gap-11 overflow-x-auto no-scrollbar max-w-full px-1"
                 role="tablist"
                 aria-label="Filter trending products by type"
               >
@@ -221,7 +221,7 @@ export function CatalogSection({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => handleSelectTrendingTab(tab.id)}
-                      className={`pb-2 px-1.5 text-[14px] leading-[20px] tracking-[0.35px] transition-colors duration-150 whitespace-nowrap cursor-pointer border-b-[1.5px] ${
+                      className={`pb-1.5 sm:pb-2 px-1.5 text-[13px] sm:text-[14px] leading-[18px] sm:leading-[20px] tracking-[0.35px] transition-colors duration-150 whitespace-nowrap cursor-pointer border-b-[1.5px] ${
                         isActive
                           ? 'text-[#333333] font-semibold border-[#333333]'
                           : 'text-[#666666] hover:text-[#333333] font-medium border-transparent'
@@ -347,7 +347,7 @@ export function CatalogSection({
               <div
                 ref={carouselRef}
                 onScroll={updateScrollButtons}
-                className="flex gap-4 lg:gap-[18px] overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2"
+                className="flex gap-3 sm:gap-4 lg:gap-[18px] overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2"
               >
                 {previewProducts.map((product) => {
                   const isWishlisted = wishlistIds.includes(product.id);
@@ -363,10 +363,10 @@ export function CatalogSection({
                   return (
                     <article
                       key={product.id}
-                      className="group snap-start shrink-0 w-[78%] sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-13.5px)] flex flex-col"
+                      className="group snap-start shrink-0 w-[60%] sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-13.5px)] flex flex-col"
                     >
                       {/* Clean Rounded Image Card */}
-                      <div className="relative aspect-[1.15/1] rounded-[8px] overflow-hidden bg-[#EFECE6]">
+                      <div className="relative aspect-[1.2/1] sm:aspect-[1.15/1] rounded-[8px] overflow-hidden bg-[#EFECE6]">
                         <button
                           type="button"
                           onClick={() => onSelectProduct(product)}
@@ -392,10 +392,10 @@ export function CatalogSection({
                               : `Save ${product.name}`
                           }
                           aria-pressed={isWishlisted}
-                          className="absolute top-3 right-3 p-1 transition-transform duration-150 hover:scale-110 cursor-pointer"
+                          className="absolute top-2 right-2 sm:top-3 sm:right-3 p-1 transition-transform duration-150 hover:scale-110 cursor-pointer"
                         >
                           <Heart
-                            className={`w-[19px] h-[19px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-colors ${
+                            className={`w-[17px] h-[17px] sm:w-[19px] sm:h-[19px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-colors ${
                               isWishlisted ? 'text-[#E5484D]' : 'text-white'
                             }`}
                             fill={isWishlisted ? 'currentColor' : 'none'}
@@ -405,8 +405,8 @@ export function CatalogSection({
                       </div>
 
                       {/* Product Title, Star Rating & Stacked Pricing */}
-                      <div className="pt-2.5 pr-1">
-                        <h3 className="font-redhat text-[14px] font-medium leading-[20px] tracking-[0.35px] text-[#333333] line-clamp-2 min-h-[40px]">
+                      <div className="pt-2 sm:pt-2.5 pr-1">
+                        <h3 className="font-redhat text-[13px] sm:text-[14px] font-medium leading-[18px] sm:leading-[20px] tracking-[0.25px] sm:tracking-[0.35px] text-[#333333] line-clamp-2 min-h-[36px] sm:min-h-[40px]">
                           <button
                             type="button"
                             onClick={() => onSelectProduct(product)}
@@ -417,7 +417,7 @@ export function CatalogSection({
                         </h3>
 
                         {/* 5-Star Rating & Review Count */}
-                        <div className="mt-1.5 flex items-center gap-1.5">
+                        <div className="mt-1 sm:mt-1.5 flex items-center gap-1 sm:gap-1.5">
                           <div
                             className="flex items-center gap-[2px] text-[#222222]"
                             aria-label={`Rated ${extended?.rating ?? 4.8} out of 5`}
@@ -425,30 +425,30 @@ export function CatalogSection({
                             {[0, 1, 2, 3, 4].map((starIdx) => (
                               <Star
                                 key={starIdx}
-                                className="w-[12px] h-[12px] fill-current"
+                                className="w-[11px] h-[11px] sm:w-[12px] sm:h-[12px] fill-current"
                                 strokeWidth={1.5}
                               />
                             ))}
                           </div>
-                          <span className="text-[12.5px] font-normal leading-[18px] tracking-[0.2px] text-[#555555] tabular-nums">
+                          <span className="text-[11.5px] sm:text-[12.5px] font-normal leading-[16px] sm:leading-[18px] tracking-[0.2px] text-[#555555] tabular-nums">
                             ({ratingCount})
                           </span>
                         </div>
 
                         {/* Selling Price */}
-                        <div className="mt-2">
-                          <span className="text-[18px] font-medium leading-[24px] tracking-[0.35px] text-[#222222] tabular-nums">
+                        <div className="mt-1 sm:mt-2">
+                          <span className="text-[15.5px] sm:text-[18px] font-medium leading-[20px] sm:leading-[24px] tracking-[0.35px] text-[#222222] tabular-nums">
                             {formatINR(product.price)}
                           </span>
                         </div>
 
                         {/* Strikethrough MRP & Green % Off */}
                         {discountPercent > 0 && (
-                          <div className="mt-0.5 flex items-center gap-2">
-                            <span className="text-[13px] font-normal leading-[18px] tracking-[0.25px] text-[#757575] line-through tabular-nums">
+                          <div className="mt-0.5 flex items-center gap-1.5 sm:gap-2">
+                            <span className="text-[11.5px] sm:text-[13px] font-normal leading-[16px] sm:leading-[18px] tracking-[0.25px] text-[#757575] line-through tabular-nums">
                               {formatINR(product.compareAtPrice)}
                             </span>
-                            <span className="text-[13px] font-medium leading-[18px] tracking-[0.25px] text-[#2E9E44]">
+                            <span className="text-[11.5px] sm:text-[13px] font-medium leading-[16px] sm:leading-[18px] tracking-[0.25px] text-[#2E9E44]">
                               {discountPercent}% Off
                             </span>
                           </div>
@@ -460,11 +460,11 @@ export function CatalogSection({
               </div>
 
               {/* Per-Category View All CTA opening the Full Product Catalogue Page */}
-              <div className="mt-8 sm:mt-9 flex justify-center">
+              <div className="mt-6 sm:mt-9 flex justify-center">
                 <button
                   type="button"
                   onClick={() => onOpenCatalogue(viewAllTargetCategory)}
-                  className="inline-flex items-center gap-2 px-7 py-2.5 rounded-lg border border-[#333333] bg-white hover:bg-[#244237] hover:border-[#244237] text-[#333333] hover:text-white text-[14px] font-medium leading-[20px] tracking-[0.35px] transition-all duration-200 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2 sm:px-7 sm:py-2.5 rounded-lg border border-[#333333] bg-white hover:bg-[#244237] hover:border-[#244237] text-[#333333] hover:text-white text-[13px] sm:text-[14px] font-medium leading-[20px] tracking-[0.35px] transition-all duration-200 cursor-pointer"
                 >
                   <span>{viewAllButtonLabel}</span>
                   <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
@@ -476,53 +476,117 @@ export function CatalogSection({
       </section>
 
       {/* Shop by Categories Section (8 Categories: 5 Top Row + 3 Centered Bottom Row on Desktop) */}
-      <section className="py-12 lg:py-16 bg-[#F2EFEA]/65 border-y border-[#E6E2DA]">
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
-            <div>
-              <p className="text-xs font-medium tracking-[0.08em] text-[#244237] mb-2">
-                A Piece for Every Part of Home
-              </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#1A1D1B]">
-                Shop by Categories
-              </h2>
+      <section className="relative py-8 sm:py-12 lg:py-16 bg-[#FAF9F7] border-y border-[#E6E2DA] overflow-hidden">
+        {/* Subtle Architectural Carpentry Line-Art Background Accents */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          fill="none"
+          className="hidden md:block pointer-events-none absolute left-10 bottom-10 w-24 h-24 text-[#8A7F70] opacity-[0.14] -rotate-12"
+        >
+          <path d="M22 18 H40 V82 H96 V100 H22 Z" stroke="currentColor" strokeWidth="2" />
+          <path d="M32 32 H36 M32 46 H36 M32 60 H36 M32 74 H36 M52 90 V94 M68 90 V94 M84 90 V94" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          fill="none"
+          className="hidden md:block pointer-events-none absolute right-12 top-16 w-20 h-20 text-[#8A7F70] opacity-[0.14] rotate-12"
+        >
+          <rect x="26" y="20" width="68" height="22" rx="3" stroke="currentColor" strokeWidth="2" />
+          <rect x="53" y="42" width="14" height="58" rx="3" stroke="currentColor" strokeWidth="2" />
+        </svg>
+
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
+          {/* Centered Editorial Section Header */}
+          <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
+            <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3 mb-2 sm:mb-3">
+              <span className="w-7 sm:w-10 h-px bg-[#D2C9BA]" aria-hidden="true" />
+              <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-[#9A7B4F]">
+                Browse The Range
+              </span>
+              <span className="w-7 sm:w-10 h-px bg-[#D2C9BA]" aria-hidden="true" />
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenCatalogue('all')}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#244237] hover:text-[#1B332A] self-start sm:self-auto whitespace-nowrap cursor-pointer"
-            >
-              Browse complete range
-              <ArrowRight className="w-4 h-4" />
-            </button>
+
+            <h2 className="font-serif text-[24px] sm:text-4xl lg:text-[42px] font-medium text-[#1A1D1B] tracking-tight">
+              Shop by Categories
+            </h2>
+            <p className="mt-2 sm:mt-3 text-[12.5px] sm:text-[15px] text-[#4E5551] leading-relaxed">
+              Explore handcrafted furniture across every room &mdash; from bedroom essentials to
+              living room statement pieces.
+            </p>
           </div>
 
-          {/* 4-Category Showcase Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {CATEGORIES.map((category) => (
+          {/* 8-Category Grid: 3 cols on mobile, 4 on tablet, 5 top + 3 centered bottom on desktop */}
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-5 lg:flex lg:flex-wrap lg:justify-center lg:gap-6">
+            {(
+              [
+                {
+                  id: 'living',
+                  label: 'Living',
+                  image: IMAGES.customStudioHero,
+                  onClick: () => onOpenCatalogue('living'),
+                },
+                {
+                  id: 'sofas',
+                  label: 'Sofas',
+                  image: IMAGES.sofaSet,
+                  onClick: () => onOpenCatalogue('sofa'),
+                },
+                {
+                  id: 'bedroom',
+                  label: 'Bedroom',
+                  image: IMAGES.shopRoomBedroom,
+                  onClick: () => onOpenCatalogue('beds'),
+                },
+                {
+                  id: 'mattress',
+                  label: 'Mattress',
+                  image: '/src/assets/images/cat_mattress.webp',
+                  onClick: () => onOpenCatalogue('mattress'),
+                },
+                {
+                  id: 'dining',
+                  label: 'Dining',
+                  image: IMAGES.diningSet,
+                  onClick: () => onOpenCatalogue('dining'),
+                },
+                {
+                  id: 'study-room',
+                  label: 'Study Room',
+                  image: '/src/assets/images/kavi_alt_detail_1796065915137.webp',
+                  onClick: () => onOpenCatalogue('study-room'),
+                },
+                {
+                  id: 'storage',
+                  label: 'Storage',
+                  image: '/src/assets/customise/storage_crockery.webp',
+                  onClick: () => onOpenCatalogue('tv-unit'),
+                },
+                {
+                  id: 'outdoor',
+                  label: 'Outdoor',
+                  image: '/src/assets/images/cat_outdoor.webp',
+                  onClick: () => onOpenCatalogue('outdoor'),
+                },
+              ] as const
+            ).map((category) => (
               <button
                 key={category.id}
                 type="button"
-                onClick={() => onOpenCatalogue(roomToCatalogueCategory(category.id))}
-                className="group text-left rounded-2xl overflow-hidden bg-white border border-[#E6E2DA] hover:border-[#244237]/60 hover:shadow-xs transition-all duration-200 cursor-pointer"
+                onClick={category.onClick}
+                className="group lg:w-[calc((100%-96px)/5)] text-center cursor-pointer focus-visible:outline-none"
               >
-                  <div className="aspect-[4/3] bg-[#EAE5DC] overflow-hidden">
-                    <ResilientImage
-                      src={category.image}
-                      alt={`${category.label} furniture category`}
-                      className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 ${
-                        category.imagePosition || 'object-center'
-                      }`}
-                    />
-                  </div>
-                  <div className="p-4 text-center">
-                    <h3 className="font-sans text-base font-semibold text-[#1A1D1B] group-hover:text-[#244237] transition-colors">
-                      {category.label}
-                    </h3>
-                    <p className="text-xs text-[#6C736F] mt-1 truncate">
-                      {category.countLabel}
-                    </p>
-                  </div>
+                <div className="aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-[#EAE5DC] shadow-[0_6px_18px_rgba(26,29,27,0.06)] group-hover:shadow-[0_12px_28px_rgba(36,66,55,0.14)] ring-1 ring-black/5 group-hover:ring-[#244237]/40 transition-all duration-300">
+                  <ResilientImage
+                    src={category.image}
+                    alt={`${category.label} furniture category`}
+                    className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                </div>
+                <h3 className="mt-1.5 sm:mt-3 font-sans text-[12px] sm:text-[15px] font-medium text-[#1A1D1B] group-hover:text-[#244237] transition-colors">
+                  {category.label}
+                </h3>
               </button>
             ))}
           </div>

@@ -90,6 +90,12 @@ export const IMAGES = {
   customStudioHero: '/src/assets/images/custom_furniture_studio_1796133923266.webp',
   customStudioTablet: '/src/assets/images/custom_studio_tablet_1796144617381.webp',
   customStudioMobile: '/src/assets/images/custom_studio_mobile_1796144618518.webp',
+  mattressCat: '/src/assets/images/cat_mattress.webp',
+  outdoorCat: '/src/assets/images/cat_outdoor.webp',
+  studyDesk: '/src/assets/customise/table_hero.webp',
+  siennaSofa: '/src/assets/customise/hero_sofa_lineup.webp',
+  posterBed: '/src/assets/customise/bed_poster.webp',
+  wardrobeStorage: '/src/assets/customise/storage_wardrobe.webp',
 } as const;
 
 export const HERO_SLIDES: HeroSlide[] = [
@@ -237,7 +243,7 @@ export const PRODUCTS: Product[] = [
     highlights: [
       'Breathable solid hardwood slat deck supports orthopedic & latex mattresses',
       'Optional hydraulic lift or dual under-bed drawer storage',
-      'Noise-free interlocking corner brackets with 5-year warranty',
+      'Noise-free interlocking corner brackets with 3-year warranty',
     ],
     finishes: [
       { name: 'Warm Teak', swatch: '#8E623D', priceDelta: 0 },
@@ -354,6 +360,185 @@ export const PRODUCTS: Product[] = [
       { label: '44" Diameter (Large Lounge)', priceDelta: 4500 },
     ],
   },
+  {
+    id: 'sienna-3-seater-sofa',
+    name: 'Sienna 3-Seater Solid Sheesham Sofa',
+    category: 'Living',
+    subcategories: ['Sofas', 'Fabric Sofas', '3 Seater Sofas', '3-Seater Sofas', 'Wooden Sofas'],
+    wood: 'Solid Sheesham & Oatmeal Linen',
+    price: 52999,
+    compareAtPrice: 69999,
+    image: IMAGES.siennaSofa,
+    tag: 'Best Seller',
+    tabs: ['all', 'bestseller', 'popular'],
+    dimensions: '84" W × 34" D × 31" H',
+    leadTime: '14–18 days · White-glove installation',
+    description:
+      'A crisp linear 3-seater sofa framed in kiln-dried Sheesham with supportive high-resilience pocketed cushions tailored in breathable oatmeal linen.',
+    highlights: [
+      'Deep 23-inch lounge seat depth built for everyday family comfort',
+      'Solid Sheesham under-frame with mortise-and-tenon corner joints',
+      'Removable washable seat and back cushion covers',
+    ],
+    finishes: [
+      { name: 'Warm Teak', swatch: '#8E623D', priceDelta: 0 },
+      { name: 'Deep Walnut', swatch: '#5E4232', priceDelta: 1500 },
+      { name: 'Natural Honey', swatch: '#B38554', priceDelta: 0 },
+    ],
+    sizes: [
+      { label: '3-Seater (84" W)', priceDelta: 0 },
+      { label: '2-Seater Loveseat (62" W)', priceDelta: -11000 },
+    ],
+  },
+  {
+    id: 'aether-latex-mattress',
+    name: 'Aether Natural Latex Orthopedic Mattress',
+    category: 'Bedroom',
+    subcategories: ['Mattress', 'King Size Mattress', 'Queen Size Mattress'],
+    wood: '100% Natural Pin-Core Latex & Organic Cotton',
+    price: 28999,
+    compareAtPrice: 39999,
+    image: IMAGES.mattressCat,
+    tag: 'Best Seller',
+    tabs: ['all', 'bestseller', 'popular', 'new'],
+    dimensions: '72" W × 78" L × 8" H (King)',
+    leadTime: '5–7 days · Vacuum-sealed doorstep delivery',
+    description:
+      'Engineered with 7-zone pin-core natural latex over high-density supportive foam and a breathable quilted organic cotton knit cover for cool, spinal-aligned sleep.',
+    highlights: [
+      'Medium-firm 7-zone orthopedic support relieves lower-back pressure',
+      'Pin-core airflow channels keep sleep surface cool in Indian summers',
+      'Removable organic bamboo-cotton zippered outer cover',
+    ],
+    finishes: [
+      { name: 'Natural Honey', swatch: '#B38554', priceDelta: 0 },
+      { name: 'Warm Teak', swatch: '#8E623D', priceDelta: 0 },
+    ],
+    sizes: [
+      { label: 'King (72" × 78" × 8")', priceDelta: 0 },
+      { label: 'Queen (60" × 78" × 8")', priceDelta: -4500 },
+      { label: 'King Extra-Plush (10" Thick)', priceDelta: 6500 },
+    ],
+  },
+  {
+    id: 'tara-teak-study-desk',
+    name: 'Tara Solid Teak Writing & Study Desk',
+    category: 'Living',
+    subcategories: ['Study Room', 'Study Tables', 'Office Tables', 'Laptop Tables'],
+    wood: 'Burma-Grade Solid Teak & Brass',
+    price: 29499,
+    compareAtPrice: 38999,
+    image: IMAGES.studyDesk,
+    tag: 'New Launch',
+    tabs: ['all', 'popular', 'new'],
+    dimensions: '54" W × 26" D × 30" H',
+    leadTime: '10–14 days · Complimentary setup',
+    description:
+      'A serene architectural writing and home-office desk featuring twin soft-close stationery drawers, concealed rear cable channel, and tapered solid teak legs.',
+    highlights: [
+      'Generous 54-inch worktop fits dual monitors plus writing space',
+      'Twin felt-lined soft-close drawers keep accessories organized',
+      'Integrated rear cord management trough keeps cables hidden',
+    ],
+    finishes: [
+      { name: 'Warm Teak', swatch: '#8E623D', priceDelta: 0 },
+      { name: 'Natural Honey', swatch: '#B38554', priceDelta: 0 },
+      { name: 'Deep Walnut', swatch: '#5E4232', priceDelta: 1500 },
+    ],
+    sizes: [
+      { label: '54" Study Desk (Standard)', priceDelta: 0 },
+      { label: '64" Executive Desk', priceDelta: 5500 },
+    ],
+  },
+  {
+    id: 'veranda-teak-balcony-set',
+    name: 'Veranda Burma Teak Balcony Lounge Set',
+    category: 'Living',
+    subcategories: ['Outdoor', 'Balcony Chairs', 'Balcony Tables', 'Balcony Set', 'Outdoor Sofas'],
+    wood: 'Weather-Sealed Burma Teak & Sunbrella',
+    price: 34999,
+    compareAtPrice: 46999,
+    image: IMAGES.outdoorCat,
+    tag: 'Most Popular',
+    tabs: ['all', 'bestseller', 'popular', 'new'],
+    dimensions: '2 Lounge Chairs + Round Teak Side Table',
+    leadTime: '10–14 days · Ready-to-place delivery',
+    description:
+      'Crafted from naturally oil-rich Burma-grade teak sealed for monsoon and UV resilience, paired with quick-dry outdoor linen cushions for terraces and balconies.',
+    highlights: [
+      'Marine-grade weather oil protects against sun and monsoon humidity',
+      'Quick-dry reticulated foam cushions with removable water-repellent covers',
+      'Compact 3-piece footprint tailored for urban Indian balconies',
+    ],
+    finishes: [
+      { name: 'Warm Teak', swatch: '#8E623D', priceDelta: 0 },
+      { name: 'Natural Honey', swatch: '#B38554', priceDelta: 0 },
+    ],
+    sizes: [
+      { label: '2 Chairs + Round Table Set', priceDelta: 0 },
+      { label: '4 Chairs + Bistro Table Set', priceDelta: 18000 },
+    ],
+  },
+  {
+    id: 'alora-upholstered-bed',
+    name: 'Alora Solid Teak Four-Poster Bed',
+    category: 'Bedroom',
+    subcategories: ['Queen Size Beds', 'King Size Beds', 'Poster Beds', 'Solid Wood Beds', 'Upholstered Beds'],
+    wood: 'Solid Burma-Grade Teak & Linen',
+    price: 62499,
+    compareAtPrice: 84999,
+    image: IMAGES.posterBed,
+    tag: 'New Launch',
+    tabs: ['all', 'new', 'popular'],
+    dimensions: '78" W × 84" L × 78" H (King)',
+    leadTime: '18–22 days · White-glove installation',
+    description:
+      'A contemporary low-profile canopy poster bed in hand-planed teak with softened chamfered posts and an ergonomic linen-upholstered backrest.',
+    highlights: [
+      'Architectural tapered canopy frame suits 9-foot+ Indian ceilings',
+      'Reinforced solid hardwood slatted deck with zero center sag',
+      'Precision interlocking brass hardware for silent everyday use',
+    ],
+    finishes: [
+      { name: 'Warm Teak', swatch: '#8E623D', priceDelta: 0 },
+      { name: 'Deep Walnut', swatch: '#5E4232', priceDelta: 2500 },
+      { name: 'Natural Honey', swatch: '#B38554', priceDelta: 0 },
+    ],
+    sizes: [
+      { label: 'King (72" × 78")', priceDelta: 0 },
+      { label: 'Queen (60" × 78")', priceDelta: -6000 },
+    ],
+  },
+  {
+    id: 'meera-sheesham-wardrobe',
+    name: 'Meera Solid Sheesham 3-Door Wardrobe',
+    category: 'Storage',
+    subcategories: ['Wardrobes', '3 Door Wardrobes', 'Solid Wood Wardrobes', 'Living Storage'],
+    wood: 'Solid Seasoned Sheesham & Brass',
+    price: 64999,
+    compareAtPrice: 86999,
+    image: IMAGES.wardrobeStorage,
+    tag: 'Most Popular',
+    tabs: ['all', 'bestseller', 'popular'],
+    dimensions: '60" W × 22" D × 82" H',
+    leadTime: '18–21 days · Complimentary assembly',
+    description:
+      'Full-height solid Sheesham armoire combining hanging rails, adjustable linen shelves, and two deep bottom drawers on soft-close telescopic channels.',
+    highlights: [
+      'Solid hardwood panels and cedar-scented breathable back vents',
+      'Concealed European soft-close hinges with brushed brass pulls',
+      'Includes dedicated saree/blazer hanging bay and lockable locker drawer',
+    ],
+    finishes: [
+      { name: 'Natural Honey', swatch: '#B38554', priceDelta: 0 },
+      { name: 'Warm Teak', swatch: '#8E623D', priceDelta: 0 },
+      { name: 'Deep Walnut', swatch: '#5E4232', priceDelta: 3000 },
+    ],
+    sizes: [
+      { label: '3-Door Wardrobe (60" W)', priceDelta: 0 },
+      { label: '2-Door Wardrobe (42" W)', priceDelta: -16000 },
+    ],
+  },
 ];
 
 export const CATEGORIES: {
@@ -445,7 +630,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: 'Can I modify or cancel my order after placing it?',
         answer:
-          'Standard catalog orders can be modified or cancelled within 48 hours of confirmation at no charge. Once timber cutting begins in our workshop, cancellations incur a 15% material restocking fee.',
+          'Orders can be modified or cancelled within 24 hours of confirmation only, at no charge. Once the 24-hour window passes and workshop timber preparation begins, orders cannot be cancelled.',
       },
       {
         question: 'How does No-Cost EMI work at checkout?',
@@ -492,7 +677,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: 'Are customised or made-to-order pieces returnable?',
         answer:
-          'Because bespoke dimensions and custom upholstery are crafted uniquely for your home, they are not eligible for change-of-mind returns, though they carry our full 5-year structural warranty and transit protection.',
+          'Because bespoke dimensions and custom upholstery are crafted uniquely for your home, they are not eligible for change-of-mind returns, though they carry our full 3-year structural warranty and transit protection.',
       },
     ],
   },
@@ -501,9 +686,9 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     label: 'Warranty & Care',
     items: [
       {
-        question: 'What does your 5-year structural warranty cover?',
+        question: 'What does your 3-year structural warranty cover?',
         answer:
-          'Every piece is guaranteed against manufacturing defects, joinery loosening, and seasoned-wood warping for 5 full years under normal residential use.',
+          'Every piece is guaranteed against manufacturing defects, joinery loosening, and seasoned-wood warping for 3 full years under normal residential use.',
       },
       {
         question: 'How should I care for solid Sheesham and Teak wood?',

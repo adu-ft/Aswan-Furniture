@@ -984,11 +984,11 @@ export function ProductDetailPage({
             {/* Delivery & PIN Code Checker (Flipkart / Amazon Signature) */}
             <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E6E2DA] space-y-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[#1A1D1B] inline-flex items-center gap-2">
+                <span className="text-xs sm:text-sm font-semibold text-[#1A1D1B] inline-flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#244237]" />
                   Delivery &amp; Installation
                 </span>
-                <span className="text-xs text-[#244237] font-medium">Free Pan-India Shipping</span>
+                <span className="text-xs text-[#6C736F] font-medium">Cancel within 24 hrs</span>
               </div>
 
               <form onSubmit={handleCheckPincode} className="flex gap-2">
@@ -1040,7 +1040,7 @@ export function ProductDetailPage({
               {[
                 {
                   icon: ShieldCheck,
-                  title: '5-Year Warranty',
+                  title: '3-Year Warranty',
                   sub: 'Structural joinery',
                 },
                 {

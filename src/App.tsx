@@ -18,6 +18,7 @@ import {
   CustomiseFurnitureSection,
   type CustomFurniturePreset,
 } from './components/CustomiseFurnitureSection';
+import { CustomiseStudioPage } from './components/CustomiseStudioPage';
 import { ShopTheRoom } from './components/ShopTheRoom';
 import { AboutManufacturingSection } from './components/AboutManufacturingSection';
 import { CraftsmanshipAndFaq } from './components/CraftsmanshipAndFaq';
@@ -27,6 +28,8 @@ import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { CustomCraftModal } from './components/CustomCraftModal';
 import { WishlistDrawer } from './components/SearchAndWishlistModals';
 import { AccountModal, TrackOrderModal } from './components/UtilityModals';
+import { WelcomeLeadModal } from './components/WelcomeLeadModal';
+import { LeadsDashboardPage } from './components/LeadsDashboardPage';
 
 function getProductFromHash(): Product | null {
   if (typeof window === 'undefined') return null;
@@ -44,6 +47,16 @@ function getCatalogueFromHash(): CatalogueCategoryId | null {
   return valid ? valid.id : 'all';
 }
 
+function getCustomiseFromHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /^#customise$/i.test(window.location.hash);
+}
+
+function getLeadsFromHash(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /^#leads$/i.test(window.location.hash);
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<CuratedTab>('bestseller');
   const [activeRoom, setActiveRoom] = useState<RoomCategory | 'All'>('All');
@@ -56,6 +69,14 @@ export default function App() {
   const [catalogueCategory, setCatalogueCategory] = useState<CatalogueCategoryId | null>(() =>
     getProductFromHash() ? null : getCatalogueFromHash()
   );
+  const [isCustomisePage, setIsCustomisePage] = useState<boolean>(() =>
+    getProductFromHash() || getCatalogueFromHash() ? false : getCustomiseFromHash()
+  );
+  const [isLeadsPage, setIsLeadsPage] = useState<boolean>(() =>
+    getProductFromHash() || getCatalogueFromHash() || getCustomiseFromHash()
+      ? false
+      : getLeadsFromHash()
+  );
   const [catalogueSubcategory, setCatalogueSubcategory] = useState<string | null>(null);
   const [returnCatalogueCategory, setReturnCatalogueCategory] =
     useState<CatalogueCategoryId | null>(null);
@@ -64,6 +85,7 @@ export default function App() {
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isTrackOrderOpen, setIsTrackOrderOpen] = useState(false);
   const [isCustomCraftOpen, setIsCustomCraftOpen] = useState(false);
+  const [isWelcomeLeadOpen, setIsWelcomeLeadOpen] = useState(false);
   const [customCraftSubject, setCustomCraftSubject] = useState<string | null>(null);
   const [customCraftPreset, setCustomCraftPreset] = useState<CustomFurniturePreset | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -113,10 +135,43 @@ export default function App() {
   }, [toastMessage]);
 
   useEffect(() => {
+    try {
+      const alreadySubmitted = Boolean(window.localStorage.getItem('aswan_customer_phone'));
+      const dismissedThisSession = Boolean(
+        window.sessionStorage.getItem('aswan_welcome_dismissed')
+      );
+      if (alreadySubmitted || dismissedThisSession || getLeadsFromHash()) return;
+    } catch {
+      // Ignore storage access errors
+    }
+
+    const timer = window.setTimeout(() => {
+      setIsWelcomeLeadOpen(true);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const handleCloseWelcomeLead = () => {
+    setIsWelcomeLeadOpen(false);
+    try {
+      window.sessionStorage.setItem('aswan_welcome_dismissed', '1');
+    } catch {
+      // Ignore storage access errors
+    }
+  };
+
+  useEffect(() => {
     const handleHashChange = () => {
       const nextProduct = getProductFromHash();
+      const nextCatalogue = nextProduct ? null : getCatalogueFromHash();
+      const nextCustomise =
+        nextProduct || nextCatalogue ? false : getCustomiseFromHash();
+      const nextLeads =
+        nextProduct || nextCatalogue || nextCustomise ? false : getLeadsFromHash();
       setSelectedProduct(nextProduct);
-      setCatalogueCategory(nextProduct ? null : getCatalogueFromHash());
+      setCatalogueCategory(nextCatalogue);
+      setIsCustomisePage(nextCustomise);
+      setIsLeadsPage(nextLeads);
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -125,6 +180,8 @@ export default function App() {
   const openCataloguePage = (category: CatalogueCategoryId = 'all') => {
     setSelectedProduct(null);
     setReturnCatalogueCategory(null);
+    setIsCustomisePage(false);
+    setIsLeadsPage(false);
     setCatalogueCategory(category);
     setCatalogueSubcategory(null);
     const targetHash = `#catalogue/${category}`;
@@ -146,6 +203,8 @@ export default function App() {
 
   const openProductPage = (product: Product) => {
     setReturnCatalogueCategory(catalogueCategory);
+    setIsCustomisePage(false);
+    setIsLeadsPage(false);
     setSelectedProduct(product);
     if (window.location.hash !== `#product/${product.id}`) {
       window.history.pushState(null, '', `#product/${product.id}`);
@@ -174,9 +233,13 @@ export default function App() {
     room: RoomCategory | 'All',
     subcategory?: string | null
   ) => {
-    const wasOnSubPage = Boolean(selectedProduct || catalogueCategory);
+    const wasOnSubPage = Boolean(
+      selectedProduct || catalogueCategory || isCustomisePage || isLeadsPage
+    );
     setSelectedProduct(null);
     setReturnCatalogueCategory(null);
+    setIsCustomisePage(false);
+    setIsLeadsPage(false);
 
     if (catalogueCategory && room !== 'All') {
       const nextCat = roomToCatalogueCategory(room);
@@ -191,7 +254,9 @@ export default function App() {
     setCatalogueSubcategory(null);
     if (
       window.location.hash.startsWith('#product/') ||
-      window.location.hash.startsWith('#catalogue')
+      window.location.hash.startsWith('#catalogue') ||
+      window.location.hash.toLowerCase() === '#customise' ||
+      window.location.hash.toLowerCase() === '#leads'
     ) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -213,10 +278,46 @@ export default function App() {
     setIsCustomCraftOpen(true);
   };
 
-  const handleOpenCustomCraftWithPreset = (preset: CustomFurniturePreset) => {
+  const handleStartCustomisingPage = (preset: CustomFurniturePreset) => {
     setCustomCraftSubject(null);
     setCustomCraftPreset(preset);
-    setIsCustomCraftOpen(true);
+    setSelectedProduct(null);
+    setCatalogueCategory(null);
+    setReturnCatalogueCategory(null);
+    setIsCustomisePage(true);
+    setIsLeadsPage(false);
+    if (window.location.hash.toLowerCase() !== '#customise') {
+      window.history.pushState(null, '', '#customise');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeCustomisePage = () => {
+    setIsCustomisePage(false);
+    if (window.location.hash.toLowerCase() === '#customise') {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openLeadsPage = () => {
+    setSelectedProduct(null);
+    setCatalogueCategory(null);
+    setReturnCatalogueCategory(null);
+    setIsCustomisePage(false);
+    setIsLeadsPage(true);
+    if (window.location.hash.toLowerCase() !== '#leads') {
+      window.history.pushState(null, '', '#leads');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeLeadsPage = () => {
+    setIsLeadsPage(false);
+    if (window.location.hash.toLowerCase() === '#leads') {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const filteredProducts = useMemo(() => {
@@ -225,15 +326,16 @@ export default function App() {
 
       if (activeSubcategory) {
         const subLower = activeSubcategory.toLowerCase();
+        const subNormalized = subLower.replace(/-/g, ' ');
         const exactSubMatch = product.subcategories.some(
-          (s) => s.toLowerCase() === subLower
+          (s) => s.toLowerCase().replace(/-/g, ' ') === subNormalized
         );
         const keywordMatch =
-          product.name.toLowerCase().includes(subLower.split(' ')[0]) ||
-          product.subcategories.some(
-            (s) =>
-              s.toLowerCase().includes(subLower) || subLower.includes(s.toLowerCase())
-          );
+          product.name.toLowerCase().replace(/-/g, ' ').includes(subNormalized.split(' ')[0]) ||
+          product.subcategories.some((s) => {
+            const sNorm = s.toLowerCase().replace(/-/g, ' ');
+            return sNorm.includes(subNormalized) || subNormalized.includes(sNorm);
+          });
         return matchesTab && (exactSubMatch || keywordMatch);
       }
 
@@ -360,6 +462,7 @@ export default function App() {
         bagCount={bagCount}
         wishlistCount={wishlistIds.length}
         activeRoom={selectedProduct ? selectedProduct.category : activeRoom}
+        activeSubcategory={selectedProduct ? null : activeSubcategory}
         onSelectCategory={handleSelectCategory}
         onSelectProduct={openProductPage}
         onOpenAccount={() => setIsAccountOpen(true)}
@@ -408,6 +511,17 @@ export default function App() {
             onQuickAdd={handleQuickAdd}
             onOpenCustomCraft={handleOpenCustomCraft}
           />
+        ) : isCustomisePage ? (
+          <CustomiseStudioPage
+            initialPreset={customCraftPreset}
+            onBackHome={closeCustomisePage}
+            onShowToast={showToast}
+          />
+        ) : isLeadsPage ? (
+          <LeadsDashboardPage
+            onBackHome={closeLeadsPage}
+            onShowToast={showToast}
+          />
         ) : (
           <>
             <HeroSection
@@ -441,7 +555,7 @@ export default function App() {
             />
 
             <CustomiseFurnitureSection
-              onStartCustomising={handleOpenCustomCraftWithPreset}
+              onStartCustomising={handleStartCustomisingPage}
             />
 
             <ShopTheRoom
@@ -462,6 +576,7 @@ export default function App() {
       <Footer
         onSelectRoom={(room) => handleSelectCategory(room, null)}
         onOpenCustomCraft={() => handleOpenCustomCraft()}
+        onOpenLeads={openLeadsPage}
         onShowToast={showToast}
       />
 
@@ -504,6 +619,12 @@ export default function App() {
         onClose={() => setIsAccountOpen(false)}
         onOpenWishlist={() => setIsWishlistOpen(true)}
         onOpenTrackOrder={() => setIsTrackOrderOpen(true)}
+      />
+
+      <WelcomeLeadModal
+        isOpen={isWelcomeLeadOpen}
+        onClose={handleCloseWelcomeLead}
+        onShowToast={showToast}
       />
 
       {/* Subtle Bottom Feedback Toast */}

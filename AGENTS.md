@@ -1,0 +1,117 @@
+# Aswan Furniture & Interiors — Agent Guide & Mandatory Rules
+
+> **Mandatory for every agent:** Read this file and the latest entries in [`AGENT_HISTORY.md`](./AGENT_HISTORY.md) before making any changes. All rules below are always active for this repository.
+
+---
+
+## 1. Project Overview
+
+- **Brand:** Aswan Furniture & Interiors (handcrafted solid-wood furniture & bespoke interiors in Sheesham, Burma Teak, and Indian Walnut).
+- **Stack:** React 19, TypeScript, Vite 8 (`@tailwindcss/vite` / Tailwind CSS v4), Lucide React, Supabase (Postgres + PostgREST), Cloudflare Worker (`worker.js` + `wrangler.jsonc`).
+- **Package Manager / Scripts (`package.json`):**
+  - `npm run dev` — Vite dev server on `http://localhost:3000`
+  - `npm run lint` — TypeScript check (`tsc --noEmit`)
+  - `npm run build` — Production build to `./dist`
+  - `npm run deploy` / `npm run cf:preview` — Build and deploy/preview via Wrangler
+
+---
+
+## 2. Architecture & File Map
+
+### Entry & Routing (`src/App.tsx`)
+Client-side navigation uses URL hash routes (no React Router):
+- `/` (no hash) — Storefront landing page (`HeroSection`, `CatalogSection`, `CustomiseFurnitureSection`, `ShopTheRoom`, `AboutManufacturingSection`, `CraftsmanshipAndFaq`)
+- `#product/<id>` — `ProductDetailPage`
+- `#catalogue/<category>` — `CatalogPage` (`all`, or category IDs from `src/data/catalogueCategories.ts`)
+- `#customise` — `CustomiseStudioPage`
+- `#leads` — `LeadsDashboardPage` (auto-suppresses `WelcomeLeadModal` when opened directly)
+
+### Key Directories & Files
+- **Core UI (`src/components/`):**
+  - `Navbar.tsx`, `Footer.tsx` (includes the **Leads** button opening `#leads`)
+  - `HeroSection.tsx`, `CatalogSection.tsx`, `CatalogPage.tsx`, `ProductDetailPage.tsx`
+  - `CustomiseFurnitureSection.tsx`, `CustomiseStudioPage.tsx`, `CustomCraftModal.tsx`, `OptionVisual.tsx`
+  - `ShopTheRoom.tsx`, `AboutManufacturingSection.tsx`, `CraftsmanshipAndFaq.tsx`
+  - `CartDrawer.tsx`, `SearchAndWishlistModals.tsx`, `UtilityModals.tsx`, `ResilientImage.tsx`, `AtelierSvgs.tsx`
+  - `WelcomeLeadModal.tsx` — Welcome promo popup capturing customer **Full Name** + **10-digit Indian Mobile (`+91`)** into Supabase and `localStorage` (`aswan_customer_name`, `aswan_customer_phone`)
+  - `LeadsDashboardPage.tsx` — Protected admin view for captured leads (`#leads`), with search, source filter, phone copy, and **Export Excel (`.xlsx`)**
+- **Static & Catalog Data (`src/data/`):**
+  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `productDetails.ts`
+- **Client Helpers (`src/lib/`):**
+  - `supabase.ts` — `saveCustomerLead` (public `POST /rest/v1/customer_leads`) & `fetchAdminLeads` (`POST /rest/v1/rpc/admin_get_leads`)
+  - `exportLeads.ts` — `formatLeadPhone`, `formatLeadSource`, `formatLeadDateTime`, and zero-dependency OOXML `.xlsx` generator (`buildLeadsXlsx`)
+  - `orders.ts` — `localStorage`-backed recent order helpers (`aswan_recent_orders`, 24h cancellation window)
+- **Database & Deployment:**
+  - `supabase/schema.sql` — Authoritative Postgres schema, `GRANT`s, RLS policies, and RPC functions for Supabase project `pnxoqswelandysjvpbpt`
+  - `vite.config.ts` — Includes `copy-unbundled-src-assets` plugin and `DISABLE_HMR` guards (do not remove either)
+  - `worker.js`, `wrangler.jsonc` — Cloudflare Workers static asset serving + Open Graph / canonical URL `HTMLRewriter`
+
+---
+
+## 3. Design System & Coding Conventions
+
+- **Palette (`src/index.css`):**
+  - Background / Surface: `#FAF9F7` (`alabaster`), `#F2EFEA` / `#EFECE6` (`stone-surface`), `#FFFFFF`
+  - Borders: `#E6E2DA` (`stone-border`), `#D4CFC5`
+  - Text: `#1A1D1B` (`ink`), `#4E5551` (`ink-muted`), `#6C736F` (`ink-subtle`)
+  - Brand Accents: `#244237` (`forest`), `#1B332A` (`forest-hover`), `#EBF1EE` (`forest-tint`), `#9A7B4F` (`champagne`)
+- **Typography:** `Playfair Display` (`font-serif`) for headings, `Plus Jakarta Sans` (`font-sans`) for UI/body, `Red Hat Display` (`font-redhat`) where configured, `.tabular-nums` for prices/phone numbers/dates.
+- **Mobile Copy Discipline:** Keep mobile views visual and lightweight—prefer crisp headings over long descriptions or multi-line paragraphs so mobile pages stay clean and never text-heavy.
+- **State Persistence Keys:**
+  - `localStorage`: `aaranya_bag`, `aaranya_wishlist`, `aswan_customer_name`, `aswan_customer_phone`, `aswan_recent_orders`
+  - `sessionStorage`: `aswan_welcome_dismissed`, `aswan_admin_creds`
+
+---
+
+## 4. Database Structure & Schema Reference
+
+- **Supabase Project:** `pnxoqswelandysjvpbpt` (**webaswan-netizen's Project**, Postgres `17`, region `ap-northeast-1`)
+- **Authoritative Schema File:** `supabase/schema.sql`
+- **Extensions:** `pgcrypto` (`1.3`, installed in `extensions` schema)
+
+### Tables
+
+1. **`public.customer_leads`** (`RLS: enabled`)
+   - `id uuid PRIMARY KEY DEFAULT gen_random_uuid()`
+   - `name text NULL`
+   - `phone text NOT NULL`
+   - `source text NOT NULL DEFAULT 'welcome_popup'`
+   - `page_url text NULL`
+   - `created_at timestamptz NOT NULL DEFAULT now()`
+   - **Indexes:** `customer_leads_pkey` (`id`), `customer_leads_created_at_idx` (`created_at DESC`)
+   - **Grants:** `USAGE` on `public` to `anon, authenticated`; `INSERT` on `public.customer_leads` to `anon, authenticated`; `SELECT, DELETE` to `authenticated`
+   - **RLS Policies:**
+     - `"Allow public lead inserts"` (`INSERT`, `TO anon, authenticated`, `WITH CHECK (char_length(trim(phone)) >= 10)`)
+     - `"Allow admin lead reads"` (`SELECT`, `TO authenticated`, `USING (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')`)
+     - `"Allow admin lead deletes"` (`DELETE`, `TO authenticated`, `USING (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')`)
+
+2. **`private.admin_credentials`** (unexposed `private` schema, `RLS: enabled`, no public/client policies — accessed only by `SECURITY DEFINER` RPCs)
+   - `username text PRIMARY KEY`
+   - `password_hash text NOT NULL` (bcrypt via `extensions.crypt(..., extensions.gen_salt('bf'))`)
+   - `updated_at timestamptz NOT NULL DEFAULT now()`
+   - **Indexes:** `admin_credentials_pkey` (`username`)
+
+### RPC Functions
+- **`public.admin_get_leads(p_username text, p_password text)`** (`SECURITY DEFINER`, `set search_path = ''`, `EXECUTE` granted to `anon, authenticated`): verifies `p_username` + `p_password` against `private.admin_credentials` and returns `id, name, phone, source, page_url, created_at` from `public.customer_leads` ordered by `created_at DESC` (limit `1000`).
+
+---
+
+## 5. Supabase & Security Rules
+
+1. **Never expose secrets in client code:** Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` may be accessed in `src/`. Never expose `SUPABASE_SECRET_KEY` or plaintext admin passwords in `src/`, `.env.example`, or `supabase/schema.sql`.
+2. **Keep `public.customer_leads` insert-only for `anon`:**
+   - `anon` must only have `INSERT` privilege (enforced by RLS policy `"Allow public lead inserts"`). Never grant `SELECT`, `UPDATE`, or `DELETE` to `anon` on `public.customer_leads`.
+   - When creating SQL tables/policies, always include explicit schema `USAGE` and table `GRANT` statements alongside RLS policies.
+3. **Keep `supabase/schema.sql` & Section 4 in sync:** Any live SQL change (tables, columns, types, constraints, indexes, grants, RLS policies, extensions, or RPC functions) made via Supabase MCP or SQL Editor **must** also be reflected idempotently in `supabase/schema.sql` and documented in **Section 4** of `AGENTS.md` in the same task.
+
+---
+
+## 6. Mandatory Agent Workflow & Maintenance Rules
+
+Every agent working in this repository **must** follow these rules:
+
+1. **Orient first:** Read `AGENTS.md` (including Section 4 database schema) and the top/latest entries of `AGENT_HISTORY.md` before editing files or running database changes.
+2. **Coordinate scope:** Respect active changes in the working tree (`git status`). Avoid editing files outside your assigned feature unless required for wiring, and never overwrite unrelated work.
+3. **Verify before finishing:** Run `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) after any TypeScript/UI/build change, and verify database changes directly (`list_tables`, SQL checks, `get_advisors`) when modifying Supabase.
+4. **Keep `AGENTS.md` up to date on time:** Whenever you add, rename, or remove pages/routes, components, `src/lib/*` modules, `localStorage`/`sessionStorage` keys, environment variables, build configs, or **any database structure (tables, columns, indexes, RLS policies, grants, functions)**, update the relevant section of `AGENTS.md` in the same task.
+5. **Mandatory History Reporting (`AGENT_HISTORY.md`):** Before concluding **any** task that modifies files, dependencies, configuration, or the Supabase database, **prepend a new entry at the top of the Log section in `AGENT_HISTORY.md`** following the exact template in that file (date/time, task summary, files/DB changes made, and verification checks run).

@@ -1,4 +1,4 @@
-import { ArrowUp, Ruler } from 'lucide-react';
+import { ArrowUp, Ruler, Users } from 'lucide-react';
 import { IMAGES, type RoomCategory } from '../data/catalog';
 import {
   MailEnvelopeSvg,
@@ -15,12 +15,14 @@ import {
 interface FooterProps {
   onSelectRoom: (room: RoomCategory | 'All') => void;
   onOpenCustomCraft: () => void;
+  onOpenLeads: () => void;
   onShowToast: (message: string) => void;
 }
 
 export function Footer({
   onSelectRoom,
   onOpenCustomCraft,
+  onOpenLeads,
   onShowToast,
 }: FooterProps) {
   const scrollTo = (id: string) => {
@@ -242,7 +244,7 @@ export function Footer({
                   onClick={() => scrollTo('faq')}
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
-                  5-Year Warranty
+                  3-Year Warranty
                 </button>
               </li>
               <li>
@@ -331,15 +333,27 @@ export function Footer({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Back to top"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors cursor-pointer"
-          >
-            Back to top
-            <ArrowUp className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenLeads}
+              aria-label="Open Leads Dashboard"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors cursor-pointer"
+            >
+              <Users className="w-3.5 h-3.5 text-[#244237]" />
+              Leads
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              aria-label="Back to top"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#DDD8CE] hover:border-[#244237] text-xs font-medium text-[#1A1D1B] transition-colors cursor-pointer"
+            >
+              Back to top
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

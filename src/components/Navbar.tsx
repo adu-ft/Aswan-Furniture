@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatINR, IMAGES, type Product, type RoomCategory } from '../data/catalog';
-import { NAV_CATEGORIES, type NavCategoryConfig } from '../data/navigation';
+import {
+  NAV_CATEGORIES,
+  type NavCategoryConfig,
+  type NavCategoryId,
+} from '../data/navigation';
 import {
   ChevronDownSvg,
   CloseSvg,
@@ -19,6 +23,7 @@ interface NavbarProps {
   bagCount: number;
   wishlistCount: number;
   activeRoom: RoomCategory | 'All';
+  activeSubcategory?: string | null;
   onSelectCategory: (room: RoomCategory | 'All', subcategory?: string | null) => void;
   onSelectProduct: (product: Product) => void;
   onOpenAccount: () => void;
@@ -33,6 +38,7 @@ export function Navbar({
   bagCount,
   wishlistCount,
   activeRoom,
+  activeSubcategory = null,
   onSelectCategory,
   onSelectProduct,
   onOpenAccount,
@@ -41,11 +47,12 @@ export function Navbar({
   onOpenBag,
   onOpenCustomCraft,
 }: NavbarProps) {
-  const [openMenuId, setOpenMenuId] = useState<RoomCategory | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<NavCategoryId | null>(null);
+  const [selectedNavId, setSelectedNavId] = useState<NavCategoryId | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpandedCat, setMobileExpandedCat] = useState<RoomCategory | null>('Living');
+  const [mobileExpandedCat, setMobileExpandedCat] = useState<NavCategoryId | null>('Living');
   const [isCompact, setIsCompact] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
@@ -121,6 +128,15 @@ export function Navbar({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileOpen]);
+
   const cancelScheduledClose = () => {
     if (closeTimeoutRef.current !== null) {
       window.clearTimeout(closeTimeoutRef.current);
@@ -135,16 +151,37 @@ export function Navbar({
     }, 150);
   };
 
-  const handleChooseCategory = (room: RoomCategory, subcategory?: string) => {
+  const handleChooseCategory = (
+    category: NavCategoryConfig,
+    subcategory?: string
+  ) => {
     setOpenMenuId(null);
     setSearchOpen(false);
     setMobileOpen(false);
-    onSelectCategory(room, subcategory ?? null);
+    setSelectedNavId(category.id);
+    onSelectCategory(
+      category.targetRoom,
+      subcategory ?? category.defaultSubcategory ?? null
+    );
     document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  useEffect(() => {
+    if (activeRoom === 'All' && !activeSubcategory) {
+      setSelectedNavId(null);
+    }
+  }, [activeRoom, activeSubcategory]);
+
   const getGridColsClass = (count: number) => {
     switch (count) {
+      case 7:
+        return 'grid-cols-7';
+      case 6:
+        return 'grid-cols-6';
+      case 5:
+        return 'grid-cols-5';
+      case 4:
+        return 'grid-cols-4';
       case 3:
         return 'grid-cols-3';
       case 2:
@@ -156,8 +193,16 @@ export function Navbar({
 
   const getPanelMaxWidthClass = (count: number) => {
     switch (count) {
+      case 7:
+        return 'max-w-[1380px]';
+      case 6:
+        return 'max-w-[1220px]';
+      case 5:
+        return 'max-w-[1060px]';
+      case 4:
+        return 'max-w-[880px]';
       case 3:
-        return 'max-w-[780px]';
+        return 'max-w-[740px]';
       case 2:
         return 'max-w-[540px]';
       default:
@@ -167,8 +212,8 @@ export function Navbar({
 
   return (
     <>
-      {/* Static spacer prevents layout jump when fixed navbar compacts on scroll */}
-      <div className="h-[68px] lg:h-[74px]" aria-hidden="true" />
+      {/* Static spacer prevents layout jump when fixed navbar is fixed */}
+      <div className="h-[56px] sm:h-[64px] lg:h-[74px]" aria-hidden="true" />
 
       <header
         ref={headerRef}
@@ -182,9 +227,7 @@ export function Navbar({
         <div
           className={`pointer-events-auto relative transition-all duration-300 ease-out ${
             isCompact
-              ? `max-w-[1720px] mx-auto bg-white/96 backdrop-blur-md border border-[#E6E2DA] shadow-[0_12px_32px_rgba(26,29,27,0.08)] ${
-                  mobileOpen ? 'rounded-2xl' : 'rounded-full'
-                }`
+              ? 'max-w-[1720px] mx-auto bg-white/96 backdrop-blur-md border border-[#E6E2DA] shadow-[0_12px_32px_rgba(26,29,27,0.08)] rounded-full'
               : 'w-full bg-white/98 backdrop-blur-md border-b border-[#E6E2DA] rounded-none shadow-none'
           }`}
         >
@@ -192,8 +235,8 @@ export function Navbar({
           <div
             className={`relative max-w-[1720px] mx-auto flex items-center justify-between gap-2 sm:gap-4 lg:gap-5 xl:gap-8 transition-all duration-300 ease-out ${
               isCompact
-                ? 'px-3 sm:px-6 lg:px-7 h-[58px] lg:h-[60px]'
-                : 'px-3 sm:px-6 lg:px-10 h-[66px] sm:h-[68px] lg:h-[74px]'
+                ? 'px-3 sm:px-6 lg:px-7 h-[56px] sm:h-[60px] lg:h-[60px]'
+                : 'px-3 sm:px-6 lg:px-10 h-[56px] sm:h-[64px] lg:h-[74px]'
             }`}
           >
             {/* Brand Emblem & Wordmark */}
@@ -241,11 +284,11 @@ export function Navbar({
             </a>
 
             {/* Center Slot: Categories (dissolve smoothly when search expands) & Inline Expanded Search Bar */}
-            <div className="relative hidden lg:flex flex-1 items-center justify-center min-w-0 max-w-[540px] mx-auto">
+            <div className="relative hidden lg:flex flex-1 items-center justify-center min-w-0 max-w-[780px] mx-auto">
               <nav
                 aria-label="Furniture categories"
                 aria-hidden={searchOpen}
-                className={`flex items-center gap-6 xl:gap-10 transition-all duration-300 ease-out ${
+                className={`flex items-center gap-3.5 xl:gap-6 2xl:gap-7 transition-all duration-300 ease-out ${
                   searchOpen
                     ? 'opacity-0 scale-95 pointer-events-none select-none'
                     : 'opacity-100 scale-100 pointer-events-auto'
@@ -253,7 +296,9 @@ export function Navbar({
               >
                 {NAV_CATEGORIES.map((category) => {
                   const isOpen = openMenuId === category.id;
-                  const isCurrent = activeRoom === category.id;
+                  const isCurrent = selectedNavId
+                    ? selectedNavId === category.id
+                    : !activeSubcategory && activeRoom === category.id;
                   return (
                     <button
                       key={category.id}
@@ -269,9 +314,9 @@ export function Navbar({
                         cancelScheduledClose();
                         setOpenMenuId(category.id);
                       }}
-                      onClick={() => handleChooseCategory(category.id)}
+                      onClick={() => handleChooseCategory(category)}
                       aria-expanded={isOpen}
-                      className={`relative inline-flex items-center text-[14px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`relative inline-flex items-center text-[13px] xl:text-[14px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                         isCompact ? 'h-[60px]' : 'h-[74px]'
                       } ${
                         isOpen || isCurrent
@@ -301,7 +346,7 @@ export function Navbar({
                 }`}
               >
                 <div
-                  className={`w-full flex items-center gap-2.5 bg-[#F4F2ED] border border-[#244237]/30 focus-within:border-[#244237] focus-within:bg-white rounded-full pl-4 pr-1.5 transition-all duration-200 shadow-2xs ${
+                  className={`w-full max-w-[540px] flex items-center gap-2.5 bg-[#F4F2ED] border border-[#244237]/30 focus-within:border-[#244237] focus-within:bg-white rounded-full pl-4 pr-1.5 transition-all duration-200 shadow-2xs ${
                     isCompact ? 'h-9' : 'h-10'
                   }`}
                 >
@@ -549,157 +594,247 @@ export function Navbar({
             <div
               onMouseEnter={cancelScheduledClose}
               onMouseLeave={scheduleClose}
-              className="hidden lg:block absolute left-0 right-0 top-full z-50 px-6 lg:px-10 pt-2"
+              className="hidden lg:block absolute left-0 right-0 top-full z-50 px-4 lg:px-8 pt-2"
             >
               <div
                 className={`${getPanelMaxWidthClass(
                   activeCategoryConfig.columns.length
-                )} mx-auto bg-white rounded-2xl border border-[#E6E2DA] shadow-[0_20px_54px_rgba(26,29,27,0.09)] px-8 py-7`}
+                )} mx-auto bg-white rounded-2xl border border-[#E6E2DA] shadow-[0_20px_54px_rgba(26,29,27,0.09)] ${
+                  activeCategoryConfig.columns.length >= 6
+                    ? 'px-5 xl:px-8 py-7'
+                    : 'px-8 py-7'
+                }`}
               >
                 <div
                   className={`grid ${getGridColsClass(activeCategoryConfig.columns.length)} gap-y-6`}
                 >
-                  {activeCategoryConfig.columns.map((column, colIdx) => (
-                    <div
-                      key={`${activeCategoryConfig.id}-col-${colIdx}`}
-                      className={`space-y-6 ${
-                        colIdx > 0 ? 'border-l border-[#EAE6DF] pl-6' : ''
-                      } ${colIdx < activeCategoryConfig.columns.length - 1 ? 'pr-5' : ''}`}
-                    >
-                      {column.groups.map((group) => (
-                        <div key={group.heading}>
-                          <p className="text-[11px] font-semibold tracking-[0.09em] text-[#1A1D1B] mb-3">
-                            {group.heading}
-                          </p>
-                          <ul className="space-y-2.5">
-                            {group.items.map((itemLabel) => (
-                              <li key={itemLabel}>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleChooseCategory(activeCategoryConfig.id, itemLabel)
-                                  }
-                                  className="text-left text-[13.5px] leading-snug text-[#4E5551] hover:text-[#244237] hover:translate-x-0.5 transition-all duration-150 cursor-pointer"
-                                >
-                                  {itemLabel}
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
+                  {activeCategoryConfig.columns.map((column, colIdx) => {
+                    const isDense = activeCategoryConfig.columns.length >= 6;
+                    return (
+                      <div
+                        key={`${activeCategoryConfig.id}-col-${colIdx}`}
+                        className={`space-y-6 min-w-0 ${
+                          colIdx > 0
+                            ? `border-l border-[#EAE6DF] ${isDense ? 'pl-4 xl:pl-6' : 'pl-6'}`
+                            : ''
+                        } ${
+                          colIdx < activeCategoryConfig.columns.length - 1
+                            ? isDense
+                              ? 'pr-3 xl:pr-5'
+                              : 'pr-5'
+                            : ''
+                        }`}
+                      >
+                        {column.groups.map((group) => (
+                          <div key={group.heading}>
+                            <p className="text-[11px] font-semibold tracking-[0.09em] text-[#1A1D1B] mb-3">
+                              {group.heading}
+                            </p>
+                            <ul className="space-y-2.5">
+                              {group.items.map((itemLabel) => (
+                                <li key={itemLabel}>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleChooseCategory(activeCategoryConfig, itemLabel)
+                                    }
+                                    className="text-left text-[13px] xl:text-[13.5px] leading-snug text-[#4E5551] hover:text-[#244237] hover:translate-x-0.5 transition-all duration-150 cursor-pointer"
+                                  >
+                                    {itemLabel}
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Mobile Drawer with Expandable Category Accordions */}
-          {mobileOpen && (
-            <div
-              className={`lg:hidden border-t border-[#E6E2DA] bg-[#FAF9F7] max-h-[calc(100vh-84px)] overflow-y-auto px-4 py-4 space-y-4 ${
-                isCompact ? 'rounded-b-2xl' : ''
-              }`}
+        </div>
+      </header>
+
+      {/* Full-Height Mobile Right Slide-In Drawer */}
+      <div
+        aria-hidden={!mobileOpen}
+        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ease-out ${
+          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        {/* Backdrop */}
+        <div
+          className="absolute inset-0 bg-[#141715]/50 backdrop-blur-xs"
+          onClick={() => setMobileOpen(false)}
+        />
+
+        {/* Slide-In Panel from Right */}
+        <aside
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+          className={`absolute inset-y-0 right-0 w-[86vw] max-w-[360px] h-dvh bg-[#FAF9F7] border-l border-[#E6E2DA] shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+            mobileOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}
+        >
+          {/* Drawer Top Bar */}
+          <div className="px-4 h-[56px] bg-white border-b border-[#E6E2DA] flex items-center justify-between shrink-0">
+            <a
+              href="#top"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileOpen(false);
+                onSelectCategory('All', null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-2 min-w-0"
             >
+              <span className="w-8 h-8 overflow-hidden shrink-0 flex items-center justify-center">
+                <img
+                  src={IMAGES.brandEmblem}
+                  alt="Aswan Furniture & Interiors"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain mix-blend-multiply scale-[1.3]"
+                />
+              </span>
+              <span className="flex flex-col leading-none">
+                <span className="font-serif text-[16px] font-semibold tracking-[0.12em] text-[#244237]">
+                  ASWAN
+                </span>
+                <span className="font-sans text-[7px] font-semibold tracking-[0.14em] text-[#9A7B4F] uppercase mt-0.5">
+                  Furniture &amp; Interiors
+                </span>
+              </span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close navigation menu"
+              className="w-8 h-8 rounded-full hover:bg-[#F2EFEA] flex items-center justify-center text-[#1A1D1B] transition-colors cursor-pointer"
+            >
+              <CloseSvg className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Scrollable Drawer Content */}
+          <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenCustomCraft();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-[13.5px] font-medium shadow-xs transition-colors cursor-pointer"
+            >
+              <PencilEditSvg className="w-4 h-4" />
+              Craft your product
+            </button>
+
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
-                  onOpenCustomCraft();
+                  onOpenAccount();
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-sm font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E6E2DA] text-[12.5px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
               >
-                <PencilEditSvg className="w-4 h-4" />
-                Craft your product
+                <UserSvg className="w-3.5 h-3.5 text-[#244237]" />
+                Account
               </button>
-
-              <div className="sm:hidden grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onOpenAccount();
-                  }}
-                  className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E6E2DA] text-[13px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
-                >
-                  <UserSvg className="w-4 h-4 text-[#244237]" />
-                  Account
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    onOpenTrackOrder();
-                  }}
-                  className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white border border-[#E6E2DA] text-[13px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
-                >
-                  <PackageBoxSvg className="w-4 h-4 text-[#244237]" />
-                  Track Order
-                </button>
-              </div>
-
-              <div className="bg-white rounded-2xl border border-[#E6E2DA] divide-y divide-[#EAE6DF]">
-                {NAV_CATEGORIES.map((category) => {
-                  const expanded = mobileExpandedCat === category.id;
-                  return (
-                    <div key={category.id}>
-                      <div className="flex items-center justify-between px-4 py-3.5">
-                        <button
-                          type="button"
-                          onClick={() => handleChooseCategory(category.id)}
-                          className="text-[15px] font-semibold text-[#1A1D1B] hover:text-[#244237] cursor-pointer"
-                        >
-                          {category.label}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setMobileExpandedCat(expanded ? null : category.id)
-                          }
-                          aria-label={`Expand ${category.label} subcategories`}
-                          aria-expanded={expanded}
-                          className="w-8 h-8 rounded-lg hover:bg-[#F2EFEA] flex items-center justify-center text-[#4E5551] cursor-pointer"
-                        >
-                          <ChevronDownSvg
-                            className={`w-4 h-4 transition-transform duration-200 ${
-                              expanded ? 'rotate-180 text-[#244237]' : ''
-                            }`}
-                          />
-                        </button>
-                      </div>
-
-                      {expanded && (
-                        <div className="px-4 pb-4 space-y-4">
-                          {category.columns.flatMap((col) => col.groups).map((group) => (
-                            <div key={group.heading}>
-                              <p className="text-[11px] font-semibold tracking-[0.08em] text-[#244237] mb-2">
-                                {group.heading}
-                              </p>
-                              <div className="flex flex-wrap gap-x-4 gap-y-2">
-                                {group.items.map((itemLabel) => (
-                                  <button
-                                    key={itemLabel}
-                                    type="button"
-                                    onClick={() => handleChooseCategory(category.id, itemLabel)}
-                                    className="text-[13px] text-[#4E5551] hover:text-[#1A1D1B] cursor-pointer"
-                                  >
-                                    {itemLabel}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenTrackOrder();
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E6E2DA] text-[12.5px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
+              >
+                <PackageBoxSvg className="w-3.5 h-3.5 text-[#244237]" />
+                Track Order
+              </button>
             </div>
-          )}
-        </div>
-      </header>
+
+            <div className="bg-white rounded-2xl border border-[#E6E2DA] divide-y divide-[#EAE6DF]">
+              {NAV_CATEGORIES.map((category) => {
+                const expanded = mobileExpandedCat === category.id;
+                const isCurrent = selectedNavId
+                  ? selectedNavId === category.id
+                  : !activeSubcategory && activeRoom === category.id;
+                return (
+                  <div key={category.id}>
+                    <div className="flex items-center justify-between px-3.5 py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleChooseCategory(category)}
+                        className={`text-[14px] font-semibold transition-colors cursor-pointer ${
+                          isCurrent ? 'text-[#244237]' : 'text-[#1A1D1B] hover:text-[#244237]'
+                        }`}
+                      >
+                        {category.label}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMobileExpandedCat(expanded ? null : category.id)
+                        }
+                        aria-label={`Expand ${category.label} subcategories`}
+                        aria-expanded={expanded}
+                        className="w-7 h-7 rounded-lg hover:bg-[#F2EFEA] flex items-center justify-center text-[#4E5551] cursor-pointer"
+                      >
+                        <ChevronDownSvg
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            expanded ? 'rotate-180 text-[#244237]' : ''
+                          }`}
+                        />
+                      </button>
+                    </div>
+
+                    {expanded && (
+                      <div className="px-3.5 pb-3 pt-0.5 space-y-2.5 bg-[#FAF9F7]/60 border-t border-[#F0ECE4]">
+                        {category.columns.flatMap((col) => col.groups).map((group) => (
+                          <div key={group.heading} className="pt-2">
+                            <p className="text-[10.5px] font-semibold tracking-[0.08em] text-[#244237] mb-1.5">
+                              {group.heading}
+                            </p>
+                            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                              {group.items.map((itemLabel) => (
+                                <button
+                                  key={itemLabel}
+                                  type="button"
+                                  onClick={() => handleChooseCategory(category, itemLabel)}
+                                  className="text-left text-[12px] leading-snug text-[#4E5551] hover:text-[#1A1D1B] truncate cursor-pointer"
+                                >
+                                  {itemLabel}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Drawer Footer */}
+          <div className="px-4 py-3 bg-white border-t border-[#E6E2DA] flex items-center justify-between text-[11px] text-[#6C736F] shrink-0">
+            <a
+              href="tel:+917075485430"
+              className="font-medium text-[#244237] hover:underline tabular-nums"
+            >
+              +91 70754 85430
+            </a>
+            <span>3-Year Warranty</span>
+          </div>
+        </aside>
+      </div>
     </>
   );
 }

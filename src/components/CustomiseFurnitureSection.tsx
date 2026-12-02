@@ -193,19 +193,19 @@ export function CustomiseFurnitureSection({
   };
 
   const renderSelectorCards = (compact?: boolean) => (
-    <div className={compact ? 'grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-3' : 'space-y-3'}>
+    <div className={compact ? 'grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-3' : 'space-y-2.5 sm:space-y-3'}>
       {/* 1. Choose Fabric */}
-      <div className="rounded-2xl bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E2DCD0] p-3.5 sm:p-4 shadow-[0_6px_20px_rgba(26,29,27,0.05)]">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#1A1D1B]">
+      <div className="rounded-xl sm:rounded-2xl bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E2DCD0] p-3 sm:p-4 shadow-[0_6px_20px_rgba(26,29,27,0.05)]">
+        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+          <span className="text-[10.5px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-[#1A1D1B]">
             Choose Fabric
           </span>
-          <span className="text-[11.5px] font-semibold text-[#244237]">
+          <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#244237]">
             {selectedFabric}
           </span>
         </div>
 
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
           {FABRIC_OPTIONS.map((fabric) => {
             const isActive = selectedFabric === fabric.id;
             return (
@@ -231,7 +231,7 @@ export function CustomiseFurnitureSection({
                   )}
                 </span>
                 <span
-                  className={`mt-1.5 text-[11px] leading-tight truncate max-w-full ${
+                  className={`mt-1 text-[10.5px] sm:text-[11px] leading-tight truncate max-w-full ${
                     isActive ? 'text-[#244237] font-semibold' : 'text-[#4E5551] font-medium'
                   }`}
                 >
@@ -244,17 +244,17 @@ export function CustomiseFurnitureSection({
       </div>
 
       {/* 2. Choose Wood Finish */}
-      <div className="rounded-2xl bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E2DCD0] p-3.5 sm:p-4 shadow-[0_6px_20px_rgba(26,29,27,0.05)]">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#1A1D1B]">
+      <div className="rounded-xl sm:rounded-2xl bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E2DCD0] p-3 sm:p-4 shadow-[0_6px_20px_rgba(26,29,27,0.05)]">
+        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+          <span className="text-[10.5px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-[#1A1D1B]">
             Choose Wood Finish
           </span>
-          <span className="text-[11.5px] font-semibold text-[#244237]">
+          <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#244237]">
             {selectedWood}
           </span>
         </div>
 
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
           {WOOD_FINISH_OPTIONS.map((wood) => {
             const isActive = selectedWood === wood.id;
             return (
@@ -280,7 +280,7 @@ export function CustomiseFurnitureSection({
                   )}
                 </span>
                 <span
-                  className={`mt-1.5 text-[11px] leading-tight truncate max-w-full ${
+                  className={`mt-1 text-[10.5px] sm:text-[11px] leading-tight truncate max-w-full ${
                     isActive ? 'text-[#244237] font-semibold' : 'text-[#4E5551] font-medium'
                   }`}
                 >
@@ -293,12 +293,12 @@ export function CustomiseFurnitureSection({
       </div>
 
       {/* 3. Choose Style */}
-      <div className="rounded-2xl bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E2DCD0] p-3.5 sm:p-4 shadow-[0_6px_20px_rgba(26,29,27,0.05)]">
-        <div className="flex items-center justify-between mb-2.5">
-          <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#1A1D1B]">
+      <div className="rounded-xl sm:rounded-2xl bg-[#FAF9F7]/95 backdrop-blur-md border border-[#E2DCD0] p-3 sm:p-4 shadow-[0_6px_20px_rgba(26,29,27,0.05)]">
+        <div className="flex items-center justify-between mb-2 sm:mb-2.5">
+          <span className="text-[10.5px] sm:text-[11px] font-bold tracking-[0.12em] uppercase text-[#1A1D1B]">
             Choose Style
           </span>
-          <span className="text-[11.5px] font-semibold text-[#244237]">
+          <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#244237]">
             {selectedStyle}
           </span>
         </div>
@@ -315,7 +315,7 @@ export function CustomiseFurnitureSection({
                 className="group flex flex-col items-center cursor-pointer focus-visible:outline-none min-h-[44px]"
               >
                 <span
-                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition-all duration-150 ${
+                  className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition-all duration-150 ${
                     isActive
                       ? 'bg-[#EBF1EE] border-[#244237] ring-1 ring-[#244237]'
                       : 'bg-white border-[#E2DCD0] group-hover:border-[#244237]/50'
@@ -324,7 +324,7 @@ export function CustomiseFurnitureSection({
                   <StyleSilhouette styleId={style.id} isActive={isActive} />
                 </span>
                 <span
-                  className={`mt-1.5 text-[10px] sm:text-[10.5px] leading-tight text-center truncate max-w-full ${
+                  className={`mt-1 text-[10px] sm:text-[10.5px] leading-tight text-center truncate max-w-full ${
                     isActive ? 'text-[#244237] font-semibold' : 'text-[#4E5551] font-medium'
                   }`}
                 >
@@ -342,17 +342,17 @@ export function CustomiseFurnitureSection({
     <section
       id="customise-furniture"
       aria-label="Customise Your Furniture Studio"
-      className="py-10 sm:py-12 lg:py-16 bg-[#FAF9F7]"
+      className="py-6 sm:py-10 lg:py-16 bg-[#FAF9F7]"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Main Responsive Customisation Studio Card */}
         <div className="rounded-[20px] sm:rounded-[24px] overflow-hidden border border-[#E6E2DA] bg-[#F4F0E8] shadow-[0_18px_48px_rgba(26,29,27,0.08)]">
           {/* ============================================================== */}
-          {/* MOBILE LAYOUT (< md): Dedicated 3:4 Portrait Visual + Clean Controls */}
+          {/* MOBILE LAYOUT (< md): Dedicated Portrait Visual + Clean Controls */}
           {/* ============================================================== */}
           <div className="md:hidden">
-            {/* Portrait 3:4 Mobile Banner with Top-Aligned Transparent Logo & Headline */}
-            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EFECE6]">
+            {/* Compact Portrait Mobile Banner with Top-Aligned Transparent Logo & Headline */}
+            <div className="relative aspect-[4/4.4] max-h-[420px] w-full overflow-hidden bg-[#EFECE6]">
               <ResilientImage
                 src={IMAGES.customStudioMobile}
                 alt="Custom-made ivory bouclé sofa with forest-green cushions and solid teak travertine table"
@@ -365,37 +365,37 @@ export function CustomiseFurnitureSection({
                 className="pointer-events-none absolute inset-x-0 top-0 h-[56%] bg-gradient-to-b from-[#FAF9F7]/95 via-[#FAF9F7]/75 to-transparent"
               />
 
-              <div className="absolute inset-x-0 top-0 z-10 px-5 pt-5 text-center flex flex-col items-center">
+              <div className="absolute inset-x-0 top-0 z-10 px-4 pt-4 text-center flex flex-col items-center">
                 <img
                   src={IMAGES.brandLockupTransparent}
                   alt="Aswan Furniture & Interiors — Custom Design. Perfectly Yours."
                   referrerPolicy="no-referrer"
-                  className="w-[148px] h-auto select-none drop-shadow-[0_1px_1px_rgba(255,255,255,0.6)]"
+                  className="w-[132px] h-auto select-none drop-shadow-[0_1px_1px_rgba(255,255,255,0.6)]"
                 />
 
-                <h2 className="mt-3 font-serif text-[30px] font-medium leading-[1.08] tracking-tight text-[#1A1D1B]">
+                <h2 className="mt-2 font-serif text-[26px] font-medium leading-[1.08] tracking-tight text-[#1A1D1B]">
                   Customise{' '}
                   <span className="text-[#244237] italic font-normal">Your</span> Furniture
                 </h2>
 
-                <p className="mt-2 text-[13px] text-[#3E4541] leading-[1.48] max-w-[300px]">
+                <p className="mt-1.5 text-[12.5px] text-[#3E4541] leading-[1.42] max-w-[290px]">
                   Design every piece with the exact size, fabric, wood, and polish finish you love.
                 </p>
               </div>
             </div>
 
             {/* Mobile Interactive Controls Stack */}
-            <div className="p-4 sm:p-5 space-y-4 bg-[#FAF9F7]">
+            <div className="p-3.5 sm:p-5 space-y-3 bg-[#FAF9F7]">
               {/* 4 Compact Pillars */}
-              <div className="grid grid-cols-4 gap-2 py-1">
+              <div className="grid grid-cols-4 gap-1.5 py-0.5">
                 {PROCESS_PILLARS.map((pillar) => {
                   const Icon = pillar.icon;
                   return (
                     <div key={pillar.line1} className="flex flex-col items-center text-center">
-                      <span className="w-10 h-10 rounded-full bg-white border border-[#DED8CC] text-[#244237] flex items-center justify-center">
-                        <Icon className="w-4 h-4" strokeWidth={1.65} />
+                      <span className="w-9 h-9 rounded-full bg-white border border-[#DED8CC] text-[#244237] flex items-center justify-center">
+                        <Icon className="w-3.5 h-3.5" strokeWidth={1.65} />
                       </span>
-                      <span className="mt-1.5 text-[10px] font-medium leading-[1.25] text-[#2D3330]">
+                      <span className="mt-1 text-[9.5px] font-medium leading-[1.2] text-[#2D3330]">
                         {pillar.line1}
                         <br />
                         {pillar.line2}
@@ -409,8 +409,8 @@ export function CustomiseFurnitureSection({
               {renderSelectorCards(false)}
 
               {/* Live Brief & Full-Width Primary Mobile CTA */}
-              <div className="pt-1 space-y-2.5">
-                <p className="text-center text-[12px] text-[#4E5551] font-medium">
+              <div className="pt-0.5 space-y-2">
+                <p className="text-center text-[11.5px] text-[#4E5551] font-medium">
                   Your brief:{' '}
                   <span className="text-[#1A1D1B] font-semibold">
                     {selectedPiece} · {selectedFabric} · {selectedWood} · {selectedStyle}
@@ -419,7 +419,7 @@ export function CustomiseFurnitureSection({
                 <button
                   type="button"
                   onClick={() => handleRequestCustom()}
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-[14.5px] font-semibold shadow-[0_8px_22px_rgba(36,66,55,0.24)] transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-[14px] font-semibold shadow-[0_8px_22px_rgba(36,66,55,0.24)] transition-colors cursor-pointer"
                 >
                   <span>Start Customising</span>
                   <ArrowRight className="w-4 h-4" />
@@ -533,24 +533,24 @@ export function CustomiseFurnitureSection({
           {/* ============================================================== */}
           {/* BOTTOM STRIP: CUSTOM FURNITURE FOR EVERY SPACE (All Screens)   */}
           {/* ============================================================== */}
-          <div className="bg-[#F4F0E8] border-t border-[#E4DDD0] px-4 sm:px-6 lg:px-8 py-5">
-            <div className="flex flex-col xl:flex-row xl:items-center gap-4 xl:gap-5">
+          <div className="bg-[#F4F0E8] border-t border-[#E4DDD0] px-3.5 sm:px-6 lg:px-8 py-3.5 sm:py-5">
+            <div className="flex flex-col xl:flex-row xl:items-center gap-3 sm:gap-4 xl:gap-5">
               {/* Editorial Strip Heading */}
               <div className="xl:w-[195px] shrink-0 flex items-center justify-between xl:block">
                 <div>
-                  <p className="font-serif text-[16px] sm:text-[19px] font-semibold leading-[1.2] tracking-[0.02em] text-[#1A1D1B] uppercase">
+                  <p className="font-serif text-[15px] sm:text-[19px] font-semibold leading-[1.2] tracking-[0.02em] text-[#1A1D1B] uppercase">
                     Custom Furniture
                     <span className="block text-[#244237]">For Every Space</span>
                   </p>
-                  <div className="mt-2 w-10 h-[2px] bg-[#9A7B4F]" />
+                  <div className="mt-1.5 sm:mt-2 w-10 h-[2px] bg-[#9A7B4F]" />
                 </div>
-                <span className="xl:hidden text-[11.5px] font-medium text-[#6C736F]">
+                <span className="xl:hidden text-[11px] font-medium text-[#6C736F]">
                   Tap any piece
                 </span>
               </div>
 
               {/* Horizontal Snap-Scroll on Mobile, 3-col on Tablet, 6-col on Desktop */}
-              <div className="flex-1 flex md:grid md:grid-cols-3 lg:grid-cols-6 gap-3 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory pb-1 md:pb-0">
+              <div className="flex-1 flex md:grid md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory pb-1 md:pb-0">
                 {SPACE_CATEGORIES.map((item) => {
                   const isActive = selectedPiece === item.id;
                   return (
@@ -558,7 +558,7 @@ export function CustomiseFurnitureSection({
                       key={item.id}
                       type="button"
                       onClick={() => handleRequestCustom(item.id)}
-                      className={`group snap-start shrink-0 w-[132px] sm:w-[152px] md:w-auto text-left rounded-xl overflow-hidden bg-white border transition-all duration-150 cursor-pointer ${
+                      className={`group snap-start shrink-0 w-[108px] sm:w-[144px] md:w-auto text-left rounded-xl overflow-hidden bg-white border transition-all duration-150 cursor-pointer ${
                         isActive
                           ? 'border-[#244237] ring-1 ring-[#244237] shadow-xs'
                           : 'border-[#E6E0D5] hover:border-[#244237]/55'
@@ -571,9 +571,9 @@ export function CustomiseFurnitureSection({
                           className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]"
                         />
                       </div>
-                      <div className="px-2.5 py-2 text-center">
+                      <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-center">
                         <span
-                          className={`block text-[12.5px] font-medium truncate transition-colors ${
+                          className={`block text-[11.5px] sm:text-[12.5px] font-medium truncate transition-colors ${
                             isActive
                               ? 'text-[#244237] font-semibold'
                               : 'text-[#1A1D1B] group-hover:text-[#244237]'

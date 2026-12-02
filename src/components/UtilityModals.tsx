@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Package, User, X } from 'lucide-react';
+import { CheckCircle2, Clock, Package, User, X } from 'lucide-react';
+import {
+  cancelStoredOrder,
+  canCancelWithin24Hours,
+  getRemainingCancelLabel,
+  getStoredOrders,
+  type StoredOrder,
+} from '../lib/orders';
 
 interface TrackOrderModalProps {
   isOpen: boolean;
@@ -9,9 +16,11 @@ interface TrackOrderModalProps {
 export function TrackOrderModal({ isOpen, onClose }: TrackOrderModalProps) {
   const [orderId, setOrderId] = useState('');
   const [trackedId, setTrackedId] = useState<string | null>(null);
+  const [storedOrders, setStoredOrders] = useState<StoredOrder[]>([]);
 
   useEffect(() => {
     if (!isOpen) return;
+    setStoredOrders(getStoredOrders());
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -21,11 +30,29 @@ export function TrackOrderModal({ isOpen, onClose }: TrackOrderModalProps) {
 
   if (!isOpen) return null;
 
+  const matchedOrder = trackedId
+    ? storedOrders.find((o) => o.orderRef.toUpperCase() === trackedId.toUpperCase()) ?? null
+    : null;
+  const isCancelable =
+    matchedOrder !== null &&
+    matchedOrder.status === 'confirmed' &&
+    canCancelWithin24Hours(matchedOrder.createdAt);
+  const remainingCancelText =
+    matchedOrder && isCancelable ? getRemainingCancelLabel(matchedOrder.createdAt) : null;
+
   const handleTrack = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = orderId.trim().toUpperCase();
     if (!cleaned) return;
+    setStoredOrders(getStoredOrders());
     setTrackedId(cleaned);
+  };
+
+  const handleCancelOrder = (ref: string) => {
+    const updated = cancelStoredOrder(ref);
+    if (updated) {
+      setStoredOrders(getStoredOrders());
+    }
   };
 
   return (
@@ -100,8 +127,16 @@ export function TrackOrderModal({ isOpen, onClose }: TrackOrderModalProps) {
                 <span className="text-xs font-semibold text-[#1A1D1B] tabular-nums">
                   Order #{trackedId}
                 </span>
-                <span className="text-xs font-medium text-[#244237]">
-                  Hand-Finishing Stage
+                <span
+                  className={`text-xs font-medium ${
+                    matchedOrder?.status === 'cancelled' ? 'text-[#A94F3B]' : 'text-[#244237]'
+                  }`}
+                >
+                  {matchedOrder?.status === 'cancelled'
+                    ? 'Cancelled'
+                    : matchedOrder
+                      ? 'Order Confirmed'
+                      : 'Hand-Finishing Stage'}
                 </span>
               </div>
 
@@ -128,6 +163,33 @@ export function TrackOrderModal({ isOpen, onClose }: TrackOrderModalProps) {
                   </div>
                 </li>
               </ol>
+
+              <div className="pt-3 border-t border-[#F0ECE4] flex flex-wrap items-center justify-between gap-2 text-xs">
+                {matchedOrder?.status === 'cancelled' ? (
+                  <span className="text-[#A94F3B] font-medium">
+                    This order was cancelled within the 24-hour window.
+                  </span>
+                ) : isCancelable ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 text-[#4E5551]">
+                      <Clock className="w-3.5 h-3.5 text-[#244237]" />
+                      {remainingCancelText}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCancelOrder(trackedId)}
+                      className="px-3 py-1.5 rounded-lg border border-[#A94F3B]/40 text-[#A94F3B] hover:bg-[#A94F3B]/10 font-semibold transition-colors cursor-pointer"
+                    >
+                      Cancel Order
+                    </button>
+                  </>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-[#6C736F]">
+                    <Clock className="w-3.5 h-3.5" />
+                    Cancellation closed (allowed within 24 hours of order only).
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </div>

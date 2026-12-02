@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Clock, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { formatINR } from '../data/catalog';
+import { cancelStoredOrder, savePlacedOrder } from '../lib/orders';
 import {
   MastercardBadgeSvg,
   NetBankingBadgeSvg,
@@ -49,6 +50,7 @@ export function CartDrawer({
   const [orderRef, setOrderRef] = useState('');
   const [confirmedTotal, setConfirmedTotal] = useState(0);
   const [confirmedCount, setConfirmedCount] = useState(0);
+  const [orderCancelled, setOrderCancelled] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
@@ -73,10 +75,18 @@ export function CartDrawer({
       return;
     }
     setErrorMsg(null);
-    const generatedRef = `AR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const generatedRef = `ASW-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     setOrderRef(generatedRef);
     setConfirmedTotal(grandTotal);
     setConfirmedCount(totalCount);
+    setOrderCancelled(false);
+    savePlacedOrder({
+      orderRef: generatedRef,
+      createdAt: Date.now(),
+      total: grandTotal,
+      itemCount: totalCount,
+      status: 'confirmed',
+    });
     onClearCart();
     setStep('confirmed');
   };
@@ -341,7 +351,7 @@ export function CartDrawer({
                 Thank you, {customerName}. Our Hyderabad workshop coordinator will confirm your delivery window for PIN {pincode} shortly.
               </p>
 
-              <div className="text-left p-5 rounded-xl bg-white border border-[#E6E2DA] space-y-2.5 text-sm mb-6">
+              <div className="text-left p-5 rounded-xl bg-white border border-[#E6E2DA] space-y-2.5 text-sm mb-4">
                 <div className="flex justify-between">
                   <span className="text-[#6C736F]">Pieces Ordered</span>
                   <span className="font-medium text-[#1A1D1B] tabular-nums">{confirmedCount}</span>
@@ -350,12 +360,46 @@ export function CartDrawer({
                   <span className="text-[#6C736F]">Payment Method</span>
                   <span className="font-medium text-[#1A1D1B]">{paymentMethod}</span>
                 </div>
+                <div className="flex justify-between">
+                  <span className="text-[#6C736F]">Status</span>
+                  <span
+                    className={`font-semibold ${
+                      orderCancelled ? 'text-[#A94F3B]' : 'text-[#244237]'
+                    }`}
+                  >
+                    {orderCancelled ? 'Cancelled' : 'Confirmed'}
+                  </span>
+                </div>
                 <div className="flex justify-between pt-2.5 border-t border-[#E6E2DA]">
                   <span className="font-semibold text-[#1A1D1B]">Total Payable</span>
                   <span className="font-semibold text-[#1A1D1B] tabular-nums">
                     {formatINR(confirmedTotal)}
                   </span>
                 </div>
+              </div>
+
+              <div className="text-left p-3.5 rounded-xl bg-[#F5F3EF] border border-[#E6E2DA] text-xs text-[#4E5551] space-y-2 mb-5">
+                <p className="inline-flex items-center gap-1.5 font-semibold text-[#1A1D1B]">
+                  <Clock className="w-3.5 h-3.5 text-[#244237]" />
+                  24-Hour Cancellation Window
+                </p>
+                <p className="leading-relaxed">
+                  {orderCancelled
+                    ? `Order #${orderRef} has been cancelled within the 24-hour window.`
+                    : 'Orders can be cancelled within 24 hours of confirmation only, before timber preparation starts.'}
+                </p>
+                {!orderCancelled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const res = cancelStoredOrder(orderRef);
+                      if (res) setOrderCancelled(true);
+                    }}
+                    className="text-xs font-semibold text-[#A94F3B] hover:underline cursor-pointer"
+                  >
+                    Cancel Order (Available for 24 hrs)
+                  </button>
+                )}
               </div>
 
               <button

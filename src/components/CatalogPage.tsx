@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUpDown,
   ChevronDown,
   ChevronRight,
   Heart,
@@ -12,6 +13,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
+import winterBannerImg from '../assets/images/catalogue_winter_banner.jpg';
 import { formatINR, type Product } from '../data/catalog';
 import {
   CATALOGUE_CATEGORIES,
@@ -156,11 +158,15 @@ export function CatalogPage({
   const categoryCounts = useMemo(() => {
     const counts: Record<CatalogueCategoryId, number> = {
       all: products.length,
+      living: 0,
       sofa: 0,
       beds: 0,
+      mattress: 0,
       dining: 0,
+      'study-room': 0,
       'tv-unit': 0,
       'coffee-table': 0,
+      outdoor: 0,
     };
     for (const cat of CATALOGUE_CATEGORIES) {
       if (cat.id === 'all') continue;
@@ -516,12 +522,12 @@ export function CatalogPage({
   );
 
   return (
-    <div className="bg-[#FAF9F7] min-h-[75vh] pb-16 lg:pb-24 font-redhat">
-      {/* Top Breadcrumb & Editorial Catalogue Header */}
+    <div className="bg-[#FAF9F7] min-h-[75vh] pb-20 lg:pb-24 font-redhat">
+      {/* Compact Editorial Banner & Header */}
       <div className="bg-white border-b border-[#E6E2DA]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-8">
-          {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-[13px] text-[#6C736F] mb-4">
+        <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-10 pt-3 pb-4 sm:py-5 lg:py-7">
+          {/* Desktop Breadcrumb */}
+          <div className="hidden lg:flex items-center gap-2 text-[13px] text-[#6C736F] mb-3.5">
             <button
               type="button"
               onClick={onBackHome}
@@ -571,35 +577,65 @@ export function CatalogPage({
             )}
           </div>
 
-          {/* Title + Workshop Trust Chips */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <h1 className="font-redhat text-[26px] sm:text-[32px] font-bold tracking-tight text-[#1A1D1B] leading-[1.2]">
-                {activeCategoryMeta.pageHeading}
+          {/* Promotional Banner Image */}
+          <div className="mb-3 sm:mb-4 rounded-xl overflow-hidden border border-[#E6DFD3] bg-[#FAF6F0]">
+            <img
+              src={winterBannerImg}
+              alt="Winter Home Refresh — Up to 75% Off, No Cost EMI & Additional Offers"
+              className="w-full h-auto block"
+            />
+          </div>
+
+          {/* Compact Title + Inline Product Count */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <h1 className="font-serif text-[22px] sm:text-[28px] font-medium tracking-tight text-[#1A1D1B] leading-[1.15]">
+                {activeSubcategory ?? activeCategoryMeta.sidebarLabel}
               </h1>
-              <p className="mt-1.5 text-[14px] sm:text-[15px] text-[#5C635F] leading-[1.5]">
-                Workshop-direct solid Sheesham, Teak &amp; Walnut pieces with custom polish shades,
-                size tailoring, and Pan-India insured white-glove delivery.
-              </p>
+              <span className="text-[12.5px] sm:text-[14px] font-medium text-[#6C736F] tabular-nums">
+                {filteredProducts.length}{' '}
+                {filteredProducts.length === 1 ? 'product' : 'products'}
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <span className="px-3.5 py-1.5 rounded-lg bg-[#F6F3ED] border border-[#E6E2DA] text-[12.5px] font-medium text-[#333333]">
-                5-Yr Structural Warranty
+            <div className="hidden lg:flex flex-wrap items-center gap-2 shrink-0">
+              <span className="px-3 py-1.5 rounded-lg bg-[#F6F3ED] border border-[#E6E2DA] text-[12px] font-medium text-[#333333]">
+                3-Yr Structural Warranty
               </span>
-              <span className="px-3.5 py-1.5 rounded-lg bg-[#F6F3ED] border border-[#E6E2DA] text-[12.5px] font-medium text-[#333333]">
+              <span className="px-3 py-1.5 rounded-lg bg-[#F6F3ED] border border-[#E6E2DA] text-[12px] font-medium text-[#333333]">
                 Custom Finishes
               </span>
-              <span className="px-3.5 py-1.5 rounded-lg bg-[#F6F3ED] border border-[#E6E2DA] text-[12.5px] font-medium text-[#333333]">
+              <span className="px-3 py-1.5 rounded-lg bg-[#F6F3ED] border border-[#E6E2DA] text-[12px] font-medium text-[#333333]">
                 Workshop Direct
               </span>
             </div>
+          </div>
+
+          {/* Slim Quick Category Pills */}
+          <div className="mt-3 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-0.5">
+            {CATALOGUE_CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategorySelect(cat.id)}
+                  className={`px-3 py-1.5 rounded-full text-[12px] sm:text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer border ${
+                    isActive
+                      ? 'bg-[#244237] text-white border-[#244237]'
+                      : 'bg-[#FAF9F7] text-[#333333] border-[#E6E2DA] hover:border-[#244237]/45 hover:bg-white'
+                  }`}
+                >
+                  {cat.tabLabel}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Main Two-Column Catalogue Shell */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 lg:pt-8">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 pt-3.5 sm:pt-6">
         <div className="grid grid-cols-1 lg:grid-cols-[268px_minmax(0,1fr)] gap-6 items-start">
           {/* Left Sticky Sidebar (Desktop) */}
           <aside className="hidden lg:block bg-white rounded-2xl border border-[#E6E2DA] p-5 sticky top-[96px] max-h-[calc(100vh-116px)] overflow-y-auto">
@@ -623,102 +659,91 @@ export function CatalogPage({
             {renderFilterControls()}
           </aside>
 
-          {/* Right Column: Quick Tabs Toolbar + 3-Column Product Grid */}
+          {/* Right Column: Desktop Toolbar + 2-Col Mobile / 3-Col Desktop Product Grid */}
           <div className="min-w-0">
-            {/* Top Category Quick-Filter Bar & Sort */}
-            <div className="bg-white rounded-2xl border border-[#E6E2DA] p-4 mb-6">
-              {/* Quick Category Pills */}
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                {CATALOGUE_CATEGORIES.map((cat) => {
-                  const isActive = activeCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => handleCategorySelect(cat.id)}
-                      className={`px-3.5 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer border ${
-                        isActive
-                          ? 'bg-[#244237] text-white border-[#244237]'
-                          : 'bg-[#FAF9F7] text-[#333333] border-[#E6E2DA] hover:border-[#244237]/45 hover:bg-white'
-                      }`}
-                    >
-                      {cat.tabLabel}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Count + Mobile Filter Toggle + Sort Dropdown */}
-              <div className="mt-3.5 pt-3.5 border-t border-[#F0ECE4] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+            {/* Desktop Sort & Active Filter Pill Bar */}
+            <div className="hidden lg:flex items-center justify-between gap-3 bg-white rounded-2xl border border-[#E6E2DA] px-4 py-3 mb-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[13.5px] text-[#5C635F]">
+                  Showing{' '}
+                  <span className="font-semibold text-[#1A1D1B] tabular-nums">
+                    {filteredProducts.length}
+                  </span>{' '}
+                  handcrafted {filteredProducts.length === 1 ? 'piece' : 'pieces'}
+                </p>
+                {activeSubcategory && (
                   <button
                     type="button"
-                    onClick={() => setMobileFiltersOpen(true)}
-                    className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E6E2DA] bg-[#FAF9F7] text-[13px] font-medium text-[#1A1D1B] cursor-pointer"
+                    onClick={() => {
+                      setActiveSubcategory(null);
+                      onChangeSubcategory?.(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF1EE] text-[#244237] text-[12px] font-semibold hover:bg-[#DDE7E2] transition-colors cursor-pointer"
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#244237]" />
-                    Filters
-                    {activeFilterCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#244237] text-white text-[11px] font-semibold leading-none">
-                        {activeFilterCount}
-                      </span>
-                    )}
+                    {activeSubcategory}
+                    <X className="w-3 h-3" />
                   </button>
+                )}
+              </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[13.5px] text-[#5C635F]">
-                      Showing{' '}
-                      <span className="font-semibold text-[#1A1D1B] tabular-nums">
-                        {filteredProducts.length}
-                      </span>{' '}
-                      handcrafted {filteredProducts.length === 1 ? 'piece' : 'pieces'}
-                    </p>
-                    {activeSubcategory && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveSubcategory(null);
-                          onChangeSubcategory?.(null);
-                        }}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF1EE] text-[#244237] text-[12px] font-semibold hover:bg-[#DDE7E2] transition-colors cursor-pointer"
-                      >
-                        {activeSubcategory}
-                        <X className="w-3 h-3" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 ml-auto">
-                  <label
-                    htmlFor="catalogue-sort"
-                    className="text-[13px] text-[#6C736F] whitespace-nowrap"
-                  >
-                    Sort by:
-                  </label>
-                  <select
-                    id="catalogue-sort"
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as SortOption)}
-                    className="px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-white text-[13.5px] font-medium text-[#1A1D1B] focus:border-[#244237] focus:outline-none cursor-pointer"
-                  >
-                    <option value="featured">Featured Craft</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="rating-desc">Top Rated</option>
-                    <option value="discount-desc">Highest Savings</option>
-                  </select>
-                </div>
+              <div className="flex items-center gap-2.5">
+                <label
+                  htmlFor="catalogue-sort"
+                  className="text-[13px] text-[#6C736F] whitespace-nowrap"
+                >
+                  Sort by:
+                </label>
+                <select
+                  id="catalogue-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-white text-[13.5px] font-medium text-[#1A1D1B] focus:border-[#244237] focus:outline-none cursor-pointer"
+                >
+                  <option value="featured">Featured Craft</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="rating-desc">Top Rated</option>
+                  <option value="discount-desc">Highest Savings</option>
+                </select>
               </div>
             </div>
 
+            {/* Active Filter Chips on Mobile (only shown when filters are applied) */}
+            {(activeSubcategory || activeFilterCount > 0) && (
+              <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar mb-3">
+                {activeSubcategory && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSubcategory(null);
+                      onChangeSubcategory?.(null);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EBF1EE] text-[#244237] text-[11.5px] font-semibold whitespace-nowrap cursor-pointer"
+                  >
+                    {activeSubcategory}
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {activeFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E6E2DA] text-[#4E5551] text-[11.5px] font-medium whitespace-nowrap cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Reset ({activeFilterCount})
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Product Grid */}
             {filteredProducts.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E6E2DA] p-12 text-center">
-                <h2 className="font-redhat text-xl font-semibold text-[#1A1D1B] mb-2">
+              <div className="bg-white rounded-2xl border border-[#E6E2DA] p-10 sm:p-12 text-center">
+                <h2 className="font-redhat text-lg sm:text-xl font-semibold text-[#1A1D1B] mb-2">
                   No pieces match your current filters
                 </h2>
-                <p className="text-[14px] text-[#5C635F] max-w-md mx-auto mb-6 leading-relaxed">
+                <p className="text-[13px] sm:text-[14px] text-[#5C635F] max-w-md mx-auto mb-6 leading-relaxed">
                   Try clearing a filter or tell our workshop what dimensions and wood finish you
                   have in mind for a made-to-order quote.
                 </p>
@@ -726,7 +751,7 @@ export function CatalogPage({
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="px-5 py-2.5 rounded-xl bg-[#244237] hover:bg-[#1B332A] text-white text-[14px] font-medium transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[#244237] hover:bg-[#1B332A] text-white text-[13.5px] font-medium transition-colors cursor-pointer"
                   >
                     Reset All Filters
                   </button>
@@ -735,7 +760,7 @@ export function CatalogPage({
                     onClick={() =>
                       onOpenCustomCraft(activeSubcategory ?? activeCategoryMeta.sidebarLabel)
                     }
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E6E2DA] bg-white hover:bg-[#F5F3EF] text-[#1A1D1B] text-[14px] font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E6E2DA] bg-white hover:bg-[#F5F3EF] text-[#1A1D1B] text-[13.5px] font-medium transition-colors cursor-pointer"
                   >
                     <PenLine className="w-4 h-4 text-[#244237]" />
                     Request Custom Size
@@ -743,7 +768,7 @@ export function CatalogPage({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
                 {filteredProducts.map((product) => {
                   const isWishlisted = wishlistIds.includes(product.id);
                   const extended = PRODUCT_EXTENDED_INFO[product.id];
@@ -755,14 +780,22 @@ export function CatalogPage({
                           ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100
                         )
                       : 0;
+                  const badgeLabel =
+                    product.tag === 'Best Seller'
+                      ? 'BESTSELLER'
+                      : product.tag === 'New Launch'
+                        ? 'NEW'
+                        : product.tag === 'Most Popular'
+                          ? 'POPULAR'
+                          : null;
 
                   return (
                     <article
                       key={product.id}
-                      className="group bg-white rounded-2xl border border-[#E6E2DA] hover:border-[#CFC9BE] hover:shadow-[0_10px_28px_rgba(26,29,27,0.08)] transition-all duration-200 overflow-hidden flex flex-col"
+                      className="group bg-white rounded-xl sm:rounded-2xl border border-[#E6E2DA] hover:border-[#CFC9BE] hover:shadow-[0_10px_28px_rgba(26,29,27,0.08)] transition-all duration-200 overflow-hidden flex flex-col"
                     >
                       {/* Image Area */}
-                      <div className="relative aspect-[4/3] bg-[#F2EFEA] overflow-hidden">
+                      <div className="relative aspect-square sm:aspect-[4/3] bg-[#F2EFEA] overflow-hidden">
                         <button
                           type="button"
                           onClick={() => onSelectProduct(product)}
@@ -778,6 +811,13 @@ export function CatalogPage({
                           />
                         </button>
 
+                        {/* Top-left Pill Badge (matches reference BESTSELLER tag) */}
+                        {badgeLabel && (
+                          <span className="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 py-0.5 rounded-full bg-white/95 text-[#1A1D1B] text-[9px] sm:text-[10px] font-bold tracking-[0.06em] uppercase shadow-xs pointer-events-none">
+                            {badgeLabel}
+                          </span>
+                        )}
+
                         {/* Circular White Wishlist Button */}
                         <button
                           type="button"
@@ -788,10 +828,10 @@ export function CatalogPage({
                               : `Save ${product.name} to wishlist`
                           }
                           aria-pressed={isWishlisted}
-                          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center transition-transform duration-150 hover:scale-105 cursor-pointer"
+                          className="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center transition-transform duration-150 hover:scale-105 cursor-pointer"
                         >
                           <Heart
-                            className={`w-4 h-4 transition-colors ${
+                            className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-colors ${
                               isWishlisted ? 'text-[#E5484D]' : 'text-[#333333]'
                             }`}
                             fill={isWishlisted ? 'currentColor' : 'none'}
@@ -801,14 +841,14 @@ export function CatalogPage({
                       </div>
 
                       {/* Card Body */}
-                      <div className="p-4 flex-1 flex flex-col">
-                        {/* Category Label + Rating Badge */}
+                      <div className="p-2.5 sm:p-4 flex-1 flex flex-col">
+                        {/* Category Label + Rating Badge (desktop) */}
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold tracking-[0.07em] uppercase text-[#6C736F] truncate">
+                          <span className="text-[9.5px] sm:text-[11px] font-semibold tracking-[0.07em] uppercase text-[#6C736F] truncate">
                             {getProductCategoryLabel(product)}
                           </span>
 
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF5EA] border border-[#EFE2C6] text-[12px] font-semibold text-[#1A1D1B] shrink-0 tabular-nums">
+                          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF5EA] border border-[#EFE2C6] text-[12px] font-semibold text-[#1A1D1B] shrink-0 tabular-nums">
                             <Star className="w-3 h-3 text-[#D98218] fill-current" />
                             {rating.toFixed(1)}
                             <span className="font-normal text-[#6C736F]">({ratingCount})</span>
@@ -816,7 +856,7 @@ export function CatalogPage({
                         </div>
 
                         {/* Title */}
-                        <h2 className="font-redhat mt-2 text-[15.5px] font-semibold leading-[1.35] text-[#1A1D1B] line-clamp-2 min-h-[42px]">
+                        <h2 className="font-redhat mt-1 sm:mt-2 text-[12.5px] sm:text-[15.5px] font-semibold leading-[1.32] sm:leading-[1.35] text-[#1A1D1B] line-clamp-2 min-h-[33px] sm:min-h-[42px]">
                           <button
                             type="button"
                             onClick={() => onSelectProduct(product)}
@@ -826,13 +866,13 @@ export function CatalogPage({
                           </button>
                         </h2>
 
-                        {/* Wood & Dimensions Subtitle */}
-                        <p className="mt-1 text-[12.5px] text-[#6C736F] truncate">
-                          {product.wood} · {product.dimensions}
+                        {/* Wood & Dimensions Subtitle (desktop/tablet) */}
+                        <p className="hidden sm:block mt-1 text-[12.5px] text-[#6C736F] truncate">
+                          {product.wood} &middot; {product.dimensions}
                         </p>
 
-                        {/* Finish Swatches */}
-                        <div className="mt-3 mb-4 flex items-center gap-1.5">
+                        {/* Finish Swatches (desktop/tablet) */}
+                        <div className="hidden sm:flex mt-3 mb-4 items-center gap-1.5">
                           {product.finishes.map((finish) => (
                             <span
                               key={finish.name}
@@ -847,17 +887,17 @@ export function CatalogPage({
                         </div>
 
                         {/* Price & Custom Size Row */}
-                        <div className="mt-auto pt-3.5 border-t border-[#F0ECE4] flex items-baseline justify-between gap-2">
-                          <div className="flex flex-wrap items-baseline gap-1.5">
-                            <span className="text-[18px] font-bold text-[#1A1D1B] tabular-nums">
+                        <div className="mt-auto pt-2 sm:pt-3.5 sm:border-t sm:border-[#F0ECE4] flex items-baseline justify-between gap-1.5">
+                          <div className="flex flex-wrap items-baseline gap-1 sm:gap-1.5">
+                            <span className="text-[14px] sm:text-[18px] font-bold text-[#1A1D1B] tabular-nums">
                               {formatINR(product.price)}
                             </span>
                             {discountPercent > 0 && (
                               <>
-                                <span className="text-[12.5px] text-[#7D837F] line-through tabular-nums">
+                                <span className="text-[10.5px] sm:text-[12.5px] text-[#8A8F8C] line-through tabular-nums">
                                   {formatINR(product.compareAtPrice)}
                                 </span>
-                                <span className="text-[12px] font-semibold text-[#2E9E44]">
+                                <span className="hidden sm:inline text-[12px] font-semibold text-[#2E9E44]">
                                   {discountPercent}% off
                                 </span>
                               </>
@@ -867,14 +907,14 @@ export function CatalogPage({
                           <button
                             type="button"
                             onClick={() => onOpenCustomCraft(product.name)}
-                            className="text-[12px] font-semibold text-[#2E9E44] hover:text-[#217A33] whitespace-nowrap cursor-pointer"
+                            className="hidden sm:inline text-[12px] font-semibold text-[#2E9E44] hover:text-[#217A33] whitespace-nowrap cursor-pointer"
                           >
                             Custom Size
                           </button>
                         </div>
 
-                        {/* Actions */}
-                        <div className="mt-3.5 grid grid-cols-2 gap-2">
+                        {/* Actions (desktop/tablet) */}
+                        <div className="hidden sm:grid mt-3.5 grid-cols-2 gap-2">
                           <button
                             type="button"
                             onClick={() => onSelectProduct(product)}
@@ -897,6 +937,42 @@ export function CatalogPage({
                 })}
               </div>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky Bottom Filter & Sort Bar (Mobile, matches reference site) */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E2DA] shadow-[0_-4px_20px_rgba(26,29,27,0.08)]">
+        <div className="grid grid-cols-2 divide-x divide-[#E6E2DA] h-12">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(true)}
+            className="flex items-center justify-center gap-2 text-[13px] font-semibold text-[#1A1D1B] cursor-pointer active:bg-[#FAF9F7]"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-[#244237]" />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#EFECE6] text-[#1A1D1B] text-[11px] font-semibold flex items-center justify-center tabular-nums">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          <div className="relative flex items-center justify-center px-3">
+            <ArrowUpDown className="w-3.5 h-3.5 text-[#244237] mr-1.5 shrink-0 pointer-events-none" />
+            <select
+              aria-label="Sort products"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              className="appearance-none bg-transparent pr-5 text-[13px] font-semibold text-[#1A1D1B] focus:outline-none cursor-pointer truncate"
+            >
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating-desc">Top Rated</option>
+              <option value="discount-desc">Highest Savings</option>
+            </select>
+            <ChevronDown className="w-3.5 h-3.5 text-[#6C736F] ml-1 shrink-0 pointer-events-none" />
           </div>
         </div>
       </div>

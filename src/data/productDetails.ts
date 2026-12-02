@@ -168,8 +168,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         rows: [
           { label: 'Delivery Timeline', value: '18–21 Business Days (Made to Order)' },
           { label: 'Assembly', value: 'Complimentary White-Glove Installation Included' },
-          { label: 'Structural Warranty', value: '5 Years on Solid Wood Frame & Joinery' },
-          { label: 'Foam & Fabric Care', value: '2-Year Cushion Resilience Guarantee' },
+          { label: 'Structural Warranty', value: '3 Years on Solid Wood Frame & Joinery' },
         ],
       },
     ],
@@ -333,7 +332,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         rows: [
           { label: 'Delivery Timeline', value: '10–14 Business Days' },
           { label: 'Assembly', value: 'No Assembly Required (Pre-Assembled)' },
-          { label: 'Warranty', value: '5-Year Structural Timber Warranty' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
         ],
       },
     ],
@@ -475,7 +474,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         rows: [
           { label: 'Delivery Timeline', value: '14–18 Business Days' },
           { label: 'Installation', value: 'Free On-Site Carpenter Assembly Included' },
-          { label: 'Warranty', value: '5-Year Structural & Joinery Warranty' },
+          { label: 'Warranty', value: '3-Year Structural & Joinery Warranty' },
         ],
       },
     ],
@@ -617,7 +616,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         rows: [
           { label: 'Delivery Timeline', value: '14–18 Business Days' },
           { label: 'Assembly', value: 'Arrives Ready-Assembled (Attach Legs Only)' },
-          { label: 'Warranty', value: '5-Year Structural Timber Warranty' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
         ],
       },
     ],
@@ -750,7 +749,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         rows: [
           { label: 'Delivery Timeline', value: '16–20 Business Days' },
           { label: 'Assembly', value: 'Complimentary On-Site Assembly Included' },
-          { label: 'Warranty', value: '5-Year Structural Timber Warranty' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
         ],
       },
     ],
@@ -882,7 +881,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         groupTitle: 'Delivery & Warranty',
         rows: [
           { label: 'Delivery Timeline', value: '7–10 Business Days' },
-          { label: 'Warranty', value: '5-Year Structural Timber Warranty' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
         ],
       },
     ],
@@ -914,6 +913,600 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         askedBy: 'Mayank G.',
         answeredBy: 'Aswan Workshop Atelier',
         date: '09 Oct 2026',
+      },
+    ],
+  },
+  'sienna-3-seater-sofa': {
+    sku: 'ASW-LIV-SN301',
+    collectionName: 'Sienna Tailored Living',
+    rating: 4.9,
+    ratingCount: 118,
+    reviewCount: 22,
+    ratingDistribution: [96, 17, 4, 1, 0],
+    aspectRatings: [
+      { label: 'Frame Stability', score: 4.9 },
+      { label: 'Cushion Support', score: 4.8 },
+      { label: 'Fabric Finish', score: 4.9 },
+      { label: 'Delivery & Setup', score: 4.8 },
+    ],
+    gallery: [
+      {
+        id: 'studio',
+        label: 'Full View',
+        caption: 'Sienna 3-seater solid Sheesham sofa in oatmeal linen',
+        image: IMAGES.siennaSofa,
+        type: 'photo',
+      },
+      {
+        id: 'detail',
+        label: 'Upholstery & Frame',
+        caption: 'Tailored armrests and pocketed back cushions',
+        image: '/src/assets/customise/seating_3seater.webp',
+        type: 'photo',
+      },
+      {
+        id: 'blueprint',
+        label: 'Dimensions',
+        caption: 'Width, seat depth, and doorway clearance guide',
+        type: 'blueprint',
+      },
+    ],
+    dimensionBlueprint: {
+      width: '84 in (213 cm)',
+      depth: '34 in (86 cm)',
+      height: '31 in (79 cm)',
+      secondaryMetricLabel: 'Seat Height',
+      secondaryMetricValue: '17.5 in (44.5 cm)',
+      weight: '64 kg',
+      doorwayClearance: 'Min. 28 in doorway / standard lift',
+    },
+    craftPillars: [
+      {
+        title: 'Seasoned Sheesham Chassis',
+        detail: 'Kiln-dried hardwood frame engineered to stay squeak-free for decades.',
+      },
+      {
+        title: 'Pocketed Cushion Core',
+        detail: 'Multi-density foam wrapped in breathable batting for lasting loft.',
+      },
+    ],
+    specGroups: [
+      {
+        groupTitle: 'Materials & Frame',
+        rows: [
+          { label: 'Timber', value: 'Kiln-Dried North Indian Sheesham' },
+          { label: 'Upholstery', value: 'Breathable Oatmeal Linen (420 GSM)' },
+        ],
+      },
+      {
+        groupTitle: 'Delivery & Warranty',
+        rows: [
+          { label: 'Delivery Timeline', value: '14–18 Business Days' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
+        ],
+      },
+    ],
+    careInstructions: [
+      'Vacuum weekly using a soft brush upholstery attachment.',
+      'Spot clean linen covers with mild pH-neutral soap and cold water.',
+    ],
+    reviews: [
+      {
+        id: 'rev-sn1',
+        author: 'Neha Deshmukh',
+        city: 'Pune',
+        rating: 5,
+        title: 'Firm, supportive, and fits our apartment living room cleanly',
+        body: 'The 84-inch 3-seater proportion is spot on for urban apartments, and the oatmeal linen stays cool even in humid weather.',
+        date: '18 Nov 2026',
+        variantPurchased: 'Warm Teak · 3-Seater (84" W)',
+        helpfulCount: 11,
+        verified: true,
+      },
+    ],
+    qna: [
+      {
+        id: 'qa-sn1',
+        question: 'Are the seat cushion covers removable?',
+        answer: 'Yes, both seat and back cushion covers have concealed zippers for easy dry-cleaning.',
+        askedBy: 'Rohan S.',
+        answeredBy: 'Aswan Workshop Atelier',
+        date: '14 Nov 2026',
+      },
+    ],
+  },
+  'aether-latex-mattress': {
+    sku: 'ASW-SLP-AET802',
+    collectionName: 'Aether Sleep Atelier',
+    rating: 4.9,
+    ratingCount: 152,
+    reviewCount: 29,
+    ratingDistribution: [128, 19, 4, 1, 0],
+    aspectRatings: [
+      { label: 'Back Support', score: 4.9 },
+      { label: 'Cooling Airflow', score: 4.9 },
+      { label: 'Motion Isolation', score: 4.8 },
+      { label: 'Cover Softness', score: 4.9 },
+    ],
+    gallery: [
+      {
+        id: 'studio',
+        label: 'Full View',
+        caption: 'Aether 7-zone natural latex orthopedic mattress',
+        image: IMAGES.mattressCat,
+        type: 'photo',
+      },
+      {
+        id: 'bed-pair',
+        label: 'On Platform Bed',
+        caption: 'Designed for breathable solid-wood slat bed frames',
+        image: IMAGES.shopRoomBedroom,
+        type: 'photo',
+      },
+      {
+        id: 'blueprint',
+        label: 'Dimensions',
+        caption: 'King & Queen thickness and sizing guide',
+        type: 'blueprint',
+      },
+    ],
+    dimensionBlueprint: {
+      width: '72 in (King) / 60 in (Queen)',
+      depth: '78 in (198 cm)',
+      height: '8 in (20 cm) / 10 in Plush',
+      secondaryMetricLabel: 'Firmness',
+      secondaryMetricValue: 'Medium-Firm (7 / 10)',
+      weight: '36 kg (King 8")',
+      doorwayClearance: 'Delivered rolled & vacuum-sealed',
+    },
+    craftPillars: [
+      {
+        title: '7-Zone Pin-Core Latex',
+        detail: 'Responsive natural rubber latex contours shoulders while supporting lumbar alignment.',
+      },
+      {
+        title: 'Cool Organic Knit',
+        detail: 'Breathable bamboo-cotton quilted cover dissipates heat overnight.',
+      },
+    ],
+    specGroups: [
+      {
+        groupTitle: 'Sleep Construction',
+        rows: [
+          { label: 'Comfort Layer', value: '100% Natural Pin-Core Latex' },
+          { label: 'Support Core', value: 'High-Resilience Orthopedic Base Foam' },
+        ],
+      },
+      {
+        groupTitle: 'Delivery & Warranty',
+        rows: [
+          { label: 'Delivery Timeline', value: '5–7 Business Days' },
+          { label: 'Warranty', value: '7-Year Sag-Free Core Warranty' },
+        ],
+      },
+    ],
+    careInstructions: [
+      'Rotate head-to-toe once every 4 months for even wear.',
+      'Use a breathable waterproof mattress protector.',
+    ],
+    reviews: [
+      {
+        id: 'rev-ae1',
+        author: 'Dr. Kavita Rao',
+        city: 'Hyderabad',
+        rating: 5,
+        title: 'Zero morning stiffness since switching to Aether',
+        body: 'Paired the King 8-inch mattress with our Venzia Sheesham bed. Noticeably cooler than memory foam and genuinely supportive.',
+        date: '22 Nov 2026',
+        variantPurchased: 'King (72" × 78" × 8")',
+        helpfulCount: 16,
+        verified: true,
+      },
+    ],
+    qna: [
+      {
+        id: 'qa-ae1',
+        question: 'Can this be used on slatted solid-wood platform beds?',
+        answer: 'Yes, Aether is engineered specifically for slatted hardwood bed bases like our Venzia and Alora beds.',
+        askedBy: 'Siddharth M.',
+        answeredBy: 'Aswan Sleep Specialist',
+        date: '19 Nov 2026',
+      },
+    ],
+  },
+  'tara-teak-study-desk': {
+    sku: 'ASW-STD-TAR405',
+    collectionName: 'Tara Home Office',
+    rating: 4.8,
+    ratingCount: 74,
+    reviewCount: 14,
+    ratingDistribution: [61, 10, 2, 1, 0],
+    aspectRatings: [
+      { label: 'Timber Finish', score: 4.9 },
+      { label: 'Worktop Space', score: 4.8 },
+      { label: 'Drawer Smoothness', score: 4.8 },
+      { label: 'Stability', score: 4.9 },
+    ],
+    gallery: [
+      {
+        id: 'studio',
+        label: 'Full View',
+        caption: 'Tara solid Burma teak writing and study desk',
+        image: IMAGES.studyDesk,
+        type: 'photo',
+      },
+      {
+        id: 'grain',
+        label: 'Joinery Detail',
+        caption: 'Slatted architectural detailing and satin teak polish',
+        image: '/src/assets/customise/table_slatted.webp',
+        type: 'photo',
+      },
+      {
+        id: 'blueprint',
+        label: 'Dimensions',
+        caption: 'Legroom clearance and desktop footprint',
+        type: 'blueprint',
+      },
+    ],
+    dimensionBlueprint: {
+      width: '54 in (137 cm)',
+      depth: '26 in (66 cm)',
+      height: '30 in (76 cm)',
+      secondaryMetricLabel: 'Knee Clearance',
+      secondaryMetricValue: '24.5 in (62 cm)',
+      weight: '42 kg',
+      doorwayClearance: 'Min. 26 in doorway (legs detach)',
+    },
+    craftPillars: [
+      {
+        title: 'Concealed Cable Trough',
+        detail: 'Rear pass-through keeps monitor and laptop chargers neatly tucked away.',
+      },
+      {
+        title: 'Soft-Close Stationery Bays',
+        detail: 'Twin dovetailed drawers glide effortlessly on concealed steel channels.',
+      },
+    ],
+    specGroups: [
+      {
+        groupTitle: 'Materials & Hardware',
+        rows: [
+          { label: 'Timber', value: 'Burma-Grade Solid Teak' },
+          { label: 'Drawers', value: '2 Soft-Close Telescopic Drawers' },
+        ],
+      },
+      {
+        groupTitle: 'Delivery & Warranty',
+        rows: [
+          { label: 'Delivery Timeline', value: '10–14 Business Days' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
+        ],
+      },
+    ],
+    careInstructions: [
+      'Use a desk mat under hot mugs or sharp writing instruments.',
+      'Dust daily with a dry microfiber cloth along the grain.',
+    ],
+    reviews: [
+      {
+        id: 'rev-tr1',
+        author: 'Arjun Malhotra',
+        city: 'Bengaluru',
+        rating: 5,
+        title: 'Clean workspace without ugly dangling wires',
+        body: 'Fits my 27-inch monitor and laptop side by side with zero wobble. The warm teak grain feels far better than engineered veneer desks.',
+        date: '15 Nov 2026',
+        variantPurchased: 'Warm Teak · 54" Study Desk',
+        helpfulCount: 9,
+        verified: true,
+      },
+    ],
+    qna: [
+      {
+        id: 'qa-tr1',
+        question: 'Can the desk width be customized to 48 inches?',
+        answer: 'Yes, tap Custom Size or Custom Craft to request any length between 44" and 72".',
+        askedBy: 'Meera K.',
+        answeredBy: 'Aswan Workshop Atelier',
+        date: '11 Nov 2026',
+      },
+    ],
+  },
+  'veranda-teak-balcony-set': {
+    sku: 'ASW-OUT-VER209',
+    collectionName: 'Veranda Outdoor Atelier',
+    rating: 4.8,
+    ratingCount: 68,
+    reviewCount: 15,
+    ratingDistribution: [56, 9, 2, 1, 0],
+    aspectRatings: [
+      { label: 'Weather Resistance', score: 4.9 },
+      { label: 'Comfort', score: 4.8 },
+      { label: 'Balcony Fit', score: 4.9 },
+      { label: 'Build Quality', score: 4.8 },
+    ],
+    gallery: [
+      {
+        id: 'studio',
+        label: 'Full View',
+        caption: 'Veranda weather-sealed Burma teak outdoor balcony set',
+        image: IMAGES.outdoorCat,
+        type: 'photo',
+      },
+      {
+        id: 'chair',
+        label: 'Chair Ergonomics',
+        caption: 'Relaxed reclined angle crafted in oil-rich teak',
+        image: '/src/assets/customise/chair_sling.webp',
+        type: 'photo',
+      },
+      {
+        id: 'blueprint',
+        label: 'Dimensions',
+        caption: 'Compact balcony layout footprint',
+        type: 'blueprint',
+      },
+    ],
+    dimensionBlueprint: {
+      width: '26 in Chair / 20 in Table',
+      depth: '28 in Chair',
+      height: '30 in Chair / 19 in Table',
+      secondaryMetricLabel: 'Weather Rating',
+      secondaryMetricValue: 'UV & Monsoon Sealed Teak',
+      weight: '34 kg (3-piece set)',
+      doorwayClearance: 'Fits standard apartment balconies',
+    },
+    craftPillars: [
+      {
+        title: 'Oil-Rich Burma Teak',
+        detail: 'Naturally resists moisture, warping, and outdoor humidity.',
+      },
+      {
+        title: 'Quick-Dry Cushions',
+        detail: 'Reticulated outdoor foam drains moisture rapidly after rain.',
+      },
+    ],
+    specGroups: [
+      {
+        groupTitle: 'Materials & Finish',
+        rows: [
+          { label: 'Timber', value: 'Marine-Oiled Solid Burma Teak' },
+          { label: 'Fabric', value: 'Water-Repellent Outdoor Linen' },
+        ],
+      },
+      {
+        groupTitle: 'Delivery & Warranty',
+        rows: [
+          { label: 'Delivery Timeline', value: '10–14 Business Days' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
+        ],
+      },
+    ],
+    careInstructions: [
+      'Re-apply natural teak oil once before monsoon season for deep golden luster.',
+      'Store removable cushions indoors during heavy storms.',
+    ],
+    reviews: [
+      {
+        id: 'rev-vr1',
+        author: 'Shreya Nair',
+        city: 'Mumbai',
+        rating: 5,
+        title: 'Held up wonderfully on our sea-facing balcony',
+        body: 'Compact enough for a 4-foot wide balcony and super comfortable for morning coffee.',
+        date: '10 Nov 2026',
+        variantPurchased: 'Warm Teak · 2 Chairs + Table Set',
+        helpfulCount: 8,
+        verified: true,
+      },
+    ],
+    qna: [
+      {
+        id: 'qa-vr1',
+        question: 'Can this stay in an open balcony during rain?',
+        answer: 'Yes, the marine-sealed teak frame handles sun and rain; we recommend bringing cushions inside during heavy downpours.',
+        askedBy: 'Vikram T.',
+        answeredBy: 'Aswan Outdoor Team',
+        date: '07 Nov 2026',
+      },
+    ],
+  },
+  'alora-upholstered-bed': {
+    sku: 'ASW-BED-ALR511',
+    collectionName: 'Alora Bedroom Atelier',
+    rating: 4.9,
+    ratingCount: 64,
+    reviewCount: 12,
+    ratingDistribution: [54, 8, 2, 0, 0],
+    aspectRatings: [
+      { label: 'Craftsmanship', score: 4.9 },
+      { label: 'Headboard Comfort', score: 4.9 },
+      { label: 'Noise-Free Joinery', score: 4.9 },
+      { label: 'Delivery & Setup', score: 4.8 },
+    ],
+    gallery: [
+      {
+        id: 'studio',
+        label: 'Full View',
+        caption: 'Alora solid teak four-poster canopy bed',
+        image: IMAGES.posterBed,
+        type: 'photo',
+      },
+      {
+        id: 'headboard',
+        label: 'Upholstered Headboard',
+        caption: 'Linen-cushioned headboard inset into solid teak framing',
+        image: '/src/assets/customise/bed_upholstered.webp',
+        type: 'photo',
+      },
+      {
+        id: 'blueprint',
+        label: 'Dimensions',
+        caption: 'Canopy post height and mattress clearance',
+        type: 'blueprint',
+      },
+    ],
+    dimensionBlueprint: {
+      width: '78 in (King) / 66 in (Queen)',
+      depth: '84 in (213 cm)',
+      height: '78 in Canopy',
+      secondaryMetricLabel: 'Recommended Mattress',
+      secondaryMetricValue: '72" × 78" × 8"–10"',
+      weight: '118 kg',
+      doorwayClearance: 'Flat-packed canopy rails assemble in-room',
+    },
+    craftPillars: [
+      {
+        title: 'Architectural Canopy Posts',
+        detail: 'Clean chamfered teak posts frame the bedroom without feeling heavy.',
+      },
+      {
+        title: 'Silent Brass Hardware',
+        detail: 'Precision interlocking corner brackets eliminate creaks.',
+      },
+    ],
+    specGroups: [
+      {
+        groupTitle: 'Materials & Construction',
+        rows: [
+          { label: 'Timber', value: 'Solid Burma-Grade Teak' },
+          { label: 'Headboard', value: 'Removable Ivory Linen Cushion' },
+        ],
+      },
+      {
+        groupTitle: 'Delivery & Warranty',
+        rows: [
+          { label: 'Delivery Timeline', value: '18–22 Business Days' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
+        ],
+      },
+    ],
+    careInstructions: [
+      'Wipe timber posts with a dry cotton cloth.',
+      'Spot clean linen headboard panels gently.',
+    ],
+    reviews: [
+      {
+        id: 'rev-al1',
+        author: 'Priya Menon',
+        city: 'Kochi',
+        rating: 5,
+        title: 'Statement piece that still feels light and airy',
+        body: 'The tapered canopy rails fit our 9.5-foot ceiling effortlessly, and the cushioned headboard is super comfortable for reading.',
+        date: '05 Nov 2026',
+        variantPurchased: 'Warm Teak · King (72" × 78")',
+        helpfulCount: 7,
+        verified: true,
+      },
+    ],
+    qna: [
+      {
+        id: 'qa-al1',
+        question: 'What ceiling height is needed for the Alora bed?',
+        answer: 'The canopy height is 78 inches (6.5 ft), so it comfortably clears standard 9-foot or higher ceilings.',
+        askedBy: 'Nikhil B.',
+        answeredBy: 'Aswan Bedroom Atelier',
+        date: '02 Nov 2026',
+      },
+    ],
+  },
+  'meera-sheesham-wardrobe': {
+    sku: 'ASW-STR-MER614',
+    collectionName: 'Meera Solid-Wood Storage',
+    rating: 4.8,
+    ratingCount: 83,
+    reviewCount: 16,
+    ratingDistribution: [69, 11, 2, 1, 0],
+    aspectRatings: [
+      { label: 'Storage Capacity', score: 4.9 },
+      { label: 'Door Alignment', score: 4.8 },
+      { label: 'Wood Grain', score: 4.9 },
+      { label: 'Assembly', score: 4.8 },
+    ],
+    gallery: [
+      {
+        id: 'studio',
+        label: 'Full View',
+        caption: 'Meera 3-door solid Sheesham wardrobe with brass pulls',
+        image: IMAGES.wardrobeStorage,
+        type: 'photo',
+      },
+      {
+        id: 'sideboard',
+        label: 'Matching Grain',
+        caption: 'Satin-finished Sheesham timber and brushed brass hardware',
+        image: '/src/assets/customise/storage_hero.webp',
+        type: 'photo',
+      },
+      {
+        id: 'blueprint',
+        label: 'Dimensions',
+        caption: 'Internal shelving bays and hanging height',
+        type: 'blueprint',
+      },
+    ],
+    dimensionBlueprint: {
+      width: '60 in (152 cm)',
+      depth: '22 in (56 cm)',
+      height: '82 in (208 cm)',
+      secondaryMetricLabel: 'Hanging Drop',
+      secondaryMetricValue: '50 in full-length rail',
+      weight: '138 kg',
+      doorwayClearance: 'Assembled on-site by our carpentry team',
+    },
+    craftPillars: [
+      {
+        title: 'Solid Timber Panels',
+        detail: 'Built without particleboard so shelves never bow under heavy folded stacks.',
+      },
+      {
+        title: 'European Soft-Close Hardware',
+        detail: 'Doors and bottom drawers close quietly with brushed brass handles.',
+      },
+    ],
+    specGroups: [
+      {
+        groupTitle: 'Materials & Storage',
+        rows: [
+          { label: 'Timber', value: 'Kiln-Dried Solid Sheesham' },
+          { label: 'Configuration', value: '3 Doors + 2 Lower Drawers + Locker' },
+        ],
+      },
+      {
+        groupTitle: 'Delivery & Warranty',
+        rows: [
+          { label: 'Delivery Timeline', value: '18–21 Business Days' },
+          { label: 'Warranty', value: '3-Year Structural Timber Warranty' },
+        ],
+      },
+    ],
+    careInstructions: [
+      'Keep away from damp walls with a 1-inch rear air gap.',
+      'Wipe brass handles with a soft dry cloth.',
+    ],
+    reviews: [
+      {
+        id: 'rev-mr1',
+        author: 'Sandeep Kulkarni',
+        city: 'Hyderabad',
+        rating: 5,
+        title: 'Massive storage and solid timber through and through',
+        body: 'The carpenter team assembled it cleanly in 45 minutes. Shelves feel rock solid and the brass handles elevate the whole bedroom.',
+        date: '20 Nov 2026',
+        variantPurchased: 'Natural Honey · 3-Door Wardrobe',
+        helpfulCount: 12,
+        verified: true,
+      },
+    ],
+    qna: [
+      {
+        id: 'qa-mr1',
+        question: 'Can it fit through narrow apartment staircases?',
+        answer: 'Yes, the wardrobe arrives in modular solid-wood sections and is assembled inside your bedroom by our team.',
+        askedBy: 'Anjali P.',
+        answeredBy: 'Aswan Storage Atelier',
+        date: '16 Nov 2026',
       },
     ],
   },
@@ -955,8 +1548,8 @@ export function getEstimatedDeliveryInfo(pincode: string, leadTime: string): {
 
   const isMetro = Boolean(cityMap[prefix]);
   const serviceNote = isMetro
-    ? 'Complimentary white-glove delivery & room-of-choice installation'
-    : 'Dedicated pan-India furniture fleet delivery with protective crating';
+    ? 'Scheduled white-glove delivery & room-of-choice installation'
+    : 'Dedicated insured furniture fleet delivery with protective crating';
 
   return { city, dateLabel, serviceNote };
 }
