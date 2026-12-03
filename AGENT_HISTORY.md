@@ -16,6 +16,15 @@
 
 ## Log Entries
 
+### 2026-12-03 14:18 (IST) — Add Skeleton Loaders, Route/Vendor Code Splitting & LCP Performance Optimizations
+- **Summary:**
+  - Added architectural shimmer skeletons in `src/components/Skeletons.tsx` (`SkeletonBlock`, `CatalogPageSkeleton`, `ProductDetailSkeleton`, `CustomiseStudioSkeleton`, `LeadsDashboardSkeleton`, `LeadsTableSkeletonRows`) and wired `aswan-skeleton` / `.cv-auto` (`content-visibility: auto`) utilities in `src/index.css`.
+  - Upgraded `ResilientImage.tsx` (`loading="lazy"`, `priority` opt-in, `.aswan-skeleton` shimmer while loading, `.complete` cache check) and `HeroSection.tsx` (skeleton underlay, LCP-safe `opacity-100`, next-slide prefetch).
+  - Updated `AboutManufacturingSection.tsx` (adjacent workshop slide preload + `cv-auto`), `ShopTheRoom.tsx` / `CraftsmanshipAndFaq.tsx` (`cv-auto`), `LeadsDashboardPage.tsx` (`LeadsTableSkeletonRows`), `index.html` (viewport-scoped `rel="preload" as="image"` for Slide 1), `App.tsx` (`React.lazy` + `Suspense` route/modal splitting & idle prefetch), and `vite.config.ts` (`codeSplitting` vendor chunks for `react` and `lucide-react`).
+- **Files Changed:** `src/components/Skeletons.tsx`, `src/components/ResilientImage.tsx`, `src/components/HeroSection.tsx`, `src/components/AboutManufacturingSection.tsx`, `src/components/ShopTheRoom.tsx`, `src/components/CraftsmanshipAndFaq.tsx`, `src/components/LeadsDashboardPage.tsx`, `src/App.tsx`, `src/index.css`, `index.html`, `vite.config.ts`, `AGENTS.md`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`), confirming split chunks with zero >500 kB bundle warning.
+
 ### 2026-12-03 14:05 (IST) — Sync `bun.lock` After Removing `@google/genai` for Cloudflare Builds
 - **Summary:** Regenerated `bun.lock` via `npx --yes bun install --lockfile-only` so it matches `package.json` (removing `@google/genai` and its unused transitive dependencies) and unblocks `bun install --frozen-lockfile` in Cloudflare Workers Builds.
 - **Files Changed:** `bun.lock`, `AGENT_HISTORY.md`

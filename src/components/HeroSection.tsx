@@ -32,6 +32,7 @@ const TRUST_HIGHLIGHTS = [
 export function HeroSection({ onExploreCategory }: HeroSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(INITIAL_SALE_SECONDS);
+  const [isSlideLoaded, setIsSlideLoaded] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -54,6 +55,32 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
   const pad2 = (n: number) => String(n).padStart(2, '0');
 
   const currentSlide = HERO_SLIDES[activeIndex];
+
+  // Preload next carousel slide for the active viewport width
+  useEffect(() => {
+    const nextSlide = HERO_SLIDES[(activeIndex + 1) % HERO_SLIDES.length];
+    if (!nextSlide || typeof window === 'undefined') return;
+    const width = window.innerWidth;
+    const nextSrc =
+      width < 640
+        ? nextSlide.mobileImage
+        : width < 1024
+        ? nextSlide.tabletImage
+        : nextSlide.desktopImage;
+    const preloader = new window.Image();
+    preloader.decoding = 'async';
+    preloader.src = nextSrc;
+  }, [activeIndex]);
+
+  useEffect(() => {
+    setIsSlideLoaded(false);
+  }, [activeIndex]);
+
+  const markLoadedIfComplete = (node: HTMLImageElement | null) => {
+    if (node && node.complete && node.naturalWidth > 0) {
+      setIsSlideLoaded(true);
+    }
+  };
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
@@ -80,37 +107,53 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
         <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-[#E6E2DA] bg-[#F4F1EA]">
           {/* Art-Directed Responsive Hero Banner */}
           <div className="relative w-full aspect-[3/4] max-h-[440px] sm:aspect-[16/9] sm:max-h-none lg:aspect-auto lg:h-[450px] xl:h-[495px] 2xl:h-[535px] overflow-hidden bg-[#F4F1EA] group">
+            {!isSlideLoaded && (
+              <div
+                aria-hidden="true"
+                className="aswan-skeleton absolute inset-0 z-0"
+              />
+            )}
+
             {/* Mobile Portrait Banner (< 640px) */}
             <img
+              ref={markLoadedIfComplete}
               key={`mobile-${currentSlide.id}`}
               src={currentSlide.mobileImage}
               alt={currentSlide.title}
+              loading="eager"
               decoding="async"
               fetchPriority="high"
               referrerPolicy="no-referrer"
-              className="block sm:hidden w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+              onLoad={() => setIsSlideLoaded(true)}
+              className="block sm:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
             />
 
             {/* Tablet 16:9 Banner (640px - 1023px) */}
             <img
+              ref={markLoadedIfComplete}
               key={`tablet-${currentSlide.id}`}
               src={currentSlide.tabletImage}
               alt={currentSlide.title}
+              loading="eager"
               decoding="async"
               fetchPriority="high"
               referrerPolicy="no-referrer"
-              className="hidden sm:block lg:hidden w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+              onLoad={() => setIsSlideLoaded(true)}
+              className="hidden sm:block lg:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
             />
 
             {/* Desktop Distant Wide-Angle Panoramic Banner (>= 1024px) */}
             <img
+              ref={markLoadedIfComplete}
               key={`desktop-${currentSlide.id}`}
               src={currentSlide.desktopImage}
               alt={currentSlide.title}
+              loading="eager"
               decoding="async"
               fetchPriority="high"
               referrerPolicy="no-referrer"
-              className="hidden lg:block w-full h-full object-cover object-[center_52%] cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+              onLoad={() => setIsSlideLoaded(true)}
+              className="hidden lg:block relative z-[1] w-full h-full object-cover object-[center_52%] cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
             />
 
             {/* Full-banner click area for seamless navigation to featured collection */}

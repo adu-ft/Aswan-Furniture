@@ -44,6 +44,32 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes aswan-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.aswan-skeleton {
+  background-color: #EFECE6;
+  background-image: linear-gradient(
+    90deg,
+    #EFECE6 0%,
+    #F8F6F1 45%,
+    #EFECE6 90%
+  );
+  background-size: 200% 100%;
+  animation: aswan-shimmer 1.5s ease-in-out infinite;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

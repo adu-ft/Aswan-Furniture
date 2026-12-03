@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Palette } from 'lucide-react';
 import { IMAGES } from '../data/catalog';
 import {
@@ -102,6 +102,15 @@ export function AboutManufacturingSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const currentSlide = WORKSHOP_SLIDES[activeIndex];
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const nextSlide = WORKSHOP_SLIDES[(activeIndex + 1) % WORKSHOP_SLIDES.length];
+    if (!nextSlide) return;
+    const img = new window.Image();
+    img.decoding = 'async';
+    img.src = nextSlide.image;
+  }, [activeIndex]);
+
   const handlePrev = () => {
     setActiveIndex((prev) => (prev === 0 ? WORKSHOP_SLIDES.length - 1 : prev - 1));
   };
@@ -116,7 +125,7 @@ export function AboutManufacturingSection({
   return (
     <section
       id="about"
-      className="relative overflow-hidden py-8 sm:py-12 lg:py-16 bg-[#FAF9F7] border-t border-[#E6E2DA] font-redhat"
+      className="cv-auto relative overflow-hidden py-8 sm:py-12 lg:py-16 bg-[#FAF9F7] border-t border-[#E6E2DA] font-redhat"
     >
       {/* Subtle Background Woodworking Blueprint Sketches */}
       <MalletSketchSvg className="pointer-events-none absolute hidden lg:block -left-2 top-[10%] h-28 w-28 -rotate-[18deg] text-[#244237]/[0.09]" />

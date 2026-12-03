@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   PRODUCTS,
   type CuratedTab,
@@ -13,23 +13,69 @@ import {
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
-import { CatalogPage } from './components/CatalogPage';
 import {
   CustomiseFurnitureSection,
   type CustomFurniturePreset,
 } from './components/CustomiseFurnitureSection';
-import { CustomiseStudioPage } from './components/CustomiseStudioPage';
 import { ShopTheRoom } from './components/ShopTheRoom';
 import { AboutManufacturingSection } from './components/AboutManufacturingSection';
 import { CraftsmanshipAndFaq } from './components/CraftsmanshipAndFaq';
 import { Footer } from './components/Footer';
-import { ProductDetailPage } from './components/ProductDetailPage';
-import { CartDrawer, type CartItem } from './components/CartDrawer';
-import { CustomCraftModal } from './components/CustomCraftModal';
-import { WishlistDrawer } from './components/SearchAndWishlistModals';
-import { AccountModal, TrackOrderModal } from './components/UtilityModals';
-import { WelcomeLeadModal } from './components/WelcomeLeadModal';
-import { LeadsDashboardPage } from './components/LeadsDashboardPage';
+import {
+  CatalogPageSkeleton,
+  CustomiseStudioSkeleton,
+  LeadsDashboardSkeleton,
+  ProductDetailSkeleton,
+} from './components/Skeletons';
+import type { CartItem } from './components/CartDrawer';
+
+const loadCatalogPage = () =>
+  import('./components/CatalogPage').then((m) => ({ default: m.CatalogPage }));
+const loadProductDetailPage = () =>
+  import('./components/ProductDetailPage').then((m) => ({
+    default: m.ProductDetailPage,
+  }));
+const loadCustomiseStudioPage = () =>
+  import('./components/CustomiseStudioPage').then((m) => ({
+    default: m.CustomiseStudioPage,
+  }));
+const loadLeadsDashboardPage = () =>
+  import('./components/LeadsDashboardPage').then((m) => ({
+    default: m.LeadsDashboardPage,
+  }));
+const loadWelcomeLeadModal = () =>
+  import('./components/WelcomeLeadModal').then((m) => ({
+    default: m.WelcomeLeadModal,
+  }));
+
+const CatalogPage = lazy(loadCatalogPage);
+const ProductDetailPage = lazy(loadProductDetailPage);
+const CustomiseStudioPage = lazy(loadCustomiseStudioPage);
+const LeadsDashboardPage = lazy(loadLeadsDashboardPage);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
+const CustomCraftModal = lazy(() =>
+  import('./components/CustomCraftModal').then((m) => ({
+    default: m.CustomCraftModal,
+  }))
+);
+const WishlistDrawer = lazy(() =>
+  import('./components/SearchAndWishlistModals').then((m) => ({
+    default: m.WishlistDrawer,
+  }))
+);
+const TrackOrderModal = lazy(() =>
+  import('./components/UtilityModals').then((m) => ({
+    default: m.TrackOrderModal,
+  }))
+);
+const AccountModal = lazy(() =>
+  import('./components/UtilityModals').then((m) => ({
+    default: m.AccountModal,
+  }))
+);
+const WelcomeLeadModal = lazy(loadWelcomeLeadModal);
 
 function getProductFromHash(): Product | null {
   if (typeof window === 'undefined') return null;
@@ -145,9 +191,43 @@ export default function App() {
       // Ignore storage access errors
     }
 
+    const prefetchTimer = window.setTimeout(() => {
+      void loadWelcomeLeadModal();
+    }, 500);
+
     const timer = window.setTimeout(() => {
       setIsWelcomeLeadOpen(true);
     }, 900);
+    return () => {
+      window.clearTimeout(prefetchTimer);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // Warm lazy route bundles gently when browser is idle (skip on Save-Data)
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) return;
+
+    const warmRoutes = () => {
+      void loadCatalogPage();
+      void loadProductDetailPage();
+      void loadCustomiseStudioPage();
+    };
+
+    const ric = (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }).requestIdleCallback;
+    const cic = (window as Window & {
+      cancelIdleCallback?: (id: number) => void;
+    }).cancelIdleCallback;
+
+    if (ric && cic) {
+      const idleId = ric(warmRoutes, { timeout: 3000 });
+      return () => cic(idleId);
+    }
+    const timer = window.setTimeout(warmRoutes, 2200);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -474,54 +554,62 @@ export default function App() {
 
       <main className="flex-1">
         {selectedProduct ? (
-          <ProductDetailPage
-            product={selectedProduct}
-            allProducts={PRODUCTS}
-            isWishlisted={wishlistIds.includes(selectedProduct.id)}
-            onBack={closeProductPage}
-            onSelectCategory={(room) => handleSelectCategory(room, null)}
-            onSelectProduct={openProductPage}
-            onToggleWishlist={handleToggleWishlist}
-            onAddToBag={({ product, finish, size, unitPrice, quantity }) =>
-              addToBag({ product, finish, size, unitPrice, quantity, openBag: false })
-            }
-            onBuyNow={({ product, finish, size, unitPrice, quantity }) =>
-              addToBag({ product, finish, size, unitPrice, quantity, openBag: true })
-            }
-            onOpenCustomCraft={handleOpenCustomCraft}
-            onShowToast={showToast}
-          />
-        ) : catalogueCategory ? (
-          <CatalogPage
-            products={PRODUCTS}
-            initialCategory={catalogueCategory}
-            initialSubcategory={catalogueSubcategory}
-            wishlistIds={wishlistIds}
-            onBackHome={closeCataloguePage}
-            onChangeCategory={(nextCat) => {
-              setCatalogueCategory(nextCat);
-              const nextHash = `#catalogue/${nextCat}`;
-              if (window.location.hash !== nextHash) {
-                window.history.replaceState(null, '', nextHash);
+          <Suspense fallback={<ProductDetailSkeleton />}>
+            <ProductDetailPage
+              product={selectedProduct}
+              allProducts={PRODUCTS}
+              isWishlisted={wishlistIds.includes(selectedProduct.id)}
+              onBack={closeProductPage}
+              onSelectCategory={(room) => handleSelectCategory(room, null)}
+              onSelectProduct={openProductPage}
+              onToggleWishlist={handleToggleWishlist}
+              onAddToBag={({ product, finish, size, unitPrice, quantity }) =>
+                addToBag({ product, finish, size, unitPrice, quantity, openBag: false })
               }
-            }}
-            onChangeSubcategory={setCatalogueSubcategory}
-            onSelectProduct={openProductPage}
-            onToggleWishlist={handleToggleWishlist}
-            onQuickAdd={handleQuickAdd}
-            onOpenCustomCraft={handleOpenCustomCraft}
-          />
+              onBuyNow={({ product, finish, size, unitPrice, quantity }) =>
+                addToBag({ product, finish, size, unitPrice, quantity, openBag: true })
+              }
+              onOpenCustomCraft={handleOpenCustomCraft}
+              onShowToast={showToast}
+            />
+          </Suspense>
+        ) : catalogueCategory ? (
+          <Suspense fallback={<CatalogPageSkeleton />}>
+            <CatalogPage
+              products={PRODUCTS}
+              initialCategory={catalogueCategory}
+              initialSubcategory={catalogueSubcategory}
+              wishlistIds={wishlistIds}
+              onBackHome={closeCataloguePage}
+              onChangeCategory={(nextCat) => {
+                setCatalogueCategory(nextCat);
+                const nextHash = `#catalogue/${nextCat}`;
+                if (window.location.hash !== nextHash) {
+                  window.history.replaceState(null, '', nextHash);
+                }
+              }}
+              onChangeSubcategory={setCatalogueSubcategory}
+              onSelectProduct={openProductPage}
+              onToggleWishlist={handleToggleWishlist}
+              onQuickAdd={handleQuickAdd}
+              onOpenCustomCraft={handleOpenCustomCraft}
+            />
+          </Suspense>
         ) : isCustomisePage ? (
-          <CustomiseStudioPage
-            initialPreset={customCraftPreset}
-            onBackHome={closeCustomisePage}
-            onShowToast={showToast}
-          />
+          <Suspense fallback={<CustomiseStudioSkeleton />}>
+            <CustomiseStudioPage
+              initialPreset={customCraftPreset}
+              onBackHome={closeCustomisePage}
+              onShowToast={showToast}
+            />
+          </Suspense>
         ) : isLeadsPage ? (
-          <LeadsDashboardPage
-            onBackHome={closeLeadsPage}
-            onShowToast={showToast}
-          />
+          <Suspense fallback={<LeadsDashboardSkeleton />}>
+            <LeadsDashboardPage
+              onBackHome={closeLeadsPage}
+              onShowToast={showToast}
+            />
+          </Suspense>
         ) : (
           <>
             <HeroSection
@@ -580,52 +668,66 @@ export default function App() {
         onShowToast={showToast}
       />
 
-      {/* Interactive Overlays */}
-      <CartDrawer
-        isOpen={isBagOpen}
-        items={cart}
-        onClose={() => setIsBagOpen(false)}
-        onUpdateQuantity={handleUpdateQuantity}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={() => setCart([])}
-      />
+      {/* Interactive Overlays (mounted lazily on demand) */}
+      <Suspense fallback={null}>
+        {isBagOpen && (
+          <CartDrawer
+            isOpen={isBagOpen}
+            items={cart}
+            onClose={() => setIsBagOpen(false)}
+            onUpdateQuantity={handleUpdateQuantity}
+            onRemoveItem={handleRemoveItem}
+            onClearCart={() => setCart([])}
+          />
+        )}
 
-      <CustomCraftModal
-        isOpen={isCustomCraftOpen}
-        initialSubject={customCraftSubject}
-        initialPreset={customCraftPreset}
-        onClose={() => setIsCustomCraftOpen(false)}
-      />
+        {isCustomCraftOpen && (
+          <CustomCraftModal
+            isOpen={isCustomCraftOpen}
+            initialSubject={customCraftSubject}
+            initialPreset={customCraftPreset}
+            onClose={() => setIsCustomCraftOpen(false)}
+          />
+        )}
 
-      <WishlistDrawer
-        isOpen={isWishlistOpen}
-        products={wishlistProducts}
-        onClose={() => setIsWishlistOpen(false)}
-        onRemoveWishlist={handleToggleWishlist}
-        onQuickAdd={handleQuickAdd}
-        onSelectProduct={(product) => {
-          setIsWishlistOpen(false);
-          openProductPage(product);
-        }}
-      />
+        {isWishlistOpen && (
+          <WishlistDrawer
+            isOpen={isWishlistOpen}
+            products={wishlistProducts}
+            onClose={() => setIsWishlistOpen(false)}
+            onRemoveWishlist={handleToggleWishlist}
+            onQuickAdd={handleQuickAdd}
+            onSelectProduct={(product) => {
+              setIsWishlistOpen(false);
+              openProductPage(product);
+            }}
+          />
+        )}
 
-      <TrackOrderModal
-        isOpen={isTrackOrderOpen}
-        onClose={() => setIsTrackOrderOpen(false)}
-      />
+        {isTrackOrderOpen && (
+          <TrackOrderModal
+            isOpen={isTrackOrderOpen}
+            onClose={() => setIsTrackOrderOpen(false)}
+          />
+        )}
 
-      <AccountModal
-        isOpen={isAccountOpen}
-        onClose={() => setIsAccountOpen(false)}
-        onOpenWishlist={() => setIsWishlistOpen(true)}
-        onOpenTrackOrder={() => setIsTrackOrderOpen(true)}
-      />
+        {isAccountOpen && (
+          <AccountModal
+            isOpen={isAccountOpen}
+            onClose={() => setIsAccountOpen(false)}
+            onOpenWishlist={() => setIsWishlistOpen(true)}
+            onOpenTrackOrder={() => setIsTrackOrderOpen(true)}
+          />
+        )}
 
-      <WelcomeLeadModal
-        isOpen={isWelcomeLeadOpen}
-        onClose={handleCloseWelcomeLead}
-        onShowToast={showToast}
-      />
+        {isWelcomeLeadOpen && (
+          <WelcomeLeadModal
+            isOpen={isWelcomeLeadOpen}
+            onClose={handleCloseWelcomeLead}
+            onShowToast={showToast}
+          />
+        )}
+      </Suspense>
 
       {/* Subtle Bottom Feedback Toast */}
       {toastMessage && (

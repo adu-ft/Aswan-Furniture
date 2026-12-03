@@ -33,7 +33,7 @@ export function CraftsmanshipAndFaq({ onOpenCustomCraft: _onOpenCustomCraft }: C
       {/* Editorial FAQ Section */}
       <section
         id="faq"
-        className="relative overflow-hidden py-14 lg:py-20 bg-[#F2EFEA]/65 border-t border-[#E6E2DA]"
+        className="cv-auto relative overflow-hidden py-14 lg:py-20 bg-[#F2EFEA]/65 border-t border-[#E6E2DA]"
       >
         {/* Subtle Carpentry Line-Art Watermarks */}
         <HandPlaneSketchSvg className="pointer-events-none absolute hidden lg:block left-[2%] top-[14%] h-14 w-32 rotate-[5deg] text-[#9A7B4F]/[0.12]" />

@@ -84,7 +84,7 @@ export function ShopTheRoom({ onSelectProduct, onQuickAdd }: ShopTheRoomProps) {
   };
 
   return (
-    <section id="shop-the-room" className="py-14 lg:py-20">
+    <section id="shop-the-room" className="cv-auto py-14 lg:py-20">
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">

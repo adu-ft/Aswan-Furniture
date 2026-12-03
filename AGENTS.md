@@ -32,7 +32,7 @@ Client-side navigation uses URL hash routes (no React Router):
   - `HeroSection.tsx`, `CatalogSection.tsx`, `CatalogPage.tsx`, `ProductDetailPage.tsx`
   - `CustomiseFurnitureSection.tsx`, `CustomiseStudioPage.tsx`, `CustomCraftModal.tsx`, `OptionVisual.tsx`
   - `ShopTheRoom.tsx`, `AboutManufacturingSection.tsx`, `CraftsmanshipAndFaq.tsx`
-  - `CartDrawer.tsx`, `SearchAndWishlistModals.tsx`, `UtilityModals.tsx`, `ResilientImage.tsx`, `AtelierSvgs.tsx`
+  - `CartDrawer.tsx`, `SearchAndWishlistModals.tsx`, `UtilityModals.tsx`, `ResilientImage.tsx`, `Skeletons.tsx`, `AtelierSvgs.tsx`
   - `WelcomeLeadModal.tsx` — Welcome promo popup capturing customer **Full Name** + **10-digit Indian Mobile (`+91`)** into Supabase and `localStorage` (`aswan_customer_name`, `aswan_customer_phone`)
   - `LeadsDashboardPage.tsx` — Protected admin view for captured leads (`#leads`), with search, source filter, phone copy, and **Export Excel (`.xlsx`)**
 - **Static & Catalog Data (`src/data/`):**

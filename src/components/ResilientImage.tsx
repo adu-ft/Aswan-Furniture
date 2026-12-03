@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 
 interface ResilientImageProps {
   src: string;
@@ -6,6 +6,9 @@ interface ResilientImageProps {
   className?: string;
   style?: CSSProperties;
   fallbackTitle?: string;
+  priority?: boolean;
+  skeleton?: boolean;
+  onLoadComplete?: () => void;
 }
 
 export function ResilientImage({
@@ -14,11 +17,33 @@ export function ResilientImage({
   className = '',
   style,
   fallbackTitle,
+  priority = false,
+  skeleton = true,
+  onLoadComplete,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const imgNodeRef = useRef<HTMLImageElement | null>(null);
+
+  const attachRef = useCallback(
+    (node: HTMLImageElement | null) => {
+      imgNodeRef.current = node;
+      if (node && node.complete && node.naturalWidth > 0) {
+        setIsLoaded(true);
+        onLoadComplete?.();
+      }
+    },
+    [onLoadComplete]
+  );
 
   useEffect(() => {
     setHasError(false);
+    const node = imgNodeRef.current;
+    if (node && node.complete && node.naturalWidth > 0) {
+      setIsLoaded(true);
+    } else {
+      setIsLoaded(false);
+    }
   }, [src]);
 
   if (hasError) {
@@ -48,13 +73,22 @@ export function ResilientImage({
 
   return (
     <img
+      ref={attachRef}
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
       decoding="async"
+      fetchPriority={priority ? 'high' : undefined}
       referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
+      onLoad={() => {
+        setIsLoaded(true);
+        onLoadComplete?.();
+      }}
+      onError={() => {
+        setIsLoaded(true);
+        setHasError(true);
+      }}
+      className={`${skeleton && !isLoaded ? 'aswan-skeleton text-transparent ' : ''}${className}`}
       style={style}
     />
   );

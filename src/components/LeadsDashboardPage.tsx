@@ -23,6 +23,7 @@ import {
   type AdminCredentials,
   type CustomerLead,
 } from '../lib/supabase';
+import { LeadsTableSkeletonRows } from './Skeletons';
 
 interface LeadsDashboardPageProps {
   onBackHome: () => void;
@@ -438,9 +439,7 @@ export function LeadsDashboardPage({
           {/* Leads Table */}
           <div className="bg-white rounded-2xl border border-[#E6E2DA] overflow-hidden shadow-xs">
             {loadingLeads && leads.length === 0 ? (
-              <div className="py-16 text-center text-sm text-[#6C736F]">
-                Loading customer leads...
-              </div>
+              <LeadsTableSkeletonRows rows={6} />
             ) : filteredLeads.length === 0 ? (
               <div className="py-16 text-center px-4">
                 <p className="font-serif text-lg text-[#1A1D1B]">No matching leads found</p>
