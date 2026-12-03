@@ -10,7 +10,6 @@ import {
   CloseSvg,
   HeartOutlineSvg,
   MenuSvg,
-  PackageBoxSvg,
   PencilEditSvg,
   SearchSvg,
   ShoppingCartSvg,
@@ -42,7 +41,7 @@ export function Navbar({
   onSelectCategory,
   onSelectProduct,
   onOpenAccount,
-  onOpenTrackOrder,
+  onOpenTrackOrder: _onOpenTrackOrder,
   onOpenWishlist,
   onOpenBag,
   onOpenCustomCraft,
@@ -52,7 +51,7 @@ export function Navbar({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpandedCat, setMobileExpandedCat] = useState<NavCategoryId | null>('Living');
+  const [mobileExpandedCat, setMobileExpandedCat] = useState<NavCategoryId | null>(null);
   const [isCompact, setIsCompact] = useState(false);
 
   const headerRef = useRef<HTMLElement>(null);
@@ -129,7 +128,10 @@ export function Navbar({
   }, []);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) {
+      setMobileExpandedCat(null);
+      return;
+    }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -734,30 +736,17 @@ export function Navbar({
               Craft your product
             </button>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenAccount();
-                }}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E6E2DA] text-[12.5px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
-              >
-                <UserSvg className="w-3.5 h-3.5 text-[#244237]" />
-                Account
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenTrackOrder();
-                }}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E6E2DA] text-[12.5px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
-              >
-                <PackageBoxSvg className="w-3.5 h-3.5 text-[#244237]" />
-                Track Order
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenAccount();
+              }}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E6E2DA] text-[12.5px] font-medium text-[#1A1D1B] hover:bg-[#F2EFEA] transition-colors cursor-pointer"
+            >
+              <UserSvg className="w-3.5 h-3.5 text-[#244237]" />
+              Account
+            </button>
 
             <div className="bg-white rounded-2xl border border-[#E6E2DA] divide-y divide-[#EAE6DF]">
               {NAV_CATEGORIES.map((category) => {

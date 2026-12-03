@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Armchair,
   ArrowLeft,
   ArrowUpRight,
   Check,
@@ -11,8 +10,6 @@ import {
   MessageCircle,
   Palette,
   Ruler,
-  Scissors,
-  SlidersHorizontal,
   Store,
   Truck,
 } from 'lucide-react';
@@ -569,73 +566,19 @@ export function CustomiseStudioPage({
       ? 'Custom-crafted sofas upholstered in indigo, botanical green, ochre, and blush textured weaves'
       : activeCategoryConfig?.heroAlt ?? 'Custom furniture showcase';
 
-  const jumpLinks =
-    pieceType === 'Sofas'
-      ? [
-          { id: 'step-silhouette', label: '1. Silhouette' },
-          { id: 'step-configuration', label: '2. Configuration' },
-          { id: 'step-seating', label: '3. Seating' },
-          { id: 'step-upholstery', label: '4. Upholstery' },
-          { id: 'step-comfort', label: '5. Comfort' },
-          { id: 'step-size', label: '6. Size' },
-          { id: 'step-backrest', label: '7. Backrest' },
-        ]
-      : [
-          { id: 'step-cat-silhouette', label: '1. Silhouette' },
-          { id: 'step-cat-layout', label: '2. Configuration' },
-          { id: 'step-cat-capacity', label: '3. Dimensions' },
-          { id: 'step-cat-materials', label: '4. Timber & Finish' },
-          { id: 'step-cat-details', label: '5. Detailing' },
-        ];
-
   return (
     <div className="bg-[#FAF9F7] min-h-screen text-[#1A1D1B]">
-      {/* Sticky Top Breadcrumb & Step Jump Bar */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-[#E6E2DA] sticky top-[66px] lg:top-[74px] z-30">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-12 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#4E5551] hover:text-[#244237] transition-colors shrink-0 cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Storefront</span>
-          </button>
-
-          <nav
-            aria-label="Customisation steps"
-            className="hidden lg:flex items-center gap-5 overflow-x-auto no-scrollbar"
-          >
-            {jumpLinks.map((link) => (
-              <a
-                key={link.id}
-                href={`#${link.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById(link.id)?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  });
-                }}
-                className="text-xs font-medium text-[#4E5551] hover:text-[#244237] whitespace-nowrap transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          <button
-            type="button"
-            onClick={scrollToQuoteForm}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-xs font-semibold transition-colors shrink-0 cursor-pointer"
-          >
-            <span>Est. {formatINR(estimatedPrice)}</span>
-          </button>
-        </div>
-      </div>
-
       {/* Hero Section */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-12 pb-10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 pb-6 sm:pb-8">
+        <button
+          type="button"
+          onClick={onBackHome}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6C736F] hover:text-[#244237] transition-colors mb-3 cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to Storefront</span>
+        </button>
+
         <div className="text-center max-w-3xl mx-auto">
           <p className="text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase text-[#9A7B4F] mb-2.5">
             Custom Design. Perfectly Yours.
@@ -661,20 +604,38 @@ export function CustomiseStudioPage({
               ? 'Choose from a wide range of handcrafted silhouettes, premium fabrics, solid-wood finishes, and configurations to match your space. Pick the size, select the comfort level, and tailor every detail down to cushions and backrest style.'
               : activeCategoryConfig?.heroSubtitle}
           </p>
+        </div>
 
-          {/* Furniture Category Switcher Pills */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        {/* Category-Matched Hero Showcase Banner */}
+        <div className="mt-6 sm:mt-8 rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E6E2DA] bg-white shadow-[0_14px_40px_rgba(26,29,27,0.06)]">
+          <ResilientImage
+            src={heroImage}
+            alt={heroAlt}
+            priority
+            className="w-full max-h-[440px] object-cover object-center"
+          />
+        </div>
+
+        {/* Furniture Category Tabs (Below Showcase Image) */}
+        <div className="mt-7 sm:mt-9 border-b border-[#E6E2DA]">
+          <div
+            role="tablist"
+            aria-label="Customise furniture category"
+            className="flex items-center justify-start sm:justify-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar"
+          >
             {CUSTOMISABLE_PIECES.map((piece) => {
               const active = pieceType === piece;
               return (
                 <button
                   key={piece}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => setPieceType(piece)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                  className={`shrink-0 px-4 sm:px-6 py-3 text-xs sm:text-sm whitespace-nowrap border-b-2 -mb-px rounded-t-lg transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#244237] text-white border-[#244237] shadow-2xs'
-                      : 'bg-white text-[#4E5551] border-[#E6E2DA] hover:border-[#244237]/50'
+                      ? 'border-[#244237] text-[#244237] bg-[#EBF1EE]/65 font-semibold'
+                      : 'border-transparent text-[#4E5551] hover:text-[#1A1D1B] hover:border-[#D4CFC5] font-medium'
                   }`}
                 >
                   {piece}
@@ -683,66 +644,10 @@ export function CustomiseStudioPage({
             })}
           </div>
         </div>
-
-        {/* Category-Matched Hero Showcase Banner */}
-        <div className="mt-8 rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E6E2DA] bg-white shadow-[0_14px_40px_rgba(26,29,27,0.06)]">
-          <ResilientImage
-            src={heroImage}
-            alt={heroAlt}
-            className="w-full max-h-[440px] object-cover object-center"
-          />
-        </div>
-
-        {/* 3 Value Pillars Strip */}
-        <div className="mt-10 sm:mt-12 pt-8 border-t border-[#E6E2DA]">
-          <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#1A1D1B] mb-7">
-            Why Choose Made-to-Order {pieceType}?
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            <div className="bg-white rounded-2xl border border-[#E6E2DA] p-6">
-              <div className="w-11 h-11 rounded-xl bg-[#EBF1EE] text-[#244237] flex items-center justify-center mb-4">
-                <Armchair className="w-5 h-5" strokeWidth={1.7} />
-              </div>
-              <h3 className="text-base font-semibold text-[#1A1D1B] mb-1.5">
-                Created Your Way
-              </h3>
-              <p className="text-sm text-[#4E5551] leading-relaxed">
-                From start to finish, every detail is yours to customise, making your{' '}
-                {pieceType.toLowerCase()} a true reflection of your home and taste.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-[#E6E2DA] p-6">
-              <div className="w-11 h-11 rounded-xl bg-[#EBF1EE] text-[#244237] flex items-center justify-center mb-4">
-                <Scissors className="w-5 h-5" strokeWidth={1.7} />
-              </div>
-              <h3 className="text-base font-semibold text-[#1A1D1B] mb-1.5">
-                Fits Your Needs
-              </h3>
-              <p className="text-sm text-[#4E5551] leading-relaxed">
-                Compatible dimensions, storage layouts, and seating proportions adapt automatically
-                so every choice works harmoniously together.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-[#E6E2DA] p-6">
-              <div className="w-11 h-11 rounded-xl bg-[#EBF1EE] text-[#244237] flex items-center justify-center mb-4">
-                <SlidersHorizontal className="w-5 h-5" strokeWidth={1.7} />
-              </div>
-              <h3 className="text-base font-semibold text-[#1A1D1B] mb-1.5">
-                Designed with Ease
-              </h3>
-              <p className="text-sm text-[#4E5551] leading-relaxed">
-                Our step-by-step visual customiser makes designing bespoke solid-wood furniture
-                effortless from concept to delivery.
-              </p>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Main Visual Customiser + Sticky Summary Sidebar */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-12 border-t border-[#E6E2DA]">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6 pb-8 sm:pb-12">
         <div className="mb-8">
           <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#9A7B4F] mb-1.5">
             Interactive Studio Builder · {pieceType}
@@ -979,7 +884,7 @@ export function CustomiseStudioPage({
                       selectedLabel={activeCatSilhouette?.name ?? ''}
                     />
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
                       {activeCategoryConfig.silhouettes.map((item) => {
                         const isActive = item.id === activeCatSilhouette?.id;
                         return (
@@ -988,38 +893,40 @@ export function CustomiseStudioPage({
                             type="button"
                             onClick={() => handleCatSilhouetteSelect(item.id)}
                             aria-pressed={isActive}
-                            className={`group relative text-left rounded-2xl bg-white border p-4 transition-all duration-150 cursor-pointer ${
+                            className={`group relative text-left rounded-xl sm:rounded-2xl bg-white border p-2.5 sm:p-4 transition-all duration-150 cursor-pointer flex flex-col ${
                               isActive
                                 ? 'border-[#244237] ring-2 ring-[#244237]/20 shadow-[0_10px_28px_rgba(36,66,55,0.10)]'
                                 : 'border-[#E6E2DA] hover:border-[#244237]/45'
                             }`}
                           >
                             {isActive && (
-                              <span className="absolute top-3.5 right-3.5 w-6 h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
-                                <Check className="w-3.5 h-3.5" strokeWidth={2.8} />
+                              <span className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
+                                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.8} />
                               </span>
                             )}
-                            <div className="aspect-[16/10] rounded-xl bg-[#FAF9F7] overflow-hidden flex items-center justify-center">
+                            <div className="h-24 sm:h-auto sm:aspect-[16/10] w-full rounded-lg sm:rounded-xl bg-[#FAF9F7] overflow-hidden flex items-center justify-center">
                               <ResilientImage
                                 src={item.image}
                                 alt={item.name}
                                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                               />
                             </div>
-                            <div className="mt-3 pt-2.5 border-t border-[#F0ECE4]">
-                              <div className="flex items-center justify-between gap-2">
+                            <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-[#F0ECE4]">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2">
                                 <span
-                                  className={`text-sm sm:text-base font-semibold ${
+                                  className={`text-[12.5px] sm:text-base font-semibold leading-snug ${
                                     isActive ? 'text-[#244237]' : 'text-[#1A1D1B]'
                                   }`}
                                 >
                                   {item.name}
                                 </span>
-                                <span className="text-xs font-medium text-[#6C736F] tabular-nums">
+                                <span className="text-[11px] sm:text-xs font-medium text-[#6C736F] tabular-nums shrink-0">
                                   From {formatINR(item.basePrice)}
                                 </span>
                               </div>
-                              <p className="text-xs text-[#6C736F] mt-0.5">{item.styleTag}</p>
+                              <p className="text-[11px] sm:text-xs text-[#6C736F] mt-0.5 truncate">
+                                {item.styleTag}
+                              </p>
                             </div>
                           </button>
                         );
@@ -1037,12 +944,12 @@ export function CustomiseStudioPage({
                     />
 
                     <div
-                      className={`grid grid-cols-1 gap-4 ${
+                      className={`grid gap-2.5 sm:gap-4 ${
                         availableCatLayouts.length === 1
-                          ? 'sm:grid-cols-1 max-w-md'
+                          ? 'grid-cols-1 max-w-md'
                           : availableCatLayouts.length === 2
-                            ? 'sm:grid-cols-2'
-                            : 'sm:grid-cols-3'
+                            ? 'grid-cols-2'
+                            : 'grid-cols-2 sm:grid-cols-3'
                       }`}
                     >
                       {availableCatLayouts.map((item) => {
@@ -1053,15 +960,15 @@ export function CustomiseStudioPage({
                             type="button"
                             onClick={() => handleCatLayoutSelect(item.id)}
                             aria-pressed={isActive}
-                            className={`group relative text-left rounded-2xl bg-white border p-5 transition-all duration-150 cursor-pointer flex flex-col ${
+                            className={`group relative text-left rounded-xl sm:rounded-2xl bg-white border p-2.5 sm:p-5 transition-all duration-150 cursor-pointer flex flex-col ${
                               isActive
                                 ? 'border-[#244237] ring-2 ring-[#244237]/20 shadow-[0_10px_28px_rgba(36,66,55,0.10)]'
                                 : 'border-[#E6E2DA] hover:border-[#244237]/45'
                             }`}
                           >
                             {isActive && (
-                              <span className="absolute top-3.5 right-3.5 w-6 h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
-                                <Check className="w-3.5 h-3.5" strokeWidth={2.8} />
+                              <span className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
+                                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.8} />
                               </span>
                             )}
                             <OptionVisual
@@ -1070,21 +977,21 @@ export function CustomiseStudioPage({
                               alt={item.title}
                             />
                             <h4
-                              className={`text-base font-semibold ${
+                              className={`text-[13px] sm:text-base font-semibold leading-snug ${
                                 isActive ? 'text-[#244237]' : 'text-[#1A1D1B]'
                               }`}
                             >
                               {item.title}
                             </h4>
                             {item.subtitle && (
-                              <span className="text-[11px] font-medium text-[#9A7B4F] mt-0.5 mb-2">
+                              <span className="text-[10.5px] sm:text-[11px] font-medium text-[#9A7B4F] mt-0.5 mb-1 sm:mb-2 truncate">
                                 {item.subtitle}
                               </span>
                             )}
-                            <p className="text-xs sm:text-[13px] text-[#4E5551] leading-relaxed flex-1">
+                            <p className="text-[11px] sm:text-[13px] text-[#4E5551] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none flex-1">
                               {item.description}
                             </p>
-                            <span className="mt-3 text-[11.5px] font-semibold text-[#244237]">
+                            <span className="mt-2 sm:mt-3 text-[11px] sm:text-[11.5px] font-semibold text-[#244237]">
                               {item.priceDelta === 0
                                 ? 'Included'
                                 : item.priceDelta > 0
@@ -1107,7 +1014,7 @@ export function CustomiseStudioPage({
                     />
 
                     <div
-                      className={`grid grid-cols-1 gap-4 ${
+                      className={`grid grid-cols-2 gap-2.5 sm:gap-4 ${
                         availableCatCapacities.length === 2
                           ? 'sm:grid-cols-2'
                           : availableCatCapacities.length >= 4
@@ -1123,15 +1030,15 @@ export function CustomiseStudioPage({
                             type="button"
                             onClick={() => setCatCapacityId(item.id)}
                             aria-pressed={isActive}
-                            className={`group relative text-left rounded-2xl bg-white border p-5 transition-all duration-150 cursor-pointer flex flex-col ${
+                            className={`group relative text-left rounded-xl sm:rounded-2xl bg-white border p-2.5 sm:p-5 transition-all duration-150 cursor-pointer flex flex-col ${
                               isActive
                                 ? 'border-[#244237] ring-2 ring-[#244237]/20 shadow-[0_10px_28px_rgba(36,66,55,0.10)]'
                                 : 'border-[#E6E2DA] hover:border-[#244237]/45'
                             }`}
                           >
                             {isActive && (
-                              <span className="absolute top-3.5 right-3.5 w-6 h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
-                                <Check className="w-3.5 h-3.5" strokeWidth={2.8} />
+                              <span className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
+                                <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.8} />
                               </span>
                             )}
                             <OptionVisual
@@ -1140,16 +1047,16 @@ export function CustomiseStudioPage({
                               alt={item.title}
                             />
                             <h4
-                              className={`text-base font-semibold ${
+                              className={`text-[13px] sm:text-base font-semibold leading-snug ${
                                 isActive ? 'text-[#244237]' : 'text-[#1A1D1B]'
                               }`}
                             >
                               {item.title}
                             </h4>
-                            <span className="text-[11.5px] font-medium text-[#9A7B4F] mt-0.5 mb-2 tabular-nums">
+                            <span className="text-[10.5px] sm:text-[11.5px] font-medium text-[#9A7B4F] mt-0.5 mb-1 sm:mb-2 tabular-nums">
                               {item.dimensions}
                             </span>
-                            <p className="text-xs sm:text-[13px] text-[#4E5551] leading-relaxed flex-1">
+                            <p className="text-[11px] sm:text-[13px] text-[#4E5551] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none flex-1">
                               {item.description}
                             </p>
                           </button>
@@ -1203,7 +1110,7 @@ export function CustomiseStudioPage({
               />
 
               {showUpholsteryControls && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 mb-4">
                   {UPHOLSTERY_OPTIONS.map((item) => {
                     const isActive = item.id === upholsteryId;
                     return (
@@ -1212,19 +1119,19 @@ export function CustomiseStudioPage({
                         type="button"
                         onClick={() => handleUpholsterySelect(item.id)}
                         aria-pressed={isActive}
-                        className={`group relative text-left rounded-2xl bg-white border p-4 transition-all duration-150 cursor-pointer flex flex-col ${
+                        className={`group relative text-left rounded-xl sm:rounded-2xl bg-white border p-2.5 sm:p-4 transition-all duration-150 cursor-pointer flex flex-col ${
                           isActive
                             ? 'border-[#244237] ring-2 ring-[#244237]/20 shadow-[0_10px_28px_rgba(36,66,55,0.10)]'
                             : 'border-[#E6E2DA] hover:border-[#244237]/45'
                         }`}
                       >
                         {isActive && (
-                          <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
-                            <Check className="w-3.5 h-3.5" strokeWidth={2.8} />
+                          <span className="absolute top-2 right-2 sm:top-3 sm:right-3 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
+                            <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.8} />
                           </span>
                         )}
                         {item.image && (
-                          <div className="aspect-[16/11] rounded-xl overflow-hidden bg-[#F4F0E8] mb-3">
+                          <div className="h-24 sm:h-auto sm:aspect-[16/11] w-full rounded-lg sm:rounded-xl overflow-hidden bg-[#F4F0E8] mb-2 sm:mb-3">
                             <ResilientImage
                               src={item.image}
                               alt={`${item.title} upholstery swatches`}
@@ -1232,19 +1139,19 @@ export function CustomiseStudioPage({
                             />
                           </div>
                         )}
-                        <div className="flex items-baseline gap-2 mb-1.5">
+                        <div className="flex flex-wrap items-baseline gap-1 sm:gap-2 mb-1 sm:mb-1.5">
                           <h4
-                            className={`text-base font-semibold ${
+                            className={`text-[13px] sm:text-base font-semibold leading-snug ${
                               isActive ? 'text-[#244237]' : 'text-[#1A1D1B]'
                             }`}
                           >
                             {item.title}
                           </h4>
-                          <span className="text-xs font-medium text-[#9A7B4F]">
+                          <span className="text-[10.5px] sm:text-xs font-medium text-[#9A7B4F]">
                             ({item.badge})
                           </span>
                         </div>
-                        <p className="text-xs sm:text-[13px] text-[#4E5551] leading-relaxed flex-1">
+                        <p className="text-[11px] sm:text-[13px] text-[#4E5551] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none flex-1">
                           {item.description}
                         </p>
                       </button>
@@ -1565,7 +1472,7 @@ export function CustomiseStudioPage({
                     selectedLabel={activeCatDetail?.title ?? ''}
                   />
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4">
                     {availableCatDetails.map((item) => {
                       const isActive = item.id === activeCatDetail?.id;
                       return (
@@ -1574,15 +1481,15 @@ export function CustomiseStudioPage({
                           type="button"
                           onClick={() => setCatDetailId(item.id)}
                           aria-pressed={isActive}
-                          className={`group relative text-left rounded-2xl bg-white border p-5 transition-all duration-150 cursor-pointer flex flex-col ${
+                          className={`group relative text-left rounded-xl sm:rounded-2xl bg-white border p-2.5 sm:p-5 transition-all duration-150 cursor-pointer flex flex-col ${
                             isActive
                               ? 'border-[#244237] ring-2 ring-[#244237]/20 shadow-[0_10px_28px_rgba(36,66,55,0.10)]'
                               : 'border-[#E6E2DA] hover:border-[#244237]/45'
                           }`}
                         >
                           {isActive && (
-                            <span className="absolute top-3.5 right-3.5 w-6 h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
-                              <Check className="w-3.5 h-3.5" strokeWidth={2.8} />
+                            <span className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs z-10">
+                              <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5" strokeWidth={2.8} />
                             </span>
                           )}
                           <OptionVisual
@@ -1591,16 +1498,16 @@ export function CustomiseStudioPage({
                             alt={item.title}
                           />
                           <h4
-                            className={`text-base font-semibold mb-1.5 ${
+                            className={`text-[13px] sm:text-base font-semibold leading-snug mb-1 sm:mb-1.5 ${
                               isActive ? 'text-[#244237]' : 'text-[#1A1D1B]'
                             }`}
                           >
                             {item.title}
                           </h4>
-                          <p className="text-xs sm:text-[13px] text-[#4E5551] leading-relaxed flex-1">
+                          <p className="text-[11px] sm:text-[13px] text-[#4E5551] leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none flex-1">
                             {item.description}
                           </p>
-                          <span className="mt-3 text-[11.5px] font-semibold text-[#9A7B4F]">
+                          <span className="mt-2 sm:mt-3 text-[11px] sm:text-[11.5px] font-semibold text-[#9A7B4F]">
                             {item.priceDelta === 0
                               ? 'Included'
                               : `+ ${formatINR(item.priceDelta)}`}

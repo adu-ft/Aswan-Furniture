@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpDown,
@@ -81,9 +81,7 @@ export function CatalogPage({
 }: CatalogPageProps) {
   const [activeCategory, setActiveCategory] = useState<CatalogueCategoryId>(initialCategory);
   const [activeSubcategory, setActiveSubcategory] = useState<string | null>(initialSubcategory);
-  const [expandedCategories, setExpandedCategories] = useState<CatalogueCategoryId[]>(() =>
-    initialCategory !== 'all' ? [initialCategory] : []
-  );
+  const [openDropdownCatId, setOpenDropdownCatId] = useState<CatalogueCategoryId | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedWoods, setSelectedWoods] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<PriceRangeId>('all');
@@ -91,27 +89,40 @@ export function CatalogPage({
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setActiveCategory(initialCategory);
-    if (initialCategory !== 'all') {
-      setExpandedCategories((prev) =>
-        prev.includes(initialCategory) ? prev : [...prev, initialCategory]
-      );
-    }
+    setOpenDropdownCatId(null);
   }, [initialCategory]);
 
   useEffect(() => {
     setActiveSubcategory(initialSubcategory ?? null);
   }, [initialSubcategory]);
 
+  useEffect(() => {
+    if (!openDropdownCatId) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (tabsContainerRef.current && !tabsContainerRef.current.contains(e.target as Node)) {
+        setOpenDropdownCatId(null);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenDropdownCatId(null);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [openDropdownCatId]);
+
   const handleCategorySelect = (catId: CatalogueCategoryId) => {
     setActiveCategory(catId);
     setActiveSubcategory(null);
     onChangeCategory(catId);
     onChangeSubcategory?.(null);
-    if (catId !== 'all') {
-      setExpandedCategories((prev) => (prev.includes(catId) ? prev : [...prev, catId]));
-    }
   };
 
   const handleSubcategorySelect = (catId: CatalogueCategoryId, subLabel: string) => {
@@ -119,6 +130,7 @@ export function CatalogPage({
     if (isSameSelection) {
       setActiveSubcategory(null);
       onChangeSubcategory?.(null);
+      setOpenDropdownCatId(null);
       return;
     }
 
@@ -128,13 +140,7 @@ export function CatalogPage({
     }
     setActiveSubcategory(subLabel);
     onChangeSubcategory?.(subLabel);
-    setExpandedCategories((prev) => (prev.includes(catId) ? prev : [...prev, catId]));
-  };
-
-  const toggleCategoryExpand = (catId: CatalogueCategoryId) => {
-    setExpandedCategories((prev) =>
-      prev.includes(catId) ? prev.filter((id) => id !== catId) : [...prev, catId]
-    );
+    setOpenDropdownCatId(null);
   };
 
   const toggleWood = (woodId: string) => {
@@ -150,6 +156,7 @@ export function CatalogPage({
     setSelectedFinish(null);
     setSortBy('featured');
     setActiveSubcategory(null);
+    setOpenDropdownCatId(null);
     onChangeSubcategory?.(null);
     handleCategorySelect('all');
   };
@@ -157,25 +164,12 @@ export function CatalogPage({
   const activeCategoryMeta =
     CATALOGUE_CATEGORIES.find((c) => c.id === activeCategory) ?? CATALOGUE_CATEGORIES[0];
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<CatalogueCategoryId, number> = {
-      all: products.length,
-      living: 0,
-      sofa: 0,
-      beds: 0,
-      mattress: 0,
-      dining: 0,
-      'study-room': 0,
-      'tv-unit': 0,
-      'coffee-table': 0,
-      outdoor: 0,
-    };
-    for (const cat of CATALOGUE_CATEGORIES) {
-      if (cat.id === 'all') continue;
-      counts[cat.id] = products.filter((p) => matchesCatalogueCategory(p, cat.id)).length;
-    }
-    return counts;
-  }, [products]);
+  const openDropdownMeta = openDropdownCatId
+    ? CATALOGUE_CATEGORIES.find((c) => c.id === openDropdownCatId)
+    : undefined;
+  const openDropdownGroups = openDropdownCatId
+    ? CATALOGUE_SUBCATEGORY_GROUPS[openDropdownCatId] ?? []
+    : [];
 
   const subcategoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -300,138 +294,6 @@ export function CatalogPage({
               <X className="w-3.5 h-3.5" />
             </button>
           )}
-        </div>
-      </div>
-
-      {/* Category & Subcategory List */}
-      <div className="pt-5 border-t border-[#F0ECE4]">
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5C635F]">
-            Category
-          </p>
-          {activeSubcategory && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveSubcategory(null);
-                onChangeSubcategory?.(null);
-              }}
-              className="text-[11px] font-medium text-[#244237] hover:text-[#1B332A] cursor-pointer"
-            >
-              Clear sub
-            </button>
-          )}
-        </div>
-        <div className="space-y-1.5">
-          {CATALOGUE_CATEGORIES.map((cat) => {
-            const isSelected = activeCategory === cat.id;
-            const subGroups = CATALOGUE_SUBCATEGORY_GROUPS[cat.id];
-            const hasSubs = subGroups.length > 0;
-            const isExpanded = hasSubs && expandedCategories.includes(cat.id);
-
-            return (
-              <div key={cat.id}>
-                <div
-                  className={`flex items-center rounded-xl transition-all border ${
-                    isSelected
-                      ? 'bg-[#1A1D1B] text-white border-[#1A1D1B] shadow-2xs'
-                      : 'bg-white text-[#333333] border-[#E6E2DA] hover:border-[#244237]/45 hover:bg-[#FAF9F7]'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleCategorySelect(cat.id);
-                      if (!hasSubs) {
-                        setMobileFiltersOpen(false);
-                      }
-                    }}
-                    className={`flex-1 min-w-0 flex items-center justify-between py-2.5 pl-3.5 text-[13.5px] font-medium cursor-pointer text-left ${
-                      hasSubs ? 'pr-1.5' : 'pr-3.5'
-                    }`}
-                  >
-                    <span className="truncate">{cat.sidebarLabel}</span>
-                    <span
-                      className={`text-[12px] font-semibold tabular-nums ml-2 shrink-0 ${
-                        isSelected ? 'text-[#D6E4DD]' : 'text-[#6C736F]'
-                      }`}
-                    >
-                      {categoryCounts[cat.id]}
-                    </span>
-                  </button>
-
-                  {hasSubs && (
-                    <button
-                      type="button"
-                      onClick={() => toggleCategoryExpand(cat.id)}
-                      aria-expanded={isExpanded}
-                      aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${cat.sidebarLabel} subcategories`}
-                      className={`px-2 py-2.5 mr-0.5 rounded-r-xl flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-                        isSelected
-                          ? 'text-[#D6E4DD] hover:text-white'
-                          : 'text-[#6C736F] hover:text-[#1A1D1B]'
-                      }`}
-                    >
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          isExpanded ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                  )}
-                </div>
-
-                {isExpanded && (
-                  <div className="mt-2 mb-1.5 ml-2.5 pl-3 border-l-2 border-[#E6E2DA] space-y-3">
-                    {subGroups.map((group) => (
-                      <div key={`${cat.id}-${group.heading}`}>
-                        <p className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#7D837F] mb-1 px-1.5">
-                          {group.heading}
-                        </p>
-                        <div className="space-y-0.5">
-                          {group.items.map((subLabel) => {
-                            const isSubSelected =
-                              activeCategory === cat.id && activeSubcategory === subLabel;
-                            const count = subcategoryCounts[`${cat.id}::${subLabel}`] ?? 0;
-
-                            return (
-                              <button
-                                key={`${cat.id}-${group.heading}-${subLabel}`}
-                                type="button"
-                                onClick={() => {
-                                  handleSubcategorySelect(cat.id, subLabel);
-                                  setMobileFiltersOpen(false);
-                                }}
-                                aria-pressed={isSubSelected}
-                                className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-left text-[12.5px] transition-colors cursor-pointer ${
-                                  isSubSelected
-                                    ? 'bg-[#EBF1EE] text-[#244237] font-semibold'
-                                    : 'text-[#4E5551] hover:bg-[#F5F3EF] hover:text-[#1A1D1B]'
-                                }`}
-                              >
-                                <span className="truncate">{subLabel}</span>
-                                <span
-                                  className={`text-[11px] tabular-nums shrink-0 ${
-                                    isSubSelected
-                                      ? 'text-[#244237] font-semibold'
-                                      : count > 0
-                                        ? 'text-[#7D837F]'
-                                        : 'text-[#B8B1A5]'
-                                  }`}
-                                >
-                                  {count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </div>
 
@@ -590,7 +452,7 @@ export function CatalogPage({
 
           {/* Compact Title + Inline Product Count */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-baseline gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-serif text-[22px] sm:text-[28px] font-medium tracking-tight text-[#1A1D1B] leading-[1.15]">
                 {activeSubcategory ?? activeCategoryMeta.sidebarLabel}
               </h1>
@@ -598,6 +460,19 @@ export function CatalogPage({
                 {filteredProducts.length}{' '}
                 {filteredProducts.length === 1 ? 'product' : 'products'}
               </span>
+              {activeSubcategory && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveSubcategory(null);
+                    onChangeSubcategory?.(null);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EBF1EE] text-[#244237] text-[11.5px] font-semibold hover:bg-[#DCE7E1] transition-colors cursor-pointer"
+                >
+                  <span>Clear {activeSubcategory}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
             </div>
 
             <div className="hidden lg:flex flex-wrap items-center gap-2 shrink-0">
@@ -613,25 +488,129 @@ export function CatalogPage({
             </div>
           </div>
 
-          {/* Slim Quick Category Pills */}
-          <div className="mt-3 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pt-0.5">
-            {CATALOGUE_CATEGORIES.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleCategorySelect(cat.id)}
-                  className={`px-3 py-1.5 rounded-full text-[12px] sm:text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer border ${
-                    isActive
-                      ? 'bg-[#244237] text-white border-[#244237]'
-                      : 'bg-[#FAF9F7] text-[#333333] border-[#E6E2DA] hover:border-[#244237]/45 hover:bg-white'
-                  }`}
-                >
-                  {cat.tabLabel}
-                </button>
-              );
-            })}
+          {/* Interactive Category Dropdown Tabs */}
+          <div ref={tabsContainerRef} className="relative mt-3 sm:mt-4 border-t border-[#F0ECE4] pt-1">
+            <div
+              role="tablist"
+              aria-label="Browse catalogue categories"
+              className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar border-b border-[#E6E2DA]"
+            >
+              {CATALOGUE_CATEGORIES.map((cat) => {
+                const isActive = activeCategory === cat.id;
+                const hasSubs = (CATALOGUE_SUBCATEGORY_GROUPS[cat.id]?.length ?? 0) > 0;
+                const isDropdownOpen = openDropdownCatId === cat.id;
+
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-expanded={hasSubs ? isDropdownOpen : undefined}
+                    onClick={() => {
+                      if (!hasSubs) {
+                        handleCategorySelect(cat.id);
+                        setOpenDropdownCatId(null);
+                        return;
+                      }
+                      if (activeCategory !== cat.id) {
+                        handleCategorySelect(cat.id);
+                        setOpenDropdownCatId(cat.id);
+                      } else {
+                        setOpenDropdownCatId((prev) => (prev === cat.id ? null : cat.id));
+                      }
+                    }}
+                    className={`shrink-0 inline-flex items-center gap-1 px-3 sm:px-3.5 py-2.5 text-[12.5px] sm:text-[13.5px] whitespace-nowrap border-b-2 -mb-px rounded-t-lg transition-colors cursor-pointer ${
+                      isActive || isDropdownOpen
+                        ? 'border-[#244237] text-[#244237] bg-[#EBF1EE]/60 font-semibold'
+                        : 'border-transparent text-[#4E5551] hover:text-[#1A1D1B] hover:border-[#D4CFC5] font-medium'
+                    }`}
+                  >
+                    <span>{cat.tabLabel}</span>
+                    {hasSubs && (
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          isDropdownOpen ? 'rotate-180 text-[#244237]' : 'text-[#6C736F]'
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {openDropdownCatId && openDropdownGroups.length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-2xl bg-white border border-[#E6E2DA] shadow-[0_18px_42px_rgba(26,29,27,0.12)] p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-3 pb-3 mb-3.5 border-b border-[#F0ECE4]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#9A7B4F]">
+                      {openDropdownMeta?.sidebarLabel}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleCategorySelect(openDropdownCatId);
+                        setOpenDropdownCatId(null);
+                      }}
+                      className="text-xs font-semibold text-[#244237] hover:underline cursor-pointer"
+                    >
+                      View all {openDropdownMeta?.tabLabel}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenDropdownCatId(null)}
+                    aria-label="Close category dropdown"
+                    className="p-1 rounded-lg text-[#6C736F] hover:text-[#1A1D1B] hover:bg-[#F5F3EF] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 max-h-[56vh] overflow-y-auto">
+                  {openDropdownGroups.map((group) => (
+                    <div key={`${openDropdownCatId}-${group.heading}`}>
+                      <p className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#7D837F] mb-1.5 px-2">
+                        {group.heading}
+                      </p>
+                      <div className="space-y-0.5">
+                        {group.items.map((subLabel) => {
+                          const isSubSelected =
+                            activeCategory === openDropdownCatId && activeSubcategory === subLabel;
+                          const count = subcategoryCounts[`${openDropdownCatId}::${subLabel}`] ?? 0;
+
+                          return (
+                            <button
+                              key={`${openDropdownCatId}-${group.heading}-${subLabel}`}
+                              type="button"
+                              onClick={() => handleSubcategorySelect(openDropdownCatId, subLabel)}
+                              className={`w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-left text-[12.5px] transition-colors cursor-pointer ${
+                                isSubSelected
+                                  ? 'bg-[#EBF1EE] text-[#244237] font-semibold'
+                                  : 'text-[#4E5551] hover:bg-[#FAF9F7] hover:text-[#1A1D1B]'
+                              }`}
+                            >
+                              <span className="truncate">{subLabel}</span>
+                              <span
+                                className={`text-[11px] tabular-nums shrink-0 ${
+                                  isSubSelected
+                                    ? 'text-[#244237] font-semibold'
+                                    : count > 0
+                                      ? 'text-[#7D837F]'
+                                      : 'text-[#B8B1A5]'
+                                }`}
+                              >
+                                {count}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

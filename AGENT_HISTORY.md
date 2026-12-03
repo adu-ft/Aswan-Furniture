@@ -16,6 +16,36 @@
 
 ## Log Entries
 
+### 2026-12-03 16:33 (IST) — Remove Category Section from Catalogue Filters & Replace Quick Pills with Dropdown Tabs
+- **Summary:** Removed the Category & Subcategory list from `CatalogPage.tsx`'s shared Filters panel (`desktop sidebar` and `mobile Filters drawer`) and replaced the top category pills with interactive dropdown underline tabs (`All`, `Living`, `Sofas`, `Bedroom`, `Mattress`, `Dining`, `Study Room`, `Storage`, `Coffee Table`, `Outdoor`) that select categories and open grouped subcategory dropdown menus on demand.
+- **Files Changed:** `src/components/CatalogPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 16:27 (IST) — Collapse Mobile Menu Categories by Default & Remove Track Order Button from Mobile Drawer
+- **Summary:** Updated `Navbar.tsx` so `mobileExpandedCat` starts collapsed (`null` instead of `'Living'`) whenever opening the mobile menu drawer, and removed the **Track Order** button from the mobile drawer while keeping **Account** cleanly full-width.
+- **Files Changed:** `src/components/Navbar.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 16:24 (IST) — Make Non-Sofa `#customise` Option Grids 2-Column with Compact Mobile Images
+- **Summary:** Updated all non-sofa category steps (`Beds`, `Dining Sets`, `Storage`, `Center Tables`, `Lounge Chairs`) in `CustomiseStudioPage.tsx` (plus shared Step 4 upholstery cards and `OptionVisual.tsx`) to use 2-column mobile grids (`grid-cols-2`), compact `h-24` image thumbnails (`h-24 sm:h-auto sm:aspect-[16/10]`), and trimmed mobile spacing/text clamping so mobile `#customise` tabs match the compact Sofas layout.
+- **Files Changed:** `src/components/CustomiseStudioPage.tsx`, `src/components/OptionVisual.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 16:19 (IST) — Remove Sticky Step Ribbon & Move Category Tabs Below Hero Image in `CustomiseStudioPage`
+- **Summary:** Removed the sticky top step-jump/price ribbon (`jumpLinks`, `Est.` pill bar) from `CustomiseStudioPage.tsx`, added a subtle inline **Back to Storefront** link at the top of the hero, and converted the furniture category buttons (`Sofas`, `Beds`, `Dining Sets`, `Storage`, `Center Tables`, `Lounge Chairs`) into accessible underline tabs (`role="tablist"` / `role="tab"`) placed cleanly below the showcase image.
+- **Files Changed:** `src/components/CustomiseStudioPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 16:15 (IST) — Remove "Why Choose Made-to-Order" 3-Card Strip from `CustomiseStudioPage`
+- **Summary:** Removed the 3-card value-pillars strip (`Created Your Way`, `Fits Your Needs`, `Designed with Ease`) and unused icon imports (`Armchair`, `Scissors`, `SlidersHorizontal`) from `CustomiseStudioPage.tsx` so the hero banner flows directly into the interactive customiser builder.
+- **Files Changed:** `src/components/CustomiseStudioPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
 ### 2026-12-03 16:10 (IST) — Update Privacy Policy, Terms & Conditions & Official Policy Copy Across Storefront
 - **Summary:** Created `src/data/policies.ts` and lazy-loaded `src/components/PoliciesPage.tsx` (`#policies/<section>` route + `PoliciesPageSkeleton`) covering all 8 Customer Policies & Terms of Service sections (Effective Date: 3 December 2026: Shipping & Delivery, Cancellation, Return & Refund, Warranty, Customised Furniture, Privacy Policy, Terms & Conditions, and Customer Support & Grievance Redressal). Updated `Footer.tsx` (all policy links wired to `#policies/<id>` plus updated Banjara Hills, Road No. 12, 3rd Floor showroom & support details), `WelcomeLeadModal.tsx` (**Terms & Conditions** and **Privacy Policy** links), `catalog.ts` `FAQ_CATEGORIES`, `HeroSection.tsx`, `CartDrawer.tsx`, `UtilityModals.tsx`, `ProductDetailPage.tsx`, and `AGENTS.md`.
 - **Files Changed:** `src/data/policies.ts`, `src/components/PoliciesPage.tsx`, `src/components/Skeletons.tsx`, `src/App.tsx`, `src/components/Footer.tsx`, `src/components/WelcomeLeadModal.tsx`, `src/components/HeroSection.tsx`, `src/components/CartDrawer.tsx`, `src/components/UtilityModals.tsx`, `src/components/ProductDetailPage.tsx`, `src/data/catalog.ts`, `AGENTS.md`, `AGENT_HISTORY.md`

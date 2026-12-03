@@ -531,7 +531,7 @@ export function OptionVisual({ image, visualKey, alt, badgeText }: OptionVisualP
       image.includes('/assets/images/') ||
       image.includes('/images/');
     return (
-      <div className="relative aspect-[16/10] rounded-xl bg-white overflow-hidden flex items-center justify-center mb-3">
+      <div className="relative h-24 sm:h-auto sm:aspect-[16/10] w-full rounded-xl bg-white overflow-hidden flex items-center justify-center mb-2 sm:mb-3">
         <ResilientImage
           src={image}
           alt={alt}
@@ -540,7 +540,7 @@ export function OptionVisual({ image, visualKey, alt, badgeText }: OptionVisualP
           } transition-transform duration-300 group-hover:scale-[1.03]`}
         />
         {badgeText && (
-          <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-white/92 backdrop-blur-xs border border-[#E6E2DA] text-[10.5px] font-semibold text-[#244237] shadow-2xs">
+          <span className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 px-2 sm:px-2.5 py-0.5 rounded-full bg-white/92 backdrop-blur-xs border border-[#E6E2DA] text-[9.5px] sm:text-[10.5px] font-semibold text-[#244237] shadow-2xs">
             {badgeText}
           </span>
         )}
@@ -550,7 +550,7 @@ export function OptionVisual({ image, visualKey, alt, badgeText }: OptionVisualP
 
   if (visualKey) {
     return (
-      <div className="relative aspect-[16/10] rounded-xl bg-[#FAF9F7] border border-[#EFECE6] overflow-hidden flex items-center justify-center p-2 mb-3">
+      <div className="relative h-24 sm:h-auto sm:aspect-[16/10] w-full rounded-xl bg-[#FAF9F7] border border-[#EFECE6] overflow-hidden flex items-center justify-center p-1.5 sm:p-2 mb-2 sm:mb-3">
         {renderSchematicSvg(visualKey)}
       </div>
     );
