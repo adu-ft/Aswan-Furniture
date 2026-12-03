@@ -16,6 +16,7 @@ import {
 } from '../data/catalogueCategories';
 import { PRODUCT_EXTENDED_INFO } from '../data/productDetails';
 import { ResilientImage } from './ResilientImage';
+import { productUrl } from '../lib/storage';
 
 interface CatalogSectionProps {
   products: Product[];
@@ -542,7 +543,7 @@ export function CatalogSection({
                 {
                   id: 'mattress',
                   label: 'Mattress',
-                  image: '/src/assets/images/cat_mattress.webp',
+                  image: productUrl('images/cat_mattress.webp'),
                   onClick: () => onOpenCatalogue('mattress'),
                 },
                 {
@@ -554,19 +555,19 @@ export function CatalogSection({
                 {
                   id: 'study-room',
                   label: 'Study Room',
-                  image: '/src/assets/images/kavi_alt_detail_1796065915137.webp',
+                  image: productUrl('images/kavi_alt_detail_1796065915137.webp'),
                   onClick: () => onOpenCatalogue('study-room'),
                 },
                 {
                   id: 'storage',
                   label: 'Storage',
-                  image: '/src/assets/customise/storage_crockery.webp',
+                  image: productUrl('customise/storage_crockery.webp'),
                   onClick: () => onOpenCatalogue('tv-unit'),
                 },
                 {
                   id: 'outdoor',
                   label: 'Outdoor',
-                  image: '/src/assets/images/cat_outdoor.webp',
+                  image: productUrl('images/cat_outdoor.webp'),
                   onClick: () => onOpenCatalogue('outdoor'),
                 },
               ] as const

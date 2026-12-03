@@ -13,8 +13,8 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import winterBannerImg from '../assets/images/catalogue_winter_banner.jpg';
 import { formatINR, type Product } from '../data/catalog';
+import { assetUrl } from '../lib/storage';
 import {
   CATALOGUE_CATEGORIES,
   CATALOGUE_SUBCATEGORY_GROUPS,
@@ -26,6 +26,8 @@ import {
 } from '../data/catalogueCategories';
 import { PRODUCT_EXTENDED_INFO } from '../data/productDetails';
 import { ResilientImage } from './ResilientImage';
+
+const winterBannerImg = assetUrl('images/catalogue_winter_banner.jpg');
 
 interface CatalogPageProps {
   products: Product[];

@@ -526,12 +526,18 @@ function renderSchematicSvg(visualKey: string) {
 
 export function OptionVisual({ image, visualKey, alt, badgeText }: OptionVisualProps) {
   if (image) {
+    const isLifestyleScene =
+      image.endsWith('.jpg') ||
+      image.includes('/assets/images/') ||
+      image.includes('/images/');
     return (
       <div className="relative aspect-[16/10] rounded-xl bg-white overflow-hidden flex items-center justify-center mb-3">
         <ResilientImage
           src={image}
           alt={alt}
-          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          className={`w-full h-full ${
+            isLifestyleScene ? 'object-cover object-center' : 'object-contain'
+          } transition-transform duration-300 group-hover:scale-[1.03]`}
         />
         {badgeText && (
           <span className="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-white/92 backdrop-blur-xs border border-[#E6E2DA] text-[10.5px] font-semibold text-[#244237] shadow-2xs">

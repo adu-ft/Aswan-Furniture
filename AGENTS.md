@@ -36,8 +36,9 @@ Client-side navigation uses URL hash routes (no React Router):
   - `WelcomeLeadModal.tsx` — Welcome promo popup capturing customer **Full Name** + **10-digit Indian Mobile (`+91`)** into Supabase and `localStorage` (`aswan_customer_name`, `aswan_customer_phone`)
   - `LeadsDashboardPage.tsx` — Protected admin view for captured leads (`#leads`), with search, source filter, phone copy, and **Export Excel (`.xlsx`)**
 - **Static & Catalog Data (`src/data/`):**
-  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `productDetails.ts`
+  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `productDetails.ts`, `productVariants.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`
 - **Client Helpers (`src/lib/`):**
+  - `storage.ts` — `storageUrl`, `productUrl`, and `assetUrl` helpers resolving CDN URLs from the public `products` and `assets` Supabase Storage buckets
   - `supabase.ts` — `saveCustomerLead` (public `POST /rest/v1/customer_leads`) & `fetchAdminLeads` (`POST /rest/v1/rpc/admin_get_leads`)
   - `exportLeads.ts` — `formatLeadPhone`, `formatLeadSource`, `formatLeadDateTime`, and zero-dependency OOXML `.xlsx` generator (`buildLeadsXlsx`)
   - `orders.ts` — `localStorage`-backed recent order helpers (`aswan_recent_orders`, 24h cancellation window)
@@ -93,6 +94,10 @@ Client-side navigation uses URL hash routes (no React Router):
 
 ### RPC Functions
 - **`public.admin_get_leads(p_username text, p_password text)`** (`SECURITY DEFINER`, `set search_path = ''`, `EXECUTE` granted to `anon, authenticated`): verifies `p_username` + `p_password` against `private.admin_credentials` and returns `id, name, phone, source, page_url, created_at` from `public.customer_leads` ordered by `created_at DESC` (limit `1000`).
+
+### Storage Buckets (`storage.buckets`)
+- **`products`** (`public: true`): Product photography, product alt detail views, category thumbnails, product variant images, and `#customise` visual option assets (`customise/*`, `images/*`).
+- **`assets`** (`public: true`): Storefront hero slides, brand emblem/lockup graphics, workshop manufacturing gallery, bespoke showcase backgrounds, catalogue winter banner, and welcome banner (`images/*`).
 
 ---
 

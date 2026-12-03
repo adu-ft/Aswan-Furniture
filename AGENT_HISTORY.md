@@ -16,6 +16,60 @@
 
 ## Log Entries
 
+### 2026-12-03 13:43 (IST) — Migrate All Storefront & Product Images to Supabase Storage Buckets (`products`, `assets`)
+- **Summary:** Compressed 10 oversized `.jpg` files (`bed_*.jpg`, `dining_*seater.jpg`, `welcome_mobile_banner.jpg`, saving ~`6.25 MB` across ~`637–922 KB -> ~69–159 KB` progressive JPEGs), uploaded all `95` image files from `src/assets/` (`72` into public bucket `products`, `23` into public bucket `assets`), created `src/lib/storage.ts` (`storageUrl`, `productUrl`, `assetUrl`), added `preconnect`/`dns-prefetch` for `pnxoqswelandysjvpbpt.supabase.co` in `index.html`, updated all image references across `catalog.ts`, `customiseOptions.ts`, `productDetails.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`, `CatalogSection.tsx`, `CatalogPage.tsx`, `WelcomeLeadModal.tsx`, and `OptionVisual.tsx`, and documented the storage module and buckets in `AGENTS.md`.
+- **Files Changed:** `src/lib/storage.ts`, `src/data/catalog.ts`, `src/data/customiseOptions.ts`, `src/data/productDetails.ts`, `src/data/variantsLiving.ts`, `src/data/variantsBedroomStorage.ts`, `src/components/CatalogSection.tsx`, `src/components/CatalogPage.tsx`, `src/components/WelcomeLeadModal.tsx`, `src/components/OptionVisual.tsx`, `src/assets/customise/bed_*.jpg`, `src/assets/customise/dining_*seater.jpg`, `src/assets/images/welcome_mobile_banner.jpg`, `index.html`, `AGENTS.md`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** Populated Supabase Storage buckets `products` (`72` objects, `3954.0 KB`) and `assets` (`23` objects, `1839.4 KB`) on project `pnxoqswelandysjvpbpt`.
+- **Verification:** `npm run lint` (`tsc --noEmit`), `npm run build` (`vite build`), and live HTTP checks against all referenced Supabase Storage public URLs passed (`HTTP 200`, `0` missing).
+
+### 2026-12-03 13:32 (IST) — Remove Unused Gemini API Dependency & Configuration
+- **Summary:** Removed `GEMINI_API_KEY` from `.env` and `.env.example`, and uninstalled unused `@google/genai` (`38` packages removed from `package.json` / `package-lock.json`) since no billing-based API is needed and the storefront does not use `@google/genai` at runtime. Remaining customisation visuals will wait for free built-in image generation quota reset.
+- **Files Changed:** `.env` (gitignored), `.env.example`, `package.json`, `package-lock.json`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 13:25 (IST) — Configure `GEMINI_API_KEY` & Test Nano Banana Image Generation (Blocked by Free Tier Quota)
+- **Summary:** Added `GEMINI_API_KEY` to local `.env` (gitignored) and tested Nano Banana image generation against both `v1beta/interactions` and `v1beta/models/*:generateContent` using a temporary script outside the repo. Key authentication succeeded (`GET /v1beta/models` returned 200), but all Nano Banana image models (`gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-3.1-flash-image`, `gemini-3-pro-image`, `gemini-2.5-flash-image`) returned HTTP `429` with `limit: 0` on the Free Tier, so the remaining 13 `customiseOptions.ts` visuals remain untouched until billing/Tier 1 is enabled or quota resets.
+- **Files Changed:** `.env` (gitignored), `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `GET /v1beta/models` returned HTTP `200`; image generation calls to `v1beta/interactions` and `v1beta/models/*:generateContent` returned HTTP `429` (`limit: 0 ... on Free Tier`).
+
+### 2026-12-03 13:12 (IST) — Move Compact "Custom Furniture For Every Space" Picker into Hero Right Zone
+- **Summary:** Replaced the standalone bottom strip in `CustomiseFurnitureSection.tsx` by placing the 6 **Custom Furniture For Every Space** category tiles (`Sofas`, `Beds`, `Dining Sets`, `Storage`, `Center Tables`, `Chairs`) into a compact translucent card (`max-w-[268px]`/`288px`, 2×3 grid on desktop, single 6-tile row on tablet, compact 3×2 grid on mobile) in the right showcase zone so the bespoke living room background stays open and unobstructed.
+- **Files Changed:** `src/components/CustomiseFurnitureSection.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 12:59 (IST) — Remove Floating Fabric, Wood Finish & Style Option Cards from Storefront Customisation Banner
+- **Summary:** Removed the unused `Choose Fabric`, `Choose Wood Finish`, and `Choose Style` selector cards, inline style silhouettes, and `"Your brief"` summary line from `CustomiseFurnitureSection.tsx` (desktop, tablet, and mobile) so the section highlights the bespoke studio showcase, **Start Customising** CTA, and bottom space-category cards (`Sofas`, `Beds`, `Dining Sets`, `Storage`, `Center Tables`, `Chairs`) without confusing visitors.
+- **Files Changed:** `src/components/CustomiseFurnitureSection.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 12:55 (IST) — Remove Mismatched Reused Images in `customiseOptions.ts` Pending Image Quota Reset
+- **Summary:** Reverted 5 mismatched reused image mappings in `customiseOptions.ts` (`doors-drawers`, `sliding-wardrobe`, `pair-of-2`, `matching-lumbar`, `cane-side-inlay`) back to their dedicated `visualKey` graphics so no option card shows an inaccurate photo while waiting for the `429 RESOURCE_EXHAUSTED` image-generation quota reset (~4h20m).
+- **Files Changed:** `src/data/customiseOptions.ts`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 12:46 (IST) — Enforce Logical Compatibility Rules & Wire Remaining Studio Photos (`customiseOptions.ts`, `CustomiseStudioPage.tsx`)
+- **Summary:** Audited every customisation path across Sofas, Beds, Dining Sets, Storage, Center Tables, and Lounge Chairs to eliminate impossible combinations, and mapped Lounge Chair Pair, Lumbar Pillow, and Sliding Wardrobe options to existing studio photography (image generation remains on a ~4h20m `429 RESOURCE_EXHAUSTED` cooldown).
+- **Files Changed:** `src/data/customiseOptions.ts`, `src/components/CustomiseStudioPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`); exhaustive invariant check (`npx tsx verify_customise_logic.ts`) passed (`ALL_LOGIC_INVARIANTS_PASSED`).
+
+### 2026-12-03 12:07 (IST) — Replace Vector Schematics with Generated Studio Photographs (`customiseOptions.ts`, `WelcomeLeadModal.tsx`)
+- **Summary:** Generated 10 studio photographs (`bed_platform.jpg`, `bed_hydraulic.jpg`, `bed_drawers.jpg`, `bed_headboard_42.jpg`, `bed_headboard_50.jpg`, `bed_rounded_corner.jpg`, `dining_4seater.jpg`, `dining_6seater.jpg`, `dining_8seater.jpg`, and `welcome_mobile_banner.jpg`), wired them into `customiseOptions.ts` (Beds & Dining) and `WelcomeLeadModal.tsx` (mobile full-bleed terracotta/Sheesham banner), mapped 4 additional `customiseOptions.ts` items to existing studio photography, and updated `OptionVisual.tsx` to render `.jpg` lifestyle scenes with `object-cover`. Remaining close-up/size schematics hit the 4h54m `429 RESOURCE_EXHAUSTED` quota cap and remain as clean vector diagrams.
+- **Files Changed:** `src/assets/customise/bed_*.jpg`, `src/assets/customise/dining_*seater.jpg`, `src/assets/images/welcome_mobile_banner.jpg`, `src/data/customiseOptions.ts`, `src/components/OptionVisual.tsx`, `src/components/WelcomeLeadModal.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`); verified via `npx tsx` that all `image` paths in `CATEGORY_CONFIGS` exist on disk (`MISSING_ASSETS: 0`).
+
+### 2026-12-02 21:55 (IST) — Add WoodenStreet-Style Category-Specific Product Variants via Parallel Subagents
+- **Summary:** Modeled WoodenStreet's product configurators across all 12 products using 3 parallel subagents: defined `ProductVariantGroup` / `ProductVariantOption` in `src/data/productVariants.ts`, authored Living/Sofa/Study/Outdoor variants in `src/data/variantsLiving.ts` (including `Plain Fabric` & `Premium Velvet` sub-groups and `Left Align`/`Right Align` orientation), authored Bedroom/Dining/Storage/Mattress variants in `src/data/variantsBedroomStorage.ts` (including `Color & Finishes`, `Size`, `Storage` with `Without Storage`/`With Box Storage`/`Hydraulic Storage`, `Thickness`, `Comfort Feel`, `Seating Capacity`, `Doors & Width`, and `Mirror Option`), and upgraded `ProductDetailPage.tsx` with visual thumbnail swatch cards, live per-option price calculation, dynamic title suffixes, image preview overrides, and cart/review configuration summaries.
+- **Files Changed:** `src/data/productVariants.ts`, `src/data/variantsLiving.ts`, `src/data/variantsBedroomStorage.ts`, `src/components/ProductDetailPage.tsx`, `AGENTS.md`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`); verified via `npx tsx` that all `12` products resolve custom variant groups with valid `defaultOptionId`s (`ALL_VARIANTS_VALID: 12`).
+
 ### 2026-12-02 20:50 (IST) — Replace Mobile Modal Thumbnail Box with Seamless Blended Banner
 - **Summary:** Replaced the boxed mobile thumbnail inside `WelcomeLeadModal.tsx` with a full-bleed blended mobile promo header using `PRODUCT_ALT_IMAGES.ariaAlt` behind a left-to-right terracotta gradient (keeping the vertical arch layout on `md:`+). Image generation quota was exhausted (`429`), so existing studio photography was blended seamlessly.
 - **Files Changed:** `src/components/WelcomeLeadModal.tsx`, `AGENT_HISTORY.md`

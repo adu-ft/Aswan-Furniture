@@ -1,12 +1,13 @@
+import { productUrl } from '../lib/storage';
 import { IMAGES } from './catalog';
 
 export const PRODUCT_ALT_IMAGES = {
-  zenvoraAlt: '/src/assets/images/zenvora_alt_detail_1796065908993.webp',
-  kaviAlt: '/src/assets/images/kavi_alt_detail_1796065915137.webp',
-  venziaAlt: '/src/assets/images/venzia_alt_detail_1796065920602.webp',
-  amairaAlt: '/src/assets/images/amaira_alt_detail_1796065914064.webp',
-  nimbusAlt: '/src/assets/images/nimbus_alt_detail_1796065915493.webp',
-  ariaAlt: '/src/assets/images/aria_alt_detail_1796065915911.webp',
+  zenvoraAlt: productUrl('images/zenvora_alt_detail_1796065908993.webp'),
+  kaviAlt: productUrl('images/kavi_alt_detail_1796065915137.webp'),
+  venziaAlt: productUrl('images/venzia_alt_detail_1796065920602.webp'),
+  amairaAlt: productUrl('images/amaira_alt_detail_1796065914064.webp'),
+  nimbusAlt: productUrl('images/nimbus_alt_detail_1796065915493.webp'),
+  ariaAlt: productUrl('images/aria_alt_detail_1796065915911.webp'),
 } as const;
 
 export interface ProductGallerySlide {
@@ -941,7 +942,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         id: 'detail',
         label: 'Upholstery & Frame',
         caption: 'Tailored armrests and pocketed back cushions',
-        image: '/src/assets/customise/seating_3seater.webp',
+        image: productUrl('customise/seating_3seater.webp'),
         type: 'photo',
       },
       {
@@ -1139,7 +1140,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         id: 'grain',
         label: 'Joinery Detail',
         caption: 'Slatted architectural detailing and satin teak polish',
-        image: '/src/assets/customise/table_slatted.webp',
+        image: productUrl('customise/table_slatted.webp'),
         type: 'photo',
       },
       {
@@ -1238,7 +1239,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         id: 'chair',
         label: 'Chair Ergonomics',
         caption: 'Relaxed reclined angle crafted in oil-rich teak',
-        image: '/src/assets/customise/chair_sling.webp',
+        image: productUrl('customise/chair_sling.webp'),
         type: 'photo',
       },
       {
@@ -1337,7 +1338,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         id: 'headboard',
         label: 'Upholstered Headboard',
         caption: 'Linen-cushioned headboard inset into solid teak framing',
-        image: '/src/assets/customise/bed_upholstered.webp',
+        image: productUrl('customise/bed_upholstered.webp'),
         type: 'photo',
       },
       {
@@ -1436,7 +1437,7 @@ export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
         id: 'sideboard',
         label: 'Matching Grain',
         caption: 'Satin-finished Sheesham timber and brushed brass hardware',
-        image: '/src/assets/customise/storage_hero.webp',
+        image: productUrl('customise/storage_hero.webp'),
         type: 'photo',
       },
       {

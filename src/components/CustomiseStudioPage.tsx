@@ -213,7 +213,12 @@ export function CustomiseStudioPage({
       ? cfg.capacities.filter((c) => firstLayout.allowedCapacities?.includes(c.id))
       : cfg.capacities;
     setCatCapacityId((allowedCaps[1] ?? allowedCaps[0]).id);
-    setCatDetailId(cfg.detailsOptions[0].id);
+    const allowedDetails = cfg.detailsOptions.filter((d) => {
+      if (firstSil.allowedDetails && !firstSil.allowedDetails.includes(d.id)) return false;
+      if (firstLayout.allowedDetails && !firstLayout.allowedDetails.includes(d.id)) return false;
+      return true;
+    });
+    setCatDetailId((allowedDetails[0] ?? cfg.detailsOptions[0]).id);
   }, [pieceType]);
 
   // ============================================================================
@@ -293,13 +298,24 @@ export function CustomiseStudioPage({
     );
   }, [availableCatCapacities, catCapacityId]);
 
+  const availableCatDetails = useMemo(() => {
+    if (!activeCategoryConfig) return [];
+    const silAllowed = activeCatSilhouette?.allowedDetails;
+    const layoutAllowed = activeCatLayout?.allowedDetails;
+    return activeCategoryConfig.detailsOptions.filter((d) => {
+      if (silAllowed && !silAllowed.includes(d.id)) return false;
+      if (layoutAllowed && !layoutAllowed.includes(d.id)) return false;
+      return true;
+    });
+  }, [activeCategoryConfig, activeCatSilhouette, activeCatLayout]);
+
   const activeCatDetail = useMemo(() => {
-    if (!activeCategoryConfig) return null;
+    if (availableCatDetails.length === 0) return null;
     return (
-      activeCategoryConfig.detailsOptions.find((d) => d.id === catDetailId) ??
-      activeCategoryConfig.detailsOptions[0]
+      availableCatDetails.find((d) => d.id === catDetailId) ??
+      availableCatDetails[0]
     );
-  }, [activeCategoryConfig, catDetailId]);
+  }, [availableCatDetails, catDetailId]);
 
   const handleCatSilhouetteSelect = (nextSilId: string) => {
     if (!activeCategoryConfig) return;
@@ -323,6 +339,17 @@ export function CustomiseStudioPage({
     if (!nextCaps.some((c) => c.id === catCapacityId)) {
       setCatCapacityId((nextCaps[1] ?? nextCaps[0]).id);
     }
+
+    const nextDetails = activeCategoryConfig.detailsOptions.filter((d) => {
+      if (sil.allowedDetails && !sil.allowedDetails.includes(d.id)) return false;
+      if (resolvedLayout.allowedDetails && !resolvedLayout.allowedDetails.includes(d.id)) {
+        return false;
+      }
+      return true;
+    });
+    if (nextDetails.length > 0 && !nextDetails.some((d) => d.id === catDetailId)) {
+      setCatDetailId(nextDetails[0].id);
+    }
   };
 
   const handleCatLayoutSelect = (nextLayoutId: string) => {
@@ -334,8 +361,37 @@ export function CustomiseStudioPage({
         layout.allowedCapacities?.includes(c.id)
       );
       if (nextCaps.length > 0) {
-        setCatCapacityId(nextCaps[0].id);
+        setCatCapacityId((nextCaps[1] ?? nextCaps[0]).id);
       }
+    }
+
+    const nextDetails = activeCategoryConfig.detailsOptions.filter((d) => {
+      if (
+        activeCatSilhouette?.allowedDetails &&
+        !activeCatSilhouette.allowedDetails.includes(d.id)
+      ) {
+        return false;
+      }
+      if (layout?.allowedDetails && !layout.allowedDetails.includes(d.id)) return false;
+      return true;
+    });
+    if (nextDetails.length > 0 && !nextDetails.some((d) => d.id === catDetailId)) {
+      setCatDetailId(nextDetails[0].id);
+    }
+  };
+
+  const availableSofaBackrests = useMemo(() => {
+    if (!activeSilhouette.allowedBackrests) return BACKREST_OPTIONS;
+    return BACKREST_OPTIONS.filter((b) =>
+      activeSilhouette.allowedBackrests?.includes(b.id)
+    );
+  }, [activeSilhouette]);
+
+  const handleSofaSilhouetteSelect = (nextId: string) => {
+    setSilhouetteId(nextId);
+    const sil = SILHOUETTES.find((s) => s.id === nextId);
+    if (sil?.allowedBackrests && !sil.allowedBackrests.includes(backrestId)) {
+      setBackrestId(sil.allowedBackrests[0]);
     }
   };
 
@@ -357,15 +413,20 @@ export function CustomiseStudioPage({
     [sizeId]
   );
   const activeBackrest = useMemo(
-    () => BACKREST_OPTIONS.find((b) => b.id === backrestId) ?? BACKREST_OPTIONS[0],
-    [backrestId]
+    () =>
+      availableSofaBackrests.find((b) => b.id === backrestId) ??
+      availableSofaBackrests[0],
+    [availableSofaBackrests, backrestId]
   );
 
   const showUpholsteryControls =
-    pieceType === 'Sofas' ||
-    pieceType === 'Beds' ||
-    pieceType === 'Dining Sets' ||
-    pieceType === 'Lounge Chairs';
+    pieceType === 'Sofas'
+      ? true
+      : pieceType === 'Storage' || pieceType === 'Center Tables'
+        ? false
+        : Boolean(
+            activeCatLayout?.supportsUpholstery ?? activeCatSilhouette?.supportsUpholstery
+          );
 
   const estimatedPrice = useMemo(() => {
     if (pieceType === 'Sofas') {
@@ -712,7 +773,7 @@ export function CustomiseStudioPage({
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => setSilhouetteId(item.id)}
+                          onClick={() => handleSofaSilhouetteSelect(item.id)}
                           aria-pressed={isActive}
                           className={`group relative text-left rounded-2xl bg-white border p-3.5 sm:p-4 transition-all duration-150 cursor-pointer ${
                             isActive
@@ -1449,7 +1510,7 @@ export function CustomiseStudioPage({
                   />
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {BACKREST_OPTIONS.map((item) => {
+                    {availableSofaBackrests.map((item) => {
                       const isActive = item.id === backrestId;
                       return (
                         <button
@@ -1505,7 +1566,7 @@ export function CustomiseStudioPage({
                   />
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {activeCategoryConfig.detailsOptions.map((item) => {
+                    {availableCatDetails.map((item) => {
                       const isActive = item.id === activeCatDetail?.id;
                       return (
                         <button

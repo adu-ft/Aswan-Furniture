@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Copy, X } from 'lucide-react';
 import { IMAGES } from '../data/catalog';
-import { PRODUCT_ALT_IMAGES } from '../data/productDetails';
+import { assetUrl } from '../lib/storage';
 import { saveCustomerLead } from '../lib/supabase';
 import { ResilientImage } from './ResilientImage';
+
+const welcomeMobileBanner = assetUrl('images/welcome_mobile_banner.jpg');
 
 interface WelcomeLeadModalProps {
   isOpen: boolean;
@@ -143,14 +145,14 @@ export function WelcomeLeadModal({
         <div className="grid grid-cols-1 md:grid-cols-2 rounded-2xl overflow-hidden bg-white shadow-[0_24px_64px_rgba(14,17,15,0.34)] border border-[#E6E2DA]/60 max-h-[92dvh] overflow-y-auto">
           {/* Left Promotional Panel (seamless full-bleed banner on mobile, vertical arch on md+) */}
           <div className="relative bg-gradient-to-b from-[#AC7C61] via-[#A17156] to-[#8C5F47] text-white px-4 py-5 pr-12 md:pt-7 md:px-6 md:pb-0 md:pr-6 flex flex-row md:flex-col items-center text-left md:text-center justify-between gap-3 md:gap-0 overflow-hidden min-h-[138px] md:min-h-[410px]">
-            {/* Mobile full-bleed studio backdrop blended into warm terracotta gradient */}
+            {/* Mobile full-bleed custom studio banner */}
             <div className="absolute inset-0 md:hidden pointer-events-none" aria-hidden="true">
               <img
-                src={PRODUCT_ALT_IMAGES.ariaAlt}
+                src={welcomeMobileBanner}
                 alt=""
-                className="w-[68%] h-full ml-auto object-cover object-center"
+                className="w-full h-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#8D5A40] via-[#9D6A4E]/95 via-[44%] to-[#8D5A40]/15" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#7D4B32]/55 via-[#8D5A40]/20 via-[45%] to-transparent" />
             </div>
 
             <div className="relative z-10 min-w-0">

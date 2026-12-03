@@ -34,6 +34,11 @@ import {
   type ProductQA,
   type ProductReview,
 } from '../data/productDetails';
+import {
+  getVariantGroupsForProduct,
+  type ProductVariantGroup,
+  type ProductVariantOption,
+} from '../data/productVariants';
 import { ResilientImage } from './ResilientImage';
 
 type DetailTabId =
@@ -68,6 +73,34 @@ interface ProductDetailPageProps {
   onShowToast: (message: string) => void;
 }
 
+function buildInitialVariants(groups: ProductVariantGroup[]): Record<string, string> {
+  const initial: Record<string, string> = {};
+  for (const group of groups) {
+    const fallback = group.defaultOptionId ?? group.options[0]?.id;
+    if (fallback) initial[group.id] = fallback;
+  }
+  return initial;
+}
+
+function groupVisualOptionsBySubGroup(
+  options: ProductVariantOption[]
+): Array<{ subGroup?: string; options: ProductVariantOption[] }> {
+  const buckets: Array<{ subGroup?: string; options: ProductVariantOption[] }> = [];
+  const indexByKey = new Map<string, number>();
+
+  for (const opt of options) {
+    const key = opt.subGroup ?? '__default__';
+    const existingIdx = indexByKey.get(key);
+    if (existingIdx !== undefined) {
+      buckets[existingIdx].options.push(opt);
+    } else {
+      indexByKey.set(key, buckets.length);
+      buckets.push({ subGroup: opt.subGroup, options: [opt] });
+    }
+  }
+  return buckets;
+}
+
 export function ProductDetailPage({
   product,
   allProducts,
@@ -82,10 +115,13 @@ export function ProductDetailPage({
   onShowToast,
 }: ProductDetailPageProps) {
   const details = PRODUCT_EXTENDED_INFO[product.id];
+  const variantGroups = useMemo(() => getVariantGroupsForProduct(product), [product]);
 
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
-  const [selectedFinishIdx, setSelectedFinishIdx] = useState(0);
-  const [selectedSizeIdx, setSelectedSizeIdx] = useState(0);
+  const [previewImageOverride, setPreviewImageOverride] = useState<string | null>(null);
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() =>
+    buildInitialVariants(getVariantGroupsForProduct(product))
+  );
   const [quantity, setQuantity] = useState(1);
 
   const [zoomActive, setZoomActive] = useState(false);
@@ -128,8 +164,8 @@ export function ProductDetailPage({
   // Reset per-product state whenever product changes
   useEffect(() => {
     setActiveSlideIdx(0);
-    setSelectedFinishIdx(0);
-    setSelectedSizeIdx(0);
+    setPreviewImageOverride(null);
+    setSelectedVariants(buildInitialVariants(getVariantGroupsForProduct(product)));
     setQuantity(1);
     setZoomActive(false);
     setLightboxOpen(false);
@@ -151,9 +187,11 @@ export function ProductDetailPage({
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxOpen(false);
       if (e.key === 'ArrowRight') {
+        setPreviewImageOverride(null);
         setActiveSlideIdx((prev) => (prev + 1) % details.gallery.length);
       }
       if (e.key === 'ArrowLeft') {
+        setPreviewImageOverride(null);
         setActiveSlideIdx(
           (prev) => (prev - 1 + details.gallery.length) % details.gallery.length
         );
@@ -163,17 +201,47 @@ export function ProductDetailPage({
     return () => window.removeEventListener('keydown', handleKey);
   }, [lightboxOpen, details]);
 
-  const activeFinish = product.finishes[selectedFinishIdx] || product.finishes[0];
-  const activeSize = product.sizes[selectedSizeIdx] || product.sizes[0];
+  const selectedOptionByGroup = useMemo(() => {
+    const map: Record<string, ProductVariantOption | undefined> = {};
+    for (const group of variantGroups) {
+      const selectedId = selectedVariants[group.id];
+      map[group.id] =
+        group.options.find((opt) => opt.id === selectedId) ??
+        group.options.find((opt) => opt.id === group.defaultOptionId) ??
+        group.options[0];
+    }
+    return map;
+  }, [variantGroups, selectedVariants]);
 
-  const unitPrice = Math.max(
-    4999,
-    product.price + activeFinish.priceDelta + activeSize.priceDelta
+  const totalDelta = variantGroups.reduce(
+    (sum, group) => sum + (selectedOptionByGroup[group.id]?.priceDelta ?? 0),
+    0
   );
-  const unitCompare = Math.max(
-    unitPrice + 4000,
-    product.compareAtPrice + activeFinish.priceDelta + activeSize.priceDelta
-  );
+
+  const firstVisualGroup = variantGroups.find((g) => g.kind === 'visual-cards');
+  const selectedFinishSummary =
+    (firstVisualGroup ? selectedOptionByGroup[firstVisualGroup.id]?.label : undefined) ||
+    product.finishes[0]?.name ||
+    'Warm Teak';
+
+  const remainingSelectedLabels = variantGroups
+    .filter((g) => g.id !== firstVisualGroup?.id)
+    .map((g) => selectedOptionByGroup[g.id]?.label)
+    .filter((label): label is string => Boolean(label));
+
+  const selectedConfigSummary =
+    remainingSelectedLabels.length > 0
+      ? remainingSelectedLabels.join(' · ')
+      : product.sizes[0]?.label || 'Standard';
+
+  const titleVariantSuffix = variantGroups
+    .filter((g) => g.includeInTitle)
+    .map((g) => selectedOptionByGroup[g.id]?.label)
+    .filter((label): label is string => Boolean(label))
+    .join(', ');
+
+  const unitPrice = Math.max(4999, product.price + totalDelta);
+  const unitCompare = Math.max(unitPrice + 4000, product.compareAtPrice + totalDelta);
   const discountPct = Math.round(((unitCompare - unitPrice) / unitCompare) * 100);
   const totalSavings = (unitCompare - unitPrice) * quantity;
   const totalPrice = unitPrice * quantity;
@@ -230,6 +298,8 @@ export function ProductDetailPage({
   if (!details) return null;
 
   const activeSlide = details.gallery[activeSlideIdx] || details.gallery[0];
+  const isShowingPhoto = Boolean(previewImageOverride) || activeSlide.type === 'photo';
+  const stageImage = previewImageOverride ?? activeSlide.image;
 
   const totalRatingCount =
     details.ratingCount +
@@ -254,7 +324,7 @@ export function ProductDetailPage({
     });
 
   const handleMouseMoveStage = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (activeSlide.type !== 'photo' || !mainStageRef.current) return;
+    if (!isShowingPhoto || !mainStageRef.current) return;
     const rect = mainStageRef.current.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -297,7 +367,9 @@ export function ProductDetailPage({
       title: draftTitle.trim(),
       body: draftBody.trim(),
       date: 'Just now',
-      variantPurchased: `${activeFinish.name} · ${activeSize.label}`,
+      variantPurchased: selectedConfigSummary
+        ? `${selectedFinishSummary} · ${selectedConfigSummary}`
+        : selectedFinishSummary,
       helpfulCount: 0,
       verified: true,
     };
@@ -398,13 +470,19 @@ export function ProductDetailPage({
               {/* Thumbnail Strip (Vertical on sm+, Horizontal on mobile) */}
               <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar sm:w-[76px] shrink-0">
                 {details.gallery.map((slide, idx) => {
-                  const isActive = idx === activeSlideIdx;
+                  const isActive = !previewImageOverride && idx === activeSlideIdx;
                   return (
                     <button
                       key={slide.id}
                       type="button"
-                      onClick={() => setActiveSlideIdx(idx)}
-                      onMouseEnter={() => setActiveSlideIdx(idx)}
+                      onClick={() => {
+                        setPreviewImageOverride(null);
+                        setActiveSlideIdx(idx);
+                      }}
+                      onMouseEnter={() => {
+                        setPreviewImageOverride(null);
+                        setActiveSlideIdx(idx);
+                      }}
                       aria-label={`View ${slide.label}`}
                       aria-current={isActive ? 'true' : undefined}
                       className={`relative w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] rounded-xl overflow-hidden border transition-all shrink-0 cursor-pointer ${
@@ -437,22 +515,24 @@ export function ProductDetailPage({
                 <div
                   ref={mainStageRef}
                   onMouseEnter={() => {
-                    if (activeSlide.type === 'photo') setZoomActive(true);
+                    if (isShowingPhoto) setZoomActive(true);
                   }}
                   onMouseLeave={() => setZoomActive(false)}
                   onMouseMove={handleMouseMoveStage}
                   onClick={() => {
-                    if (activeSlide.type === 'photo') setLightboxOpen(true);
+                    if (isShowingPhoto) setLightboxOpen(true);
                   }}
                   className={`relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-[#F2EFEA] border border-[#E6E2DA] ${
-                    activeSlide.type === 'photo' ? 'cursor-zoom-in' : ''
+                    isShowingPhoto ? 'cursor-zoom-in' : ''
                   }`}
                 >
-                  {activeSlide.type === 'photo' && activeSlide.image ? (
+                  {isShowingPhoto && stageImage ? (
                     <>
                       <ResilientImage
-                        src={activeSlide.image}
-                        alt={`${product.name} — ${activeSlide.label}`}
+                        src={stageImage}
+                        alt={`${product.name} — ${
+                          previewImageOverride ? selectedFinishSummary : activeSlide.label
+                        }`}
                         className="w-full h-full object-cover transition-transform duration-200 ease-out"
                         style={
                           zoomActive
@@ -638,7 +718,7 @@ export function ProductDetailPage({
                         fill={isWishlisted ? 'currentColor' : 'none'}
                       />
                     </button>
-                    {activeSlide.type === 'photo' && (
+                    {isShowingPhoto && (
                       <button
                         type="button"
                         onClick={() => setLightboxOpen(true)}
@@ -653,7 +733,11 @@ export function ProductDetailPage({
 
                 {/* Slide Caption */}
                 <p className="mt-2.5 text-xs text-[#6C736F] flex items-center justify-between gap-2">
-                  <span>{activeSlide.caption}</span>
+                  <span>
+                    {previewImageOverride
+                      ? `${selectedFinishSummary} finish preview`
+                      : activeSlide.caption}
+                  </span>
                   <span className="tabular-nums shrink-0 font-medium text-[#4E5551]">
                     {activeSlideIdx + 1} / {details.gallery.length}
                   </span>
@@ -666,8 +750,8 @@ export function ProductDetailPage({
                     onClick={() =>
                       onAddToBag({
                         product,
-                        finish: activeFinish.name,
-                        size: activeSize.label,
+                        finish: selectedFinishSummary,
+                        size: selectedConfigSummary,
                         unitPrice,
                         quantity,
                       })
@@ -682,8 +766,8 @@ export function ProductDetailPage({
                     onClick={() =>
                       onBuyNow({
                         product,
-                        finish: activeFinish.name,
-                        size: activeSize.label,
+                        finish: selectedFinishSummary,
+                        size: selectedConfigSummary,
                         unitPrice,
                         quantity,
                       })
@@ -727,6 +811,11 @@ export function ProductDetailPage({
 
               <h1 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-medium text-[#1A1D1B] leading-tight mb-3">
                 {product.name}
+                {titleVariantSuffix && (
+                  <span className="font-normal text-[#4E5551] text-[0.72em] ml-2">
+                    ({titleVariantSuffix})
+                  </span>
+                )}
               </h1>
 
               {/* Verified Rating & Assurance Strip */}
@@ -857,97 +946,161 @@ export function ProductDetailPage({
               )}
             </div>
 
-            {/* Interactive Variant Configurator: Finish, Size, Quantity */}
+            {/* Interactive Variant Configurator: Dynamic Variant Groups + Quantity */}
             <div className="space-y-5 pb-5 border-b border-[#E6E2DA]">
-              {/* Wood Finish */}
-              <div>
-                <div className="flex items-center justify-between text-xs mb-2.5">
-                  <span className="font-semibold text-[#1A1D1B]">
-                    Wood Finish:{' '}
-                    <span className="font-normal text-[#4E5551]">{activeFinish.name}</span>
-                  </span>
-                  {activeFinish.priceDelta !== 0 && (
-                    <span className="text-[#244237] font-medium tabular-nums">
-                      {activeFinish.priceDelta > 0
-                        ? `+${formatINR(activeFinish.priceDelta)}`
-                        : formatINR(activeFinish.priceDelta)}
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {product.finishes.map((finish, idx) => {
-                    const selected = idx === selectedFinishIdx;
-                    return (
-                      <button
-                        key={finish.name}
-                        type="button"
-                        onClick={() => setSelectedFinishIdx(idx)}
-                        className={`inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
-                          selected
-                            ? 'border-[#244237] bg-[#EBF1EE]/70 text-[#1A1D1B] shadow-2xs'
-                            : 'border-[#E6E2DA] bg-white text-[#4E5551] hover:border-[#BEB7AC]'
-                        }`}
-                      >
-                        <span
-                          style={{ backgroundColor: finish.swatch }}
-                          className="w-4 h-4 rounded-full ring-1 ring-black/20 shrink-0"
-                        />
-                        <span>{finish.name}</span>
-                        {finish.priceDelta > 0 && (
-                          <span className="text-[11px] text-[#6C736F] tabular-nums">
-                            +{formatINR(finish.priceDelta)}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {variantGroups.map((group) => {
+                const activeOpt = selectedOptionByGroup[group.id] ?? group.options[0];
+                const activeDelta = activeOpt?.priceDelta ?? 0;
 
-              {/* Size / Configuration */}
-              <div>
-                <div className="flex items-center justify-between text-xs mb-2.5">
-                  <span className="font-semibold text-[#1A1D1B]">Size &amp; Configuration</span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSlideIdx(details.gallery.length - 1)}
-                    className="inline-flex items-center gap-1 text-[#244237] font-medium hover:underline cursor-pointer"
-                  >
-                    <Ruler className="w-3.5 h-3.5" />
-                    Size Blueprint
-                  </button>
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {product.sizes.map((size, idx) => {
-                    const selected = idx === selectedSizeIdx;
-                    const optionPrice = Math.max(
-                      4999,
-                      product.price + activeFinish.priceDelta + size.priceDelta
+                const renderOptionPrice = (opt: ProductVariantOption) =>
+                  Math.max(4999, product.price + (totalDelta - activeDelta + opt.priceDelta));
+
+                const handleSelectVariant = (opt: ProductVariantOption) => {
+                  setSelectedVariants((prev) => ({ ...prev, [group.id]: opt.id }));
+                  if (group.kind === 'visual-cards' && opt.image) {
+                    const matchedIdx = details.gallery.findIndex(
+                      (slide) => slide.type === 'photo' && slide.image === opt.image
                     );
-                    return (
-                      <button
-                        key={size.label}
-                        type="button"
-                        onClick={() => setSelectedSizeIdx(idx)}
-                        className={`px-4 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                          selected
-                            ? 'border-[#244237] bg-[#244237] text-white'
-                            : 'border-[#E6E2DA] bg-white text-[#1A1D1B] hover:border-[#BEB7AC]'
-                        }`}
-                      >
-                        <span className="block text-xs font-semibold">{size.label}</span>
-                        <span
-                          className={`block text-[11px] mt-0.5 tabular-nums ${
-                            selected ? 'text-white/80' : 'text-[#6C736F]'
-                          }`}
+                    if (matchedIdx >= 0) {
+                      setActiveSlideIdx(matchedIdx);
+                      setPreviewImageOverride(null);
+                    } else {
+                      setPreviewImageOverride(opt.image);
+                    }
+                  }
+                };
+
+                const visualBuckets =
+                  group.kind === 'visual-cards'
+                    ? groupVisualOptionsBySubGroup(group.options)
+                    : [];
+
+                return (
+                  <div key={group.id}>
+                    <div className="flex items-center justify-between gap-2 text-xs mb-2.5">
+                      <span className="font-semibold text-[#1A1D1B]">
+                        {group.label} :{' '}
+                        <span className="font-normal text-[#4E5551]">{activeOpt?.label}</span>
+                      </span>
+                      {group.showSizeBlueprintLink && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewImageOverride(null);
+                            setActiveSlideIdx(details.gallery.length - 1);
+                          }}
+                          className="inline-flex items-center gap-1 text-[#244237] font-medium hover:underline cursor-pointer shrink-0"
                         >
-                          {formatINR(optionPrice)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                          <Ruler className="w-3.5 h-3.5" />
+                          Size Blueprint
+                        </button>
+                      )}
+                    </div>
+
+                    {group.kind === 'visual-cards' ? (
+                      <div className="space-y-3">
+                        {visualBuckets.map((bucket, bucketIdx) => (
+                          <div key={bucket.subGroup ?? `bucket-${bucketIdx}`}>
+                            {bucket.subGroup && (
+                              <p className="text-[11px] font-medium text-[#6C736F] mb-2">
+                                {bucket.subGroup}
+                              </p>
+                            )}
+                            <div className="flex flex-wrap gap-2.5">
+                              {bucket.options.map((opt) => {
+                                const selected = activeOpt?.id === opt.id;
+                                const optionPrice = renderOptionPrice(opt);
+                                return (
+                                  <button
+                                    key={opt.id}
+                                    type="button"
+                                    onClick={() => handleSelectVariant(opt)}
+                                    aria-pressed={selected}
+                                    className={`relative w-[92px] sm:w-[104px] rounded-xl p-1.5 flex flex-col items-center text-center transition-all cursor-pointer ${
+                                      selected
+                                        ? 'border-2 border-[#244237] bg-[#EBF1EE]/30 shadow-2xs'
+                                        : 'border border-[#E6E2DA] bg-white hover:border-[#BEB7AC]'
+                                    }`}
+                                  >
+                                    {selected && (
+                                      <span className="absolute top-1 right-1 z-10 w-4 h-4 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs">
+                                        <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                                      </span>
+                                    )}
+                                    <div className="relative w-full h-[62px] sm:h-[68px] rounded-lg overflow-hidden bg-[#F2EFEA]">
+                                      {opt.image ? (
+                                        <>
+                                          <ResilientImage
+                                            src={opt.image}
+                                            alt={opt.label}
+                                            className="w-full h-full object-cover"
+                                          />
+                                          {opt.swatch && (
+                                            <span
+                                              style={{ backgroundColor: opt.swatch }}
+                                              className="absolute bottom-1 left-1 w-3.5 h-3.5 rounded-full ring-1 ring-white shadow-xs"
+                                            />
+                                          )}
+                                        </>
+                                      ) : (
+                                        <div
+                                          style={{
+                                            backgroundColor: opt.swatch || '#D6CFC4',
+                                          }}
+                                          className="w-full h-full ring-1 ring-inset ring-black/10"
+                                        />
+                                      )}
+                                    </div>
+                                    <span className="mt-1.5 text-[11.5px] leading-tight font-medium text-[#1A1D1B] line-clamp-2 text-center">
+                                      {opt.label}
+                                    </span>
+                                    <span className="mt-0.5 text-[11px] font-semibold text-[#4E5551] tabular-nums">
+                                      {formatINR(optionPrice)}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2.5">
+                        {group.options.map((opt) => {
+                          const selected = activeOpt?.id === opt.id;
+                          const optionPrice = renderOptionPrice(opt);
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleSelectVariant(opt)}
+                              aria-pressed={selected}
+                              className={`min-w-[116px] px-3.5 py-2 rounded-xl border text-center sm:text-left transition-all cursor-pointer ${
+                                selected
+                                  ? 'border-2 border-[#244237] bg-[#EBF1EE]/40 text-[#1A1D1B] shadow-2xs'
+                                  : 'border-[#E6E2DA] bg-white text-[#1A1D1B] hover:border-[#BEB7AC]'
+                              }`}
+                            >
+                              <span className="block text-xs font-semibold">
+                                {opt.label}
+                              </span>
+                              <span
+                                className={`block text-[11px] mt-0.5 tabular-nums ${
+                                  selected
+                                    ? 'text-[#244237] font-semibold'
+                                    : 'text-[#6C736F]'
+                                }`}
+                              >
+                                {formatINR(optionPrice)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
 
               {/* Quantity Stepper */}
               <div className="flex items-center justify-between">
@@ -1775,8 +1928,8 @@ export function ProductDetailPage({
             onClick={() =>
               onAddToBag({
                 product,
-                finish: activeFinish.name,
-                size: activeSize.label,
+                finish: selectedFinishSummary,
+                size: selectedConfigSummary,
                 unitPrice,
                 quantity,
               })
@@ -1790,8 +1943,8 @@ export function ProductDetailPage({
             onClick={() =>
               onBuyNow({
                 product,
-                finish: activeFinish.name,
-                size: activeSize.label,
+                finish: selectedFinishSummary,
+                size: selectedConfigSummary,
                 unitPrice,
                 quantity,
               })
@@ -1804,7 +1957,7 @@ export function ProductDetailPage({
       </div>
 
       {/* Fullscreen Image Lightbox Modal */}
-      {lightboxOpen && activeSlide.type === 'photo' && activeSlide.image && (
+      {lightboxOpen && isShowingPhoto && stageImage && (
         <div
           role="dialog"
           aria-modal="true"
@@ -1825,6 +1978,7 @@ export function ProductDetailPage({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              setPreviewImageOverride(null);
               setActiveSlideIdx(
                 (prev) => (prev - 1 + details.gallery.length) % details.gallery.length
               );
@@ -1840,13 +1994,17 @@ export function ProductDetailPage({
             className="max-w-5xl w-full flex flex-col items-center gap-3"
           >
             <img
-              src={activeSlide.image}
-              alt={`${product.name} — ${activeSlide.label}`}
+              src={stageImage}
+              alt={`${product.name} — ${
+                previewImageOverride ? selectedFinishSummary : activeSlide.label
+              }`}
               referrerPolicy="no-referrer"
               className="max-h-[78vh] w-auto max-w-full rounded-xl object-contain"
             />
             <p className="text-xs sm:text-sm text-white/85 text-center">
-              {activeSlide.label} — {activeSlide.caption}
+              {previewImageOverride
+                ? `${selectedFinishSummary} finish preview`
+                : `${activeSlide.label} — ${activeSlide.caption}`}
             </p>
           </div>
 
@@ -1854,6 +2012,7 @@ export function ProductDetailPage({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              setPreviewImageOverride(null);
               setActiveSlideIdx((prev) => (prev + 1) % details.gallery.length);
             }}
             aria-label="Next gallery image"
