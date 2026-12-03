@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { IMAGES } from '../data/catalog';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
+import { ParallaxLayer } from './Parallax';
 
 export interface CustomFurniturePreset {
   pieceType: string;
@@ -125,8 +127,9 @@ export function CustomiseFurnitureSection({
       aria-label="Customise Your Furniture Studio"
       className="py-6 sm:py-10 lg:py-16 bg-[#FAF9F7]"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Main Responsive Customisation Studio Card */}
+        <Reveal>
         <div className="rounded-[20px] sm:rounded-[24px] overflow-hidden border border-[#E6E2DA] bg-[#F4F0E8] shadow-[0_18px_48px_rgba(26,29,27,0.08)]">
           {/* ============================================================== */}
           {/* MOBILE LAYOUT (< md): Dedicated Portrait Visual + Clean Controls */}
@@ -208,19 +211,21 @@ export function CustomiseFurnitureSection({
           {/* ============================================================== */}
           <div className="hidden md:block">
             <div className="relative overflow-hidden lg:min-h-[520px] xl:min-h-[560px] flex flex-col justify-center">
-              {/* Tablet Dedicated 4:3 Image (md to < lg) */}
-              <ResilientImage
-                src={IMAGES.customStudioTablet}
-                alt="Custom-made ivory bouclé sofa with forest-green cushions and solid teak travertine table inside an Aswan interior"
-                className="block lg:hidden absolute inset-0 w-full h-full object-cover object-center"
-              />
+              <ParallaxLayer speed={0.12} maxOffset={22} scale={1.06} className="absolute inset-0">
+                {/* Tablet Dedicated 4:3 Image (md to < lg) */}
+                <ResilientImage
+                  src={IMAGES.customStudioTablet}
+                  alt="Custom-made ivory bouclé sofa with forest-green cushions and solid teak travertine table inside an Aswan interior"
+                  className="block lg:hidden w-full h-full object-cover object-center"
+                />
 
-              {/* Desktop Dedicated 16:9 Wide Image (lg+) */}
-              <ResilientImage
-                src={IMAGES.customStudioHero}
-                alt="Custom-made ivory bouclé sofa with forest-green cushions and solid teak travertine table inside a sunlit Aswan interior"
-                className="hidden lg:block absolute inset-0 w-full h-full object-cover object-center"
-              />
+                {/* Desktop Dedicated 16:9 Wide Image (lg+) */}
+                <ResilientImage
+                  src={IMAGES.customStudioHero}
+                  alt="Custom-made ivory bouclé sofa with forest-green cushions and solid teak travertine table inside a sunlit Aswan interior"
+                  className="hidden lg:block w-full h-full object-cover object-center"
+                />
+              </ParallaxLayer>
 
               {/* Measured Soft Warm-Alabaster Left Scrim Keeping Sofa Scene Clear */}
               <div
@@ -281,10 +286,10 @@ export function CustomiseFurnitureSection({
                     <button
                       type="button"
                       onClick={() => handleRequestCustom()}
-                      className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-[14.5px] font-semibold shadow-[0_10px_24px_rgba(36,66,55,0.26)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#244237] hover:bg-[#1B332A] text-white text-[14.5px] font-semibold shadow-[0_10px_24px_rgba(36,66,55,0.26)] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>Start Customising</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </button>
                   </div>
                 </div>
@@ -300,6 +305,7 @@ export function CustomiseFurnitureSection({
             </div>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );

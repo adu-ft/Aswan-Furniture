@@ -42,14 +42,14 @@ export function SearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#141715]/50 backdrop-blur-xs"
+      className="aswan-fade-in fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-[#141715]/50 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Search catalog"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl overflow-hidden"
+        className="aswan-modal-enter w-full max-w-2xl bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 bg-white border-b border-[#E6E2DA] flex items-center gap-3">
@@ -138,14 +138,14 @@ export function WishlistDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#141715]/50 backdrop-blur-xs"
+      className="aswan-fade-in fixed inset-0 z-50 flex justify-end bg-[#141715]/50 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Saved pieces"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF9F7] h-full flex flex-col border-l border-[#E6E2DA] shadow-2xl"
+        className="aswan-drawer-right w-full max-w-md bg-[#FAF9F7] h-full flex flex-col border-l border-[#E6E2DA] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-5 bg-white border-b border-[#E6E2DA] flex items-center justify-between">

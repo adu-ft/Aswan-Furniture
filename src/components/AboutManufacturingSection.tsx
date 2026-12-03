@@ -13,6 +13,8 @@ import {
   WoodRaspSketchSvg,
 } from './AtelierSvgs';
 import { ResilientImage } from './ResilientImage';
+import { ParallaxLayer } from './Parallax';
+import { Reveal } from './Reveal';
 
 interface AboutManufacturingSectionProps {
   onOpenCustomCraft: (prefillLabel?: string) => void;
@@ -127,15 +129,23 @@ export function AboutManufacturingSection({
       id="about"
       className="cv-auto relative overflow-hidden py-8 sm:py-12 lg:py-16 bg-[#FAF9F7] border-t border-[#E6E2DA] font-redhat"
     >
-      {/* Subtle Background Woodworking Blueprint Sketches */}
-      <MalletSketchSvg className="pointer-events-none absolute hidden lg:block -left-2 top-[10%] h-28 w-28 -rotate-[18deg] text-[#244237]/[0.09]" />
-      <HandSawSketchSvg className="pointer-events-none absolute hidden xl:block left-[4%] bottom-[12%] h-16 w-28 -rotate-[8deg] text-[#9A7B4F]/[0.12]" />
-      <WoodChiselSketchSvg className="pointer-events-none absolute hidden lg:block right-[3%] top-[12%] h-24 w-11 -rotate-[12deg] text-[#244237]/[0.09]" />
-      <CarpenterSquareSketchSvg className="pointer-events-none absolute hidden lg:block right-[2%] bottom-[16%] h-24 w-24 rotate-[8deg] text-[#244237]/[0.09]" />
+      {/* Subtle Background Woodworking Blueprint Sketches with Parallax Depth */}
+      <ParallaxLayer speed={-0.14} maxOffset={24} className="pointer-events-none absolute hidden lg:block -left-2 top-[10%]">
+        <MalletSketchSvg className="h-28 w-28 -rotate-[18deg] text-[#244237]/[0.09]" />
+      </ParallaxLayer>
+      <ParallaxLayer speed={0.12} maxOffset={22} className="pointer-events-none absolute hidden xl:block left-[4%] bottom-[12%]">
+        <HandSawSketchSvg className="h-16 w-28 -rotate-[8deg] text-[#9A7B4F]/[0.12]" />
+      </ParallaxLayer>
+      <ParallaxLayer speed={-0.12} maxOffset={22} className="pointer-events-none absolute hidden lg:block right-[3%] top-[12%]">
+        <WoodChiselSketchSvg className="h-24 w-11 -rotate-[12deg] text-[#244237]/[0.09]" />
+      </ParallaxLayer>
+      <ParallaxLayer speed={0.14} maxOffset={24} className="pointer-events-none absolute hidden lg:block right-[2%] bottom-[16%]">
+        <CarpenterSquareSketchSvg className="h-24 w-24 rotate-[8deg] text-[#244237]/[0.09]" />
+      </ParallaxLayer>
       <WoodClampSketchSvg className="pointer-events-none absolute hidden 2xl:block left-[1.5%] top-[44%] h-24 w-[4.5rem] rotate-[6deg] text-[#244237]/[0.08]" />
       <WoodRaspSketchSvg className="pointer-events-none absolute hidden 2xl:block right-[2.5%] top-[46%] h-16 w-8 -rotate-[14deg] text-[#9A7B4F]/[0.11]" />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+      <Reveal className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Header Row: Title, Subtitle & Direct Factory Actions */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3.5 sm:gap-5 mb-5 sm:mb-7 lg:mb-8">
           <div>
@@ -180,7 +190,7 @@ export function AboutManufacturingSection({
             key={currentSlide.id}
             src={currentSlide.image}
             alt={currentSlide.alt}
-            className="w-full h-full object-cover object-center transition-opacity duration-300"
+            className="aswan-fade-in w-full h-full object-cover object-center"
           />
 
           {/* Subtle Bottom Contrast Scrim */}
@@ -275,7 +285,7 @@ export function AboutManufacturingSection({
             </div>
           ))}
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

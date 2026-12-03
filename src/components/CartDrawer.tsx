@@ -93,14 +93,14 @@ export function CartDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#141715]/50 backdrop-blur-xs"
+      className="aswan-fade-in fixed inset-0 z-50 flex justify-end bg-[#141715]/50 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Shopping bag"
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF9F7] h-full flex flex-col border-l border-[#E6E2DA] shadow-2xl"
+        className="aswan-drawer-right w-full max-w-md bg-[#FAF9F7] h-full flex flex-col border-l border-[#E6E2DA] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}

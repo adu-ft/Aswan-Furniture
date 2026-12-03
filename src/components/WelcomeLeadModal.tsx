@@ -124,14 +124,14 @@ export function WelcomeLeadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#141715]/60 backdrop-blur-xs"
+      className="aswan-fade-in fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#141715]/60 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-lead-title"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[380px] md:max-w-[740px]"
+        className="aswan-modal-enter relative w-full max-w-[380px] md:max-w-[740px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Floating Close Button (top-right above card on md+, inside top-right on mobile) */}

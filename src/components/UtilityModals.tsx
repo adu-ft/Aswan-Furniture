@@ -57,14 +57,14 @@ export function TrackOrderModal({ isOpen, onClose }: TrackOrderModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141715]/50 backdrop-blur-xs"
+      className="aswan-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141715]/50 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="track-order-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl overflow-hidden"
+        className="aswan-modal-enter w-full max-w-md bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-5 bg-white border-b border-[#E6E2DA] flex items-center justify-between">
@@ -233,14 +233,14 @@ export function AccountModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141715]/50 backdrop-blur-xs"
+      className="aswan-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141715]/50 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-modal-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl overflow-hidden"
+        className="aswan-modal-enter w-full max-w-md bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-5 bg-white border-b border-[#E6E2DA] flex items-center justify-between">

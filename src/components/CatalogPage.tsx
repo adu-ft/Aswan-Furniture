@@ -540,7 +540,7 @@ export function CatalogPage({
             </div>
 
             {openDropdownCatId && openDropdownGroups.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-2xl bg-white border border-[#E6E2DA] shadow-[0_18px_42px_rgba(26,29,27,0.12)] p-4 sm:p-5">
+              <div className="aswan-fade-up absolute left-0 right-0 top-full mt-1.5 z-40 rounded-2xl bg-white border border-[#E6E2DA] shadow-[0_18px_42px_rgba(26,29,27,0.12)] p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3 pb-3 mb-3.5 border-b border-[#F0ECE4]">
                   <div className="flex items-center gap-2.5">
                     <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#9A7B4F]">
@@ -567,7 +567,10 @@ export function CatalogPage({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 max-h-[56vh] overflow-y-auto">
+                <div
+                  data-lenis-prevent
+                  className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 max-h-[56vh] overflow-y-auto"
+                >
                   {openDropdownGroups.map((group) => (
                     <div key={`${openDropdownCatId}-${group.heading}`}>
                       <p className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#7D837F] mb-1.5 px-2">
@@ -619,7 +622,10 @@ export function CatalogPage({
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 pt-3.5 sm:pt-6">
         <div className="grid grid-cols-1 lg:grid-cols-[268px_minmax(0,1fr)] gap-6 items-start">
           {/* Left Sticky Sidebar (Desktop) */}
-          <aside className="hidden lg:block bg-white rounded-2xl border border-[#E6E2DA] p-5 sticky top-[96px] max-h-[calc(100vh-116px)] overflow-y-auto">
+          <aside
+            data-lenis-prevent
+            className="hidden lg:block bg-white rounded-2xl border border-[#E6E2DA] p-5 sticky top-[96px] max-h-[calc(100vh-116px)] overflow-y-auto"
+          >
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#F0ECE4]">
               <div className="flex items-center gap-2 text-[#1A1D1B]">
                 <SlidersHorizontal className="w-4 h-4 text-[#244237]" />
@@ -967,10 +973,10 @@ export function CatalogPage({
           aria-label="Filter catalogue"
         >
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
+            className="aswan-fade-in fixed inset-0 bg-black/40 backdrop-blur-[2px]"
             onClick={() => setMobileFiltersOpen(false)}
           />
-          <div className="relative z-10 w-[86%] max-w-[330px] bg-white h-full overflow-y-auto p-5 shadow-2xl flex flex-col">
+          <div className="aswan-fade-in relative z-10 w-[86%] max-w-[330px] bg-white h-full overflow-y-auto p-5 shadow-2xl flex flex-col">
             <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#E6E2DA]">
               <div className="flex items-center gap-2 text-[#1A1D1B]">
                 <SlidersHorizontal className="w-4 h-4 text-[#244237]" />

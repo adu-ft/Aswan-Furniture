@@ -13,6 +13,12 @@ import {
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
+import { ScrollProgressBar } from './components/Parallax';
+import {
+  initSmoothScroll,
+  smoothScrollToElement,
+  smoothScrollToTop,
+} from './lib/smoothScroll';
 import {
   CustomiseFurnitureSection,
   type CustomFurniturePreset,
@@ -235,6 +241,11 @@ export default function App() {
     };
   }, []);
 
+  // Premium weighted smooth scroll (Lenis) across storefront & subpages
+  useEffect(() => {
+    return initSmoothScroll();
+  }, []);
+
   // Warm lazy route bundles gently when browser is idle (skip on Save-Data)
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -305,7 +316,7 @@ export default function App() {
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const closeCataloguePage = () => {
@@ -315,7 +326,7 @@ export default function App() {
     if (window.location.hash.startsWith('#catalogue')) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const openProductPage = (product: Product) => {
@@ -327,7 +338,7 @@ export default function App() {
     if (window.location.hash !== `#product/${product.id}`) {
       window.history.pushState(null, '', `#product/${product.id}`);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const closeProductPage = () => {
@@ -337,14 +348,14 @@ export default function App() {
       setCatalogueCategory(targetCat);
       setReturnCatalogueCategory(null);
       window.history.pushState(null, '', `#catalogue/${targetCat}`);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollToTop();
       return;
     }
     setCatalogueCategory(null);
     if (window.location.hash.startsWith('#product/')) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const handleSelectCategory = (
@@ -369,7 +380,7 @@ export default function App() {
       setCatalogueCategory(nextCat);
       setCatalogueSubcategory(subcategory ?? null);
       window.history.pushState(null, '', `#catalogue/${nextCat}`);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollToTop();
       return;
     }
 
@@ -389,10 +400,10 @@ export default function App() {
     setActiveSubcategory(subcategory ?? null);
     if (wasOnSubPage && (room !== 'All' || subcategory)) {
       window.setTimeout(() => {
-        document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+        smoothScrollToElement('catalog');
       }, 60);
     } else if (wasOnSubPage) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollToTop();
     }
   };
 
@@ -414,7 +425,7 @@ export default function App() {
     if (window.location.hash.toLowerCase() !== '#customise') {
       window.history.pushState(null, '', '#customise');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const closeCustomisePage = () => {
@@ -422,7 +433,7 @@ export default function App() {
     if (window.location.hash.toLowerCase() === '#customise') {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const openLeadsPage = () => {
@@ -435,7 +446,7 @@ export default function App() {
     if (window.location.hash.toLowerCase() !== '#leads') {
       window.history.pushState(null, '', '#leads');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const closeLeadsPage = () => {
@@ -443,7 +454,7 @@ export default function App() {
     if (window.location.hash.toLowerCase() === '#leads') {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const openPoliciesPage = (sectionId: PolicySectionId = 'shipping') => {
@@ -458,7 +469,7 @@ export default function App() {
       window.history.pushState(null, '', targetHash);
     }
     if (sectionId === 'shipping') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollToTop();
     }
   };
 
@@ -467,7 +478,7 @@ export default function App() {
     if (window.location.hash.toLowerCase().startsWith('#policies')) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const filteredProducts = useMemo(() => {
@@ -607,6 +618,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#1A1D1B]">
+      <ScrollProgressBar />
       <Navbar
         products={PRODUCTS}
         bagCount={bagCount}
@@ -814,7 +826,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#1A1D1B] text-white text-xs sm:text-sm font-medium shadow-lg max-w-[90vw] text-center"
+          className="aswan-toast-enter fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#1A1D1B] text-white text-xs sm:text-sm font-medium shadow-lg max-w-[90vw] text-center"
         >
           {toastMessage}
         </div>

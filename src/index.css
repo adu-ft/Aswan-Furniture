@@ -70,6 +70,123 @@
   contain-intrinsic-size: auto 640px;
 }
 
+@keyframes aswan-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aswan-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes aswan-modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes aswan-drawer-right {
+  from {
+    opacity: 0.4;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes aswan-toast-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes aswan-hotspot-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  75%,
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.aswan-fade-in {
+  animation: aswan-fade-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aswan-fade-up {
+  animation: aswan-fade-up 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aswan-modal-enter {
+  animation: aswan-modal-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aswan-drawer-right {
+  animation: aswan-drawer-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aswan-toast-enter {
+  animation: aswan-toast-up 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aswan-hotspot-ring {
+  animation: aswan-hotspot-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.aswan-card-lift {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .aswan-card-lift:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

@@ -16,6 +16,7 @@ import {
 } from '../data/catalogueCategories';
 import { PRODUCT_EXTENDED_INFO } from '../data/productDetails';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 import { productUrl } from '../lib/storage';
 
 interface CatalogSectionProps {
@@ -364,7 +365,7 @@ export function CatalogSection({
                   return (
                     <article
                       key={product.id}
-                      className="group snap-start shrink-0 w-[60%] sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-13.5px)] flex flex-col"
+                      className="group aswan-card-lift snap-start shrink-0 w-[60%] sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-13.5px)] flex flex-col"
                     >
                       {/* Clean Rounded Image Card */}
                       <div className="relative aspect-[1.2/1] sm:aspect-[1.15/1] rounded-[8px] overflow-hidden bg-[#EFECE6]">
@@ -500,7 +501,7 @@ export function CatalogSection({
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
           {/* Centered Editorial Section Header */}
-          <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
+          <Reveal className="text-center max-w-2xl mx-auto mb-6 sm:mb-10">
             <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3 mb-2 sm:mb-3">
               <span className="w-7 sm:w-10 h-px bg-[#D2C9BA]" aria-hidden="true" />
               <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-[#9A7B4F]">
@@ -516,7 +517,7 @@ export function CatalogSection({
               Explore handcrafted furniture across every room &mdash; from bedroom essentials to
               living room statement pieces.
             </p>
-          </div>
+          </Reveal>
 
           {/* 8-Category Grid: 3 cols on mobile, 4 on tablet, 5 top + 3 centered bottom on desktop */}
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-5 lg:flex lg:flex-wrap lg:justify-center lg:gap-6">
@@ -571,24 +572,29 @@ export function CatalogSection({
                   onClick: () => onOpenCatalogue('outdoor'),
                 },
               ] as const
-            ).map((category) => (
-              <button
+            ).map((category, idx) => (
+              <Reveal
                 key={category.id}
-                type="button"
-                onClick={category.onClick}
-                className="group lg:w-[calc((100%-96px)/5)] text-center cursor-pointer focus-visible:outline-none"
+                delayMs={(idx % 5) * 50}
+                className="lg:w-[calc((100%-96px)/5)]"
               >
-                <div className="aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-[#EAE5DC] shadow-[0_6px_18px_rgba(26,29,27,0.06)] group-hover:shadow-[0_12px_28px_rgba(36,66,55,0.14)] ring-1 ring-black/5 group-hover:ring-[#244237]/40 transition-all duration-300">
-                  <ResilientImage
-                    src={category.image}
-                    alt={`${category.label} furniture category`}
-                    className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                </div>
-                <h3 className="mt-1.5 sm:mt-3 font-sans text-[12px] sm:text-[15px] font-medium text-[#1A1D1B] group-hover:text-[#244237] transition-colors">
-                  {category.label}
-                </h3>
-              </button>
+                <button
+                  type="button"
+                  onClick={category.onClick}
+                  className="group aswan-card-lift w-full text-center cursor-pointer focus-visible:outline-none"
+                >
+                  <div className="aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-[#EAE5DC] shadow-[0_6px_18px_rgba(26,29,27,0.06)] group-hover:shadow-[0_14px_30px_rgba(36,66,55,0.16)] ring-1 ring-black/5 group-hover:ring-[#244237]/40 transition-all duration-300">
+                    <ResilientImage
+                      src={category.image}
+                      alt={`${category.label} furniture category`}
+                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  </div>
+                  <h3 className="mt-1.5 sm:mt-3 font-sans text-[12px] sm:text-[15px] font-medium text-[#1A1D1B] group-hover:text-[#244237] transition-colors">
+                    {category.label}
+                  </h3>
+                </button>
+              </Reveal>
             ))}
           </div>
         </div>

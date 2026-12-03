@@ -723,7 +723,7 @@ export function Navbar({
           </div>
 
           {/* Scrollable Drawer Content */}
-          <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3">
+          <div data-lenis-prevent className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3">
             <button
               type="button"
               onClick={() => {

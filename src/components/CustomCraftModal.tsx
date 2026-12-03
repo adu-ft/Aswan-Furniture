@@ -120,14 +120,14 @@ export function CustomCraftModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#141715]/55 backdrop-blur-xs"
+      className="aswan-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#141715]/55 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="custom-craft-title"
       onClick={handleResetAndClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl"
+        className="aswan-modal-enter relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-[#FAF9F7] rounded-2xl border border-[#E6E2DA] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 sm:px-8 py-5 bg-white border-b border-[#E6E2DA] flex items-center justify-between">

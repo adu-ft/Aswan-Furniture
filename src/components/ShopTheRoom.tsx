@@ -9,6 +9,7 @@ import {
   type RoomHotspot,
 } from '../data/catalog';
 import { ResilientImage } from './ResilientImage';
+import { Reveal } from './Reveal';
 
 interface ShopTheRoomProps {
   onSelectProduct: (product: Product) => void;
@@ -102,6 +103,7 @@ export function ShopTheRoom({ onSelectProduct, onQuickAdd }: ShopTheRoomProps) {
         </div>
 
         {/* Interactive Room Showcase */}
+        <Reveal>
         <div className="relative rounded-2xl bg-[#EAE5DC] border border-[#E6E2DA]">
           <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full">
             <div className="w-full h-full rounded-t-2xl lg:rounded-2xl overflow-hidden">
@@ -139,14 +141,20 @@ export function ShopTheRoom({ onSelectProduct, onQuickAdd }: ShopTheRoomProps) {
                     onClick={() => setMobileHotspotId(spot.id)}
                     aria-label={`Inspect ${displayName}`}
                     aria-expanded={isOpen}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
                       isOpen
                         ? 'bg-[#244237] text-white scale-110 ring-4 ring-white/90 shadow-lg'
                         : 'bg-white/95 text-[#1A1D1B] hover:bg-[#244237] hover:text-white ring-4 ring-black/15 shadow-md'
                     }`}
                   >
+                    {!isOpen && (
+                      <span
+                        aria-hidden="true"
+                        className="aswan-hotspot-ring pointer-events-none absolute inset-0 rounded-full border-2 border-white/80"
+                      />
+                    )}
                     <Plus
-                      className={`w-4 h-4 transition-transform duration-200 ${
+                      className={`relative z-10 w-4 h-4 transition-transform duration-200 ${
                         isOpen ? 'rotate-45' : ''
                       }`}
                       strokeWidth={2.25}
@@ -275,6 +283,7 @@ export function ShopTheRoom({ onSelectProduct, onQuickAdd }: ShopTheRoomProps) {
             </div>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );

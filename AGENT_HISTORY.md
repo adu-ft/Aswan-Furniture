@@ -16,6 +16,18 @@
 
 ## Log Entries
 
+### 2026-12-03 17:31 (IST) — Add Lenis Smooth Scrolling, GPU Parallax Depth & Top Editorial Progress Bar
+- **Summary:** Installed `lenis` (`package.json`, `bun.lock`) and created `src/lib/smoothScroll.ts` (`initSmoothScroll` with weighted easing, `MutationObserver` body-overflow lock awareness, `data-lenis-prevent` support for nested scrollable panels, and `prefers-reduced-motion` guard) plus `src/components/Parallax.tsx` (`ParallaxLayer` and `ScrollProgressBar` updating via `requestAnimationFrame` without React re-renders). Added parallax depth to `HeroSection.tsx`, `CustomiseFurnitureSection.tsx`, `AboutManufacturingSection.tsx`, and `CraftsmanshipAndFaq.tsx`, smoothed `Reveal.tsx` pacing, removed `scroll-smooth` from `index.html`, and updated `AGENTS.md`.
+- **Files Changed:** `package.json`, `bun.lock`, `index.html`, `src/index.css`, `src/lib/smoothScroll.ts`, `src/components/Parallax.tsx`, `src/components/Reveal.tsx`, `src/components/HeroSection.tsx`, `src/components/CustomiseFurnitureSection.tsx`, `src/components/AboutManufacturingSection.tsx`, `src/components/CraftsmanshipAndFaq.tsx`, `src/components/CatalogPage.tsx`, `src/components/Navbar.tsx`, `src/App.tsx`, `AGENTS.md`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`), `npm run build` (`vite build`), and `npx --yes bun install --frozen-lockfile --dry-run` passed (`exit code 0`).
+
+### 2026-12-03 17:08 (IST) — Add GPU-Accelerated Scroll Reveals, Hotspot Pulses & Drawer/Modal Animations
+- **Summary:** Added architectural GPU-composited animations in `src/index.css` (`aswan-fade-in`, `aswan-fade-up`, `aswan-modal-pop`, `aswan-drawer-right`, `aswan-toast-up`, `aswan-hotspot-ring`, and hover `.aswan-card-lift` with `prefers-reduced-motion` safety) and created `src/components/Reveal.tsx` (`IntersectionObserver` viewport reveals). Wired staggered reveals, hover lifts, slide cross-fades, pulsing `ShopTheRoom` hotspots, FAQ answer fades, category dropdown entrances, modal/drawer entrances, toast animations, and updated `AGENTS.md`.
+- **Files Changed:** `src/index.css`, `src/components/Reveal.tsx`, `src/components/CatalogSection.tsx`, `src/components/CustomiseFurnitureSection.tsx`, `src/components/ShopTheRoom.tsx`, `src/components/AboutManufacturingSection.tsx`, `src/components/CraftsmanshipAndFaq.tsx`, `src/components/CatalogPage.tsx`, `src/components/CartDrawer.tsx`, `src/components/WelcomeLeadModal.tsx`, `src/components/CustomCraftModal.tsx`, `src/components/SearchAndWishlistModals.tsx`, `src/components/UtilityModals.tsx`, `src/App.tsx`, `AGENTS.md`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
 ### 2026-12-03 16:33 (IST) — Remove Category Section from Catalogue Filters & Replace Quick Pills with Dropdown Tabs
 - **Summary:** Removed the Category & Subcategory list from `CatalogPage.tsx`'s shared Filters panel (`desktop sidebar` and `mobile Filters drawer`) and replaced the top category pills with interactive dropdown underline tabs (`All`, `Living`, `Sofas`, `Bedroom`, `Mattress`, `Dining`, `Study Room`, `Storage`, `Coffee Table`, `Outdoor`) that select categories and open grouped subcategory dropdown menus on demand.
 - **Files Changed:** `src/components/CatalogPage.tsx`, `AGENT_HISTORY.md`

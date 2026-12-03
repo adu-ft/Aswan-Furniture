@@ -13,6 +13,8 @@ import {
   SealCheckSvg,
   TimberPlankSketchSvg,
 } from './AtelierSvgs';
+import { ParallaxLayer } from './Parallax';
+import { smoothScrollToElement } from '../lib/smoothScroll';
 
 interface HeroSectionProps {
   onExploreCategory: (category: RoomCategory | 'All') => void;
@@ -92,12 +94,12 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
 
   const handleBannerClick = () => {
     onExploreCategory(currentSlide.targetCategory);
-    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    smoothScrollToElement('catalog');
   };
 
   const handleOfferClick = () => {
     onExploreCategory('All');
-    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    smoothScrollToElement('catalog');
   };
 
   return (
@@ -114,47 +116,49 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
               />
             )}
 
-            {/* Mobile Portrait Banner (< 640px) */}
-            <img
-              ref={markLoadedIfComplete}
-              key={`mobile-${currentSlide.id}`}
-              src={currentSlide.mobileImage}
-              alt={currentSlide.title}
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              onLoad={() => setIsSlideLoaded(true)}
-              className="block sm:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-            />
+            <ParallaxLayer speed={0.14} maxOffset={24} scale={1.06} className="w-full h-full">
+              {/* Mobile Portrait Banner (< 640px) */}
+              <img
+                ref={markLoadedIfComplete}
+                key={`mobile-${currentSlide.id}`}
+                src={currentSlide.mobileImage}
+                alt={currentSlide.title}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                referrerPolicy="no-referrer"
+                onLoad={() => setIsSlideLoaded(true)}
+                className="block sm:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+              />
 
-            {/* Tablet 16:9 Banner (640px - 1023px) */}
-            <img
-              ref={markLoadedIfComplete}
-              key={`tablet-${currentSlide.id}`}
-              src={currentSlide.tabletImage}
-              alt={currentSlide.title}
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              onLoad={() => setIsSlideLoaded(true)}
-              className="hidden sm:block lg:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-            />
+              {/* Tablet 16:9 Banner (640px - 1023px) */}
+              <img
+                ref={markLoadedIfComplete}
+                key={`tablet-${currentSlide.id}`}
+                src={currentSlide.tabletImage}
+                alt={currentSlide.title}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                referrerPolicy="no-referrer"
+                onLoad={() => setIsSlideLoaded(true)}
+                className="hidden sm:block lg:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+              />
 
-            {/* Desktop Distant Wide-Angle Panoramic Banner (>= 1024px) */}
-            <img
-              ref={markLoadedIfComplete}
-              key={`desktop-${currentSlide.id}`}
-              src={currentSlide.desktopImage}
-              alt={currentSlide.title}
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              onLoad={() => setIsSlideLoaded(true)}
-              className="hidden lg:block relative z-[1] w-full h-full object-cover object-[center_52%] cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
-            />
+              {/* Desktop Distant Wide-Angle Panoramic Banner (>= 1024px) */}
+              <img
+                ref={markLoadedIfComplete}
+                key={`desktop-${currentSlide.id}`}
+                src={currentSlide.desktopImage}
+                alt={currentSlide.title}
+                loading="eager"
+                decoding="async"
+                fetchPriority="high"
+                referrerPolicy="no-referrer"
+                onLoad={() => setIsSlideLoaded(true)}
+                className="hidden lg:block relative z-[1] w-full h-full object-cover object-[center_52%] cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+              />
+            </ParallaxLayer>
 
             {/* Full-banner click area for seamless navigation to featured collection */}
             <button
