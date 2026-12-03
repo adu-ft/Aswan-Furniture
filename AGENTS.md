@@ -25,6 +25,7 @@ Client-side navigation uses URL hash routes (no React Router):
 - `#catalogue/<category>` — `CatalogPage` (`all`, or category IDs from `src/data/catalogueCategories.ts`)
 - `#customise` — `CustomiseStudioPage`
 - `#leads` — `LeadsDashboardPage` (auto-suppresses `WelcomeLeadModal` when opened directly)
+- `#policies` / `#policies/<section>` — `PoliciesPage` (`shipping`, `cancellation`, `returns`, `warranty`, `customised`, `privacy`, `terms`, `support`)
 
 ### Key Directories & Files
 - **Core UI (`src/components/`):**
@@ -35,8 +36,9 @@ Client-side navigation uses URL hash routes (no React Router):
   - `CartDrawer.tsx`, `SearchAndWishlistModals.tsx`, `UtilityModals.tsx`, `ResilientImage.tsx`, `Skeletons.tsx`, `AtelierSvgs.tsx`
   - `WelcomeLeadModal.tsx` — Welcome promo popup capturing customer **Full Name** + **10-digit Indian Mobile (`+91`)** into Supabase and `localStorage` (`aswan_customer_name`, `aswan_customer_phone`)
   - `LeadsDashboardPage.tsx` — Protected admin view for captured leads (`#leads`), with search, source filter, phone copy, and **Export Excel (`.xlsx`)**
+  - `PoliciesPage.tsx` — Full 8-section **Customer Policies & Terms of Service** page (`#policies/<section>`)
 - **Static & Catalog Data (`src/data/`):**
-  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `productDetails.ts`, `productVariants.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`
+  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `policies.ts`, `productDetails.ts`, `productVariants.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`
 - **Client Helpers (`src/lib/`):**
   - `storage.ts` — `storageUrl`, `productUrl`, and `assetUrl` helpers resolving CDN URLs from the public `products` and `assets` Supabase Storage buckets
   - `supabase.ts` — `saveCustomerLead` (public `POST /rest/v1/customer_leads`) & `fetchAdminLeads` (`POST /rest/v1/rpc/admin_get_leads`)

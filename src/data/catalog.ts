@@ -622,48 +622,48 @@ export const ROOM_HOTSPOTS: RoomHotspot[] = [
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'ordering',
-    label: 'Ordering & Payments',
+    label: 'Ordering & Cancellation',
     items: [
       {
         question: 'What payment methods do you accept?',
         answer:
-          'We accept all major Credit and Debit Cards (Visa, Mastercard, RuPay), UPI, Net Banking, and No-Cost EMI across leading Indian banks. All transactions are processed securely in Indian Rupees (INR).',
+          'We accept major Credit and Debit Cards (Visa, Mastercard, RuPay), UPI, Net Banking, and official bank transfers in INR. Full payment is required before dispatch unless an alternative arrangement is expressly agreed in writing.',
       },
       {
         question: 'Can I modify or cancel my order after placing it?',
         answer:
-          'Orders can be modified or cancelled within 24 hours of confirmation only, at no charge. Once the 24-hour window passes and workshop timber preparation begins, orders cannot be cancelled.',
+          'For ready-made furniture, cancellation requests must be submitted before dispatch. For customised furniture, you may request cancellation before manufacturing begins; once manufacturing or material procurement starts, reasonable documented costs incurred may be deducted. Submit requests via WhatsApp (+91 70754 85430) or aswanfurniture82@gmail.com.',
       },
       {
-        question: 'How does No-Cost EMI work at checkout?',
+        question: 'When is a price quotation valid?',
         answer:
-          'Orders above ₹15,000 qualify for 3, 6, or 9-month No-Cost EMI with ICICI, HDFC, Axis, and SBI credit cards. Any interest charged by your issuer is discounted upfront at checkout.',
+          'Prices are communicated through an official quotation and remain valid for the period stated in it. GST, delivery, installation, and any special handling charges are disclosed before order confirmation.',
       },
       {
-        question: 'How are GST invoices issued?',
+        question: 'How are invoices and confirmations provided?',
         answer:
-          'A tax-compliant GST invoice is emailed automatically upon dispatch. If you require a B2B GST input credit invoice for an architecture or hospitality project, enter your GSTIN during checkout.',
+          'Final product specifications, written warranty period, payment confirmation, and invoice are issued through our official business communication channels. Please retain your payment confirmation and invoice for future service.',
       },
     ],
   },
   {
     id: 'delivery',
-    label: 'Delivery & Shipping',
+    label: 'Shipping & Delivery',
     items: [
       {
-        question: 'How long does delivery take across India?',
+        question: 'How are orders processed and delivered?',
         answer:
-          'Ready-to-ship accent pieces arrive in 7–10 business days. Made-to-order beds, dining tables, and modular sofas are crafted and delivered within 14–21 business days.',
+          'Orders are processed after confirmation of specifications, quotation, and full payment. Delivery is arranged through our own fleet or authorised transport partners depending on your location, with estimated timelines and any delivery charges communicated upfront.',
       },
       {
-        question: 'Is white-glove assembly included?',
+        question: 'Is installation or assembly included?',
         answer:
-          'Yes. Every bed, dining table, and sofa order includes scheduled room-of-choice delivery, full carpentry assembly, and packaging removal across 35+ Indian metro and tier-1 cities.',
+          'Installation or assembly is provided where applicable and agreed upon at the time of purchase. Any additional installation, difficult-access, or special-handling charges are communicated in advance.',
       },
       {
-        question: 'How do you protect solid wood furniture in transit?',
+        question: 'What should I do when my furniture is delivered?',
         answer:
-          'Each piece is wrapped in breathable cotton felt, corrugated edge guards, and moisture-barrier crating before boarding our dedicated furniture fleet.',
+          'Please inspect the furniture upon delivery and ensure someone is available to receive it. Report any visible damage, missing components, or delivery concerns as soon as possible, preferably within 48 hours with supporting photographs.',
       },
     ],
   },
@@ -672,14 +672,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     label: 'Returns & Refunds',
     items: [
       {
-        question: 'What if a piece arrives with transit damage?',
+        question: 'When can I request a return, repair, or replacement?',
         answer:
-          'Inspect your piece with our installation team upon arrival. Any transit blemish or structural defect is repaired on-site by our master polisher or replaced free of charge within 7 business days.',
+          'Contact us as soon as possible, preferably within 48 hours of delivery with order details and photos/videos, if an item arrives damaged, has a manufacturing defect, differs significantly from confirmed specifications, is incorrect, or has missing components. Depending on the issue, we arrange repair, component replacement, product replacement, or an applicable refund.',
       },
       {
-        question: 'Are customised or made-to-order pieces returnable?',
+        question: 'Are ready-made or customised pieces eligible for change-of-mind returns?',
         answer:
-          'Because bespoke dimensions and custom upholstery are crafted uniquely for your home, they are not eligible for change-of-mind returns, though they carry our full 3-year structural warranty and transit protection.',
+          'Ready-made furniture cannot ordinarily be returned due to a change of mind after delivery, and customised furniture crafted to approved specifications cannot ordinarily be returned for preference changes in design, colour, size, or finish—subject always to applicable consumer protection rights for defective or misdescribed goods.',
       },
     ],
   },
@@ -688,30 +688,30 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     label: 'Warranty & Care',
     items: [
       {
-        question: 'What does your 3-year structural warranty cover?',
+        question: 'How does warranty coverage work?',
         answer:
-          'Every piece is guaranteed against manufacturing defects, joinery loosening, and seasoned-wood warping for 3 full years under normal residential use.',
+          'Warranty coverage depends on the product purchased, and the applicable warranty period is mentioned in your quotation, invoice, or written order confirmation. It covers eligible manufacturing and workmanship defects, excluding misuse, accidents, prolonged water/moisture exposure, unauthorised repairs, normal wear and tear, and natural solid-wood variations.',
       },
       {
         question: 'How should I care for solid Sheesham and Teak wood?',
         answer:
-          'Wipe weekly with a slightly damp soft cotton cloth following the grain, avoid prolonged direct afternoon sun or standing water, and nourish annually with a light natural beeswax balm.',
+          'Natural variations in wood grain, texture, and shades are normal characteristics of solid wood. Wipe with a soft slightly damp cotton cloth along the grain, avoid prolonged exposure to water or excessive moisture, and protect surfaces from direct heat.',
       },
     ],
   },
   {
     id: 'custom',
-    label: 'Custom Orders',
+    label: 'Customised Furniture',
     items: [
       {
-        question: 'Can I customize dimensions, wood stain, or fabric?',
+        question: 'How do custom orders and approvals work?',
         answer:
-          'Absolutely. Use our "Craft Your Product" studio form to adjust length, depth, height, wood polish (Honey, Teak, Walnut), or upholstery fabric. Our workshop designer shares a scaled CAD sketch within 24 hours.',
+          'We offer custom dimensions, styles, materials (Sheesham, teak, engineered wood, and more), polish finishes, and upholstery subject to feasibility. Final specs and pricing are shared for your approval before production begins; changes requested after production begins may incur additional cost and revised timelines.',
       },
       {
-        question: 'Do you send wood and fabric swatch kits?',
+        question: 'Can customised pieces look slightly different from photos?',
         answer:
-          'Yes — once you submit a custom inquiry, we courier complimentary solid timber finish blocks and woven linen swatches straight to your doorstep.',
+          'Product photographs and digital references are representative. Solid wood products naturally vary slightly in colour, grain, and texture across hand-finishing.',
       },
     ],
   },

@@ -381,12 +381,12 @@ export function CartDrawer({
               <div className="text-left p-3.5 rounded-xl bg-[#F5F3EF] border border-[#E6E2DA] text-xs text-[#4E5551] space-y-2 mb-5">
                 <p className="inline-flex items-center gap-1.5 font-semibold text-[#1A1D1B]">
                   <Clock className="w-3.5 h-3.5 text-[#244237]" />
-                  24-Hour Cancellation Window
+                  Cancellation Policy
                 </p>
                 <p className="leading-relaxed">
                   {orderCancelled
-                    ? `Order #${orderRef} has been cancelled within the 24-hour window.`
-                    : 'Orders can be cancelled within 24 hours of confirmation only, before timber preparation starts.'}
+                    ? `Order #${orderRef} has been marked as cancelled.`
+                    : 'Ready-made orders may be requested for cancellation before dispatch; customised orders before manufacturing begins. Submit via WhatsApp (+91 70754 85430) or aswanfurniture82@gmail.com.'}
                 </p>
                 {!orderCancelled && (
                   <button
@@ -397,7 +397,7 @@ export function CartDrawer({
                     }}
                     className="text-xs font-semibold text-[#A94F3B] hover:underline cursor-pointer"
                   >
-                    Cancel Order (Available for 24 hrs)
+                    Request Pre-Dispatch Cancellation
                   </button>
                 )}
               </div>

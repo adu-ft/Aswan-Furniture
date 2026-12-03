@@ -1193,23 +1193,23 @@ export function ProductDetailPage({
               {[
                 {
                   icon: ShieldCheck,
-                  title: '3-Year Warranty',
-                  sub: 'Structural joinery',
+                  title: 'Written Warranty',
+                  sub: 'As stated in quote & invoice',
                 },
                 {
                   icon: Truck,
-                  title: 'Free Assembly',
-                  sub: 'White-glove setup',
+                  title: 'Installation Support',
+                  sub: 'Where agreed at purchase',
                 },
                 {
                   icon: RefreshCw,
-                  title: '7-Day Replacement',
-                  sub: 'Transit protection',
+                  title: '48-Hr Issue Report',
+                  sub: 'Repair, replace or refund',
                 },
                 {
                   icon: Check,
                   title: 'Solid Timber',
-                  sub: 'Zero MDF or veneer',
+                  sub: 'Natural grain & finish',
                 },
               ].map((item) => {
                 const Icon = item.icon;
@@ -1270,8 +1270,7 @@ export function ProductDetailPage({
                   </span>
                 </div>
                 <p className="text-xs text-[#6C736F]">
-                  Direct-from-atelier pricing · Jodhpur &amp; Bengaluru studios · GST invoice
-                  included
+                  Banjara Hills, Hyderabad showroom · Official quotation &amp; GST invoice
                 </p>
               </div>
             </div>

@@ -23,10 +23,10 @@ interface HeroSectionProps {
 const INITIAL_SALE_SECONDS = 6 * 86400 + 15 * 3600 + 42 * 60 + 36;
 
 const TRUST_HIGHLIGHTS = [
-  { icon: SealCheckSvg, label: '3-Year Timber Warranty' },
-  { icon: Clock, label: '24-Hour Free Cancellation' },
-  { icon: HandshakeSvg, label: 'Workshop-Direct Pricing' },
-  { icon: HeadsetSvg, label: 'Dedicated Atelier Support' },
+  { icon: SealCheckSvg, label: 'Written Product Warranty' },
+  { icon: Clock, label: 'Pre-Dispatch Cancellation' },
+  { icon: HandshakeSvg, label: 'Official Transparent Pricing' },
+  { icon: HeadsetSvg, label: 'Dedicated Support (48h Grievance)' },
 ] as const;
 
 export function HeroSection({ onExploreCategory }: HeroSectionProps) {

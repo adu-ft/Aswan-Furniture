@@ -25,8 +25,10 @@ import {
   CatalogPageSkeleton,
   CustomiseStudioSkeleton,
   LeadsDashboardSkeleton,
+  PoliciesPageSkeleton,
   ProductDetailSkeleton,
 } from './components/Skeletons';
+import { POLICY_SECTIONS, type PolicySectionId } from './data/policies';
 import type { CartItem } from './components/CartDrawer';
 
 const loadCatalogPage = () =>
@@ -43,6 +45,10 @@ const loadLeadsDashboardPage = () =>
   import('./components/LeadsDashboardPage').then((m) => ({
     default: m.LeadsDashboardPage,
   }));
+const loadPoliciesPage = () =>
+  import('./components/PoliciesPage').then((m) => ({
+    default: m.PoliciesPage,
+  }));
 const loadWelcomeLeadModal = () =>
   import('./components/WelcomeLeadModal').then((m) => ({
     default: m.WelcomeLeadModal,
@@ -52,6 +58,7 @@ const CatalogPage = lazy(loadCatalogPage);
 const ProductDetailPage = lazy(loadProductDetailPage);
 const CustomiseStudioPage = lazy(loadCustomiseStudioPage);
 const LeadsDashboardPage = lazy(loadLeadsDashboardPage);
+const PoliciesPage = lazy(loadPoliciesPage);
 const CartDrawer = lazy(() =>
   import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
 );
@@ -103,6 +110,15 @@ function getLeadsFromHash(): boolean {
   return /^#leads$/i.test(window.location.hash);
 }
 
+function getPolicyFromHash(): PolicySectionId | null {
+  if (typeof window === 'undefined') return null;
+  const match = window.location.hash.match(/^#policies(?:\/([a-z-]+))?$/i);
+  if (!match) return null;
+  const raw = (match[1] || 'shipping').toLowerCase();
+  const valid = POLICY_SECTIONS.find((s) => s.id === raw);
+  return valid ? valid.id : 'shipping';
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<CuratedTab>('bestseller');
   const [activeRoom, setActiveRoom] = useState<RoomCategory | 'All'>('All');
@@ -122,6 +138,14 @@ export default function App() {
     getProductFromHash() || getCatalogueFromHash() || getCustomiseFromHash()
       ? false
       : getLeadsFromHash()
+  );
+  const [policySection, setPolicySection] = useState<PolicySectionId | null>(() =>
+    getProductFromHash() ||
+    getCatalogueFromHash() ||
+    getCustomiseFromHash() ||
+    getLeadsFromHash()
+      ? null
+      : getPolicyFromHash()
   );
   const [catalogueSubcategory, setCatalogueSubcategory] = useState<string | null>(null);
   const [returnCatalogueCategory, setReturnCatalogueCategory] =
@@ -186,7 +210,14 @@ export default function App() {
       const dismissedThisSession = Boolean(
         window.sessionStorage.getItem('aswan_welcome_dismissed')
       );
-      if (alreadySubmitted || dismissedThisSession || getLeadsFromHash()) return;
+      if (
+        alreadySubmitted ||
+        dismissedThisSession ||
+        getLeadsFromHash() ||
+        getPolicyFromHash()
+      ) {
+        return;
+      }
     } catch {
       // Ignore storage access errors
     }
@@ -248,10 +279,15 @@ export default function App() {
         nextProduct || nextCatalogue ? false : getCustomiseFromHash();
       const nextLeads =
         nextProduct || nextCatalogue || nextCustomise ? false : getLeadsFromHash();
+      const nextPolicy =
+        nextProduct || nextCatalogue || nextCustomise || nextLeads
+          ? null
+          : getPolicyFromHash();
       setSelectedProduct(nextProduct);
       setCatalogueCategory(nextCatalogue);
       setIsCustomisePage(nextCustomise);
       setIsLeadsPage(nextLeads);
+      setPolicySection(nextPolicy);
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
@@ -262,6 +298,7 @@ export default function App() {
     setReturnCatalogueCategory(null);
     setIsCustomisePage(false);
     setIsLeadsPage(false);
+    setPolicySection(null);
     setCatalogueCategory(category);
     setCatalogueSubcategory(null);
     const targetHash = `#catalogue/${category}`;
@@ -285,6 +322,7 @@ export default function App() {
     setReturnCatalogueCategory(catalogueCategory);
     setIsCustomisePage(false);
     setIsLeadsPage(false);
+    setPolicySection(null);
     setSelectedProduct(product);
     if (window.location.hash !== `#product/${product.id}`) {
       window.history.pushState(null, '', `#product/${product.id}`);
@@ -314,12 +352,17 @@ export default function App() {
     subcategory?: string | null
   ) => {
     const wasOnSubPage = Boolean(
-      selectedProduct || catalogueCategory || isCustomisePage || isLeadsPage
+      selectedProduct ||
+        catalogueCategory ||
+        isCustomisePage ||
+        isLeadsPage ||
+        policySection
     );
     setSelectedProduct(null);
     setReturnCatalogueCategory(null);
     setIsCustomisePage(false);
     setIsLeadsPage(false);
+    setPolicySection(null);
 
     if (catalogueCategory && room !== 'All') {
       const nextCat = roomToCatalogueCategory(room);
@@ -336,7 +379,8 @@ export default function App() {
       window.location.hash.startsWith('#product/') ||
       window.location.hash.startsWith('#catalogue') ||
       window.location.hash.toLowerCase() === '#customise' ||
-      window.location.hash.toLowerCase() === '#leads'
+      window.location.hash.toLowerCase() === '#leads' ||
+      window.location.hash.toLowerCase().startsWith('#policies')
     ) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -366,6 +410,7 @@ export default function App() {
     setReturnCatalogueCategory(null);
     setIsCustomisePage(true);
     setIsLeadsPage(false);
+    setPolicySection(null);
     if (window.location.hash.toLowerCase() !== '#customise') {
       window.history.pushState(null, '', '#customise');
     }
@@ -385,6 +430,7 @@ export default function App() {
     setCatalogueCategory(null);
     setReturnCatalogueCategory(null);
     setIsCustomisePage(false);
+    setPolicySection(null);
     setIsLeadsPage(true);
     if (window.location.hash.toLowerCase() !== '#leads') {
       window.history.pushState(null, '', '#leads');
@@ -395,6 +441,30 @@ export default function App() {
   const closeLeadsPage = () => {
     setIsLeadsPage(false);
     if (window.location.hash.toLowerCase() === '#leads') {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openPoliciesPage = (sectionId: PolicySectionId = 'shipping') => {
+    setSelectedProduct(null);
+    setCatalogueCategory(null);
+    setReturnCatalogueCategory(null);
+    setIsCustomisePage(false);
+    setIsLeadsPage(false);
+    setPolicySection(sectionId);
+    const targetHash = `#policies/${sectionId}`;
+    if (window.location.hash.toLowerCase() !== targetHash) {
+      window.history.pushState(null, '', targetHash);
+    }
+    if (sectionId === 'shipping') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const closePoliciesPage = () => {
+    setPolicySection(null);
+    if (window.location.hash.toLowerCase().startsWith('#policies')) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -610,6 +680,14 @@ export default function App() {
               onShowToast={showToast}
             />
           </Suspense>
+        ) : policySection ? (
+          <Suspense fallback={<PoliciesPageSkeleton />}>
+            <PoliciesPage
+              activeSection={policySection}
+              onSelectSection={(nextSec) => openPoliciesPage(nextSec)}
+              onBackHome={closePoliciesPage}
+            />
+          </Suspense>
         ) : (
           <>
             <HeroSection
@@ -665,6 +743,7 @@ export default function App() {
         onSelectRoom={(room) => handleSelectCategory(room, null)}
         onOpenCustomCraft={() => handleOpenCustomCraft()}
         onOpenLeads={openLeadsPage}
+        onOpenPolicies={openPoliciesPage}
         onShowToast={showToast}
       />
 
@@ -725,6 +804,7 @@ export default function App() {
             isOpen={isWelcomeLeadOpen}
             onClose={handleCloseWelcomeLead}
             onShowToast={showToast}
+            onOpenPolicy={(section) => openPoliciesPage(section)}
           />
         )}
       </Suspense>

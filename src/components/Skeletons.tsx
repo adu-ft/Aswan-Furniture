@@ -145,3 +145,27 @@ export function LeadsDashboardSkeleton() {
     </div>
   );
 }
+
+export function PoliciesPageSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading policies and terms"
+      className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 space-y-8"
+    >
+      <div className="space-y-3 border-b border-[#E6E2DA] pb-6">
+        <SkeletonBlock className="h-4 w-44" />
+        <SkeletonBlock className="h-10 w-80 sm:w-96" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="hidden lg:block lg:col-span-3">
+          <SkeletonBlock className="h-72 w-full rounded-2xl" />
+        </div>
+        <div className="lg:col-span-9 space-y-5">
+          <SkeletonBlock className="h-64 w-full rounded-2xl" />
+          <SkeletonBlock className="h-56 w-full rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  );
+}

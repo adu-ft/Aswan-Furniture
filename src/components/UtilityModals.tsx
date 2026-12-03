@@ -167,13 +167,13 @@ export function TrackOrderModal({ isOpen, onClose }: TrackOrderModalProps) {
               <div className="pt-3 border-t border-[#F0ECE4] flex flex-wrap items-center justify-between gap-2 text-xs">
                 {matchedOrder?.status === 'cancelled' ? (
                   <span className="text-[#A94F3B] font-medium">
-                    This order was cancelled within the 24-hour window.
+                    Cancellation request recorded for this order.
                   </span>
                 ) : isCancelable ? (
                   <>
                     <span className="inline-flex items-center gap-1.5 text-[#4E5551]">
                       <Clock className="w-3.5 h-3.5 text-[#244237]" />
-                      {remainingCancelText}
+                      Before dispatch / before custom manufacturing starts
                     </span>
                     <button
                       type="button"
@@ -186,7 +186,7 @@ export function TrackOrderModal({ isOpen, onClose }: TrackOrderModalProps) {
                 ) : (
                   <span className="inline-flex items-center gap-1.5 text-[#6C736F]">
                     <Clock className="w-3.5 h-3.5" />
-                    Cancellation closed (allowed within 24 hours of order only).
+                    For cancellation assistance after preparation/dispatch, contact WhatsApp +91 70754 85430 or aswanfurniture82@gmail.com.
                   </span>
                 )}
               </div>

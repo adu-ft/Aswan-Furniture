@@ -1,5 +1,6 @@
 import { ArrowUp, Ruler, Users } from 'lucide-react';
 import { IMAGES, type RoomCategory } from '../data/catalog';
+import { SHOWROOM_INFO, type PolicySectionId } from '../data/policies';
 import {
   MailEnvelopeSvg,
   MastercardBadgeSvg,
@@ -16,6 +17,7 @@ interface FooterProps {
   onSelectRoom: (room: RoomCategory | 'All') => void;
   onOpenCustomCraft: () => void;
   onOpenLeads: () => void;
+  onOpenPolicies: (sectionId?: PolicySectionId) => void;
   onShowToast: (message: string) => void;
 }
 
@@ -23,6 +25,7 @@ export function Footer({
   onSelectRoom,
   onOpenCustomCraft,
   onOpenLeads,
+  onOpenPolicies,
   onShowToast,
 }: FooterProps) {
   const scrollTo = (id: string) => {
@@ -128,7 +131,9 @@ export function Footer({
                 <button
                   type="button"
                   onClick={() =>
-                    onShowToast('Showroom visits are open Mon–Sat, 10 AM – 7 PM in Jubilee Hills, Hyderabad.')
+                    onShowToast(
+                      `Showroom: ${SHOWROOM_INFO.floor}, ${SHOWROOM_INFO.location}`
+                    )
                   }
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
@@ -223,10 +228,19 @@ export function Footer({
               <li>
                 <button
                   type="button"
-                  onClick={() => scrollTo('faq')}
+                  onClick={() => onOpenPolicies('shipping')}
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
-                  Shipping &amp; Care
+                  Shipping &amp; Delivery Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicies('support')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Support &amp; Grievance
                 </button>
               </li>
             </ul>
@@ -241,16 +255,16 @@ export function Footer({
               <li>
                 <button
                   type="button"
-                  onClick={() => scrollTo('faq')}
+                  onClick={() => onOpenPolicies('cancellation')}
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
-                  3-Year Warranty
+                  Cancellation Policy
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => scrollTo('faq')}
+                  onClick={() => onOpenPolicies('returns')}
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
                   Return &amp; Refund Policy
@@ -259,26 +273,44 @@ export function Footer({
               <li>
                 <button
                   type="button"
-                  onClick={() => scrollTo('faq')}
+                  onClick={() => onOpenPolicies('warranty')}
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
-                  Payment &amp; EMI Terms
+                  Warranty Policy
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => scrollTo('faq')}
+                  onClick={() => onOpenPolicies('customised')}
                   className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
                 >
-                  GST Invoice Policy
+                  Customised Furniture Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicies('privacy')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicies('terms')}
+                  className="hover:text-[#1A1D1B] transition-colors cursor-pointer"
+                >
+                  Terms &amp; Conditions
                 </button>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Middle Row: Heritage, Registered Office & ISO Certification */}
+        {/* Middle Row: Heritage, Showroom Location & Quality Assurance */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-9 border-b border-[#DDD8CE]">
           <div>
             <p className="font-serif text-lg font-medium text-[#1A1D1B] mb-1.5">
@@ -291,13 +323,16 @@ export function Footer({
 
           <div>
             <p className="text-xs font-semibold tracking-[0.06em] text-[#6C736F] mb-1.5">
-              Registered Office
+              Showroom &amp; Support Desk
             </p>
             <p className="text-sm font-medium text-[#1A1D1B]">
-              A Furniture Tales India Pvt Ltd Studio
+              {SHOWROOM_INFO.businessName}
             </p>
             <p className="text-xs text-[#4E5551] leading-relaxed mt-1">
-              2nd Floor, Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033 · CIN U47591TS2026PTC220497
+              {SHOWROOM_INFO.floor}, {SHOWROOM_INFO.location} Support:{' '}
+              <span className="tabular-nums font-medium text-[#1A1D1B]">
+                {SHOWROOM_INFO.supportPhoneDisplay}
+              </span>
             </p>
           </div>
 

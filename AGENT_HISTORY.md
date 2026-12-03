@@ -16,6 +16,12 @@
 
 ## Log Entries
 
+### 2026-12-03 16:10 (IST) — Update Privacy Policy, Terms & Conditions & Official Policy Copy Across Storefront
+- **Summary:** Created `src/data/policies.ts` and lazy-loaded `src/components/PoliciesPage.tsx` (`#policies/<section>` route + `PoliciesPageSkeleton`) covering all 8 Customer Policies & Terms of Service sections (Effective Date: 3 December 2026: Shipping & Delivery, Cancellation, Return & Refund, Warranty, Customised Furniture, Privacy Policy, Terms & Conditions, and Customer Support & Grievance Redressal). Updated `Footer.tsx` (all policy links wired to `#policies/<id>` plus updated Banjara Hills, Road No. 12, 3rd Floor showroom & support details), `WelcomeLeadModal.tsx` (**Terms & Conditions** and **Privacy Policy** links), `catalog.ts` `FAQ_CATEGORIES`, `HeroSection.tsx`, `CartDrawer.tsx`, `UtilityModals.tsx`, `ProductDetailPage.tsx`, and `AGENTS.md`.
+- **Files Changed:** `src/data/policies.ts`, `src/components/PoliciesPage.tsx`, `src/components/Skeletons.tsx`, `src/App.tsx`, `src/components/Footer.tsx`, `src/components/WelcomeLeadModal.tsx`, `src/components/HeroSection.tsx`, `src/components/CartDrawer.tsx`, `src/components/UtilityModals.tsx`, `src/components/ProductDetailPage.tsx`, `src/data/catalog.ts`, `AGENTS.md`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
 ### 2026-12-03 14:18 (IST) — Add Skeleton Loaders, Route/Vendor Code Splitting & LCP Performance Optimizations
 - **Summary:**
   - Added architectural shimmer skeletons in `src/components/Skeletons.tsx` (`SkeletonBlock`, `CatalogPageSkeleton`, `ProductDetailSkeleton`, `CustomiseStudioSkeleton`, `LeadsDashboardSkeleton`, `LeadsTableSkeletonRows`) and wired `aswan-skeleton` / `.cv-auto` (`content-visibility: auto`) utilities in `src/index.css`.

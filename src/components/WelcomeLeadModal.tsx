@@ -11,12 +11,14 @@ interface WelcomeLeadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onShowToast?: (message: string) => void;
+  onOpenPolicy?: (section: 'terms' | 'privacy') => void;
 }
 
 export function WelcomeLeadModal({
   isOpen,
   onClose,
   onShowToast,
+  onOpenPolicy,
 }: WelcomeLeadModalProps) {
   const [nameInput, setNameInput] = useState('');
   const [mobileInput, setMobileInput] = useState('');
@@ -294,15 +296,21 @@ export function WelcomeLeadModal({
                   By continuing, I agree to the{' '}
                   <button
                     type="button"
-                    onClick={onClose}
+                    onClick={() => {
+                      onClose();
+                      onOpenPolicy?.('terms');
+                    }}
                     className="text-[#9E6E52] hover:underline font-medium cursor-pointer"
                   >
-                    Terms of Use
+                    Terms &amp; Conditions
                   </button>{' '}
                   &amp;{' '}
                   <button
                     type="button"
-                    onClick={onClose}
+                    onClick={() => {
+                      onClose();
+                      onOpenPolicy?.('privacy');
+                    }}
                     className="text-[#9E6E52] hover:underline font-medium cursor-pointer"
                   >
                     Privacy Policy
