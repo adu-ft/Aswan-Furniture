@@ -16,6 +16,12 @@
 
 ## Log Entries
 
+### 2026-12-03 14:05 (IST) — Sync `bun.lock` After Removing `@google/genai` for Cloudflare Builds
+- **Summary:** Regenerated `bun.lock` via `npx --yes bun install --lockfile-only` so it matches `package.json` (removing `@google/genai` and its unused transitive dependencies) and unblocks `bun install --frozen-lockfile` in Cloudflare Workers Builds.
+- **Files Changed:** `bun.lock`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npx --yes bun install --frozen-lockfile --dry-run`, `npm run lint` (`tsc --noEmit`), and `npm run build` (`vite build`) passed (`exit code 0`).
+
 ### 2026-12-03 13:43 (IST) — Migrate All Storefront & Product Images to Supabase Storage Buckets (`products`, `assets`)
 - **Summary:** Compressed 10 oversized `.jpg` files (`bed_*.jpg`, `dining_*seater.jpg`, `welcome_mobile_banner.jpg`, saving ~`6.25 MB` across ~`637–922 KB -> ~69–159 KB` progressive JPEGs), uploaded all `95` image files from `src/assets/` (`72` into public bucket `products`, `23` into public bucket `assets`), created `src/lib/storage.ts` (`storageUrl`, `productUrl`, `assetUrl`), added `preconnect`/`dns-prefetch` for `pnxoqswelandysjvpbpt.supabase.co` in `index.html`, updated all image references across `catalog.ts`, `customiseOptions.ts`, `productDetails.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`, `CatalogSection.tsx`, `CatalogPage.tsx`, `WelcomeLeadModal.tsx`, and `OptionVisual.tsx`, and documented the storage module and buckets in `AGENTS.md`.
 - **Files Changed:** `src/lib/storage.ts`, `src/data/catalog.ts`, `src/data/customiseOptions.ts`, `src/data/productDetails.ts`, `src/data/variantsLiving.ts`, `src/data/variantsBedroomStorage.ts`, `src/components/CatalogSection.tsx`, `src/components/CatalogPage.tsx`, `src/components/WelcomeLeadModal.tsx`, `src/components/OptionVisual.tsx`, `src/assets/customise/bed_*.jpg`, `src/assets/customise/dining_*seater.jpg`, `src/assets/images/welcome_mobile_banner.jpg`, `index.html`, `AGENTS.md`, `AGENT_HISTORY.md`
