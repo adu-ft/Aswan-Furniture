@@ -1,0 +1,11 @@
+{
+  "auto-load-agent-history": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./load-history.mjs",
+        "timeout": 10
+      }
+    ]
+  }
+}

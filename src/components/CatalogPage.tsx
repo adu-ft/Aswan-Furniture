@@ -14,7 +14,6 @@ import {
   X,
 } from 'lucide-react';
 import { formatINR, type Product } from '../data/catalog';
-import { assetUrl } from '../lib/storage';
 import {
   CATALOGUE_CATEGORIES,
   CATALOGUE_SUBCATEGORY_GROUPS,
@@ -25,9 +24,8 @@ import {
   type CatalogueCategoryId,
 } from '../data/catalogueCategories';
 import { PRODUCT_EXTENDED_INFO } from '../data/productDetails';
+import { FestiveBanner } from './FestiveBanner';
 import { ResilientImage } from './ResilientImage';
-
-const winterBannerImg = assetUrl('images/catalogue_winter_banner.jpg');
 
 interface CatalogPageProps {
   products: Product[];
@@ -41,6 +39,7 @@ interface CatalogPageProps {
   onToggleWishlist: (productId: string) => void;
   onQuickAdd: (product: Product) => void;
   onOpenCustomCraft: (prefillLabel?: string) => void;
+  onOpenRegister?: () => void;
 }
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating-desc' | 'discount-desc';
@@ -78,6 +77,7 @@ export function CatalogPage({
   onToggleWishlist,
   onQuickAdd,
   onOpenCustomCraft,
+  onOpenRegister,
 }: CatalogPageProps) {
   const [activeCategory, setActiveCategory] = useState<CatalogueCategoryId>(initialCategory);
   const [activeSubcategory, setActiveSubcategory] = useState<string | null>(initialSubcategory);
@@ -441,14 +441,8 @@ export function CatalogPage({
             )}
           </div>
 
-          {/* Promotional Banner Image */}
-          <div className="mb-3 sm:mb-4 rounded-xl overflow-hidden border border-[#E6DFD3] bg-[#FAF6F0]">
-            <img
-              src={winterBannerImg}
-              alt="Winter Home Refresh — Up to 75% Off, No Cost EMI & Additional Offers"
-              className="w-full h-auto block"
-            />
-          </div>
+          {/* Promotional Festive Banner */}
+          <FestiveBanner onOpenRegister={onOpenRegister} />
 
           {/* Compact Title + Inline Product Count */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">

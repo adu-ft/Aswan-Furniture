@@ -16,6 +16,36 @@
 
 ## Log Entries
 
+### 2026-12-04 15:46 (IST) — Replace Low-Res Raster Catalogue Banner with Crisp Vector/HTML `FestiveBanner`
+- **Summary:** Replaced the blurry `1024×192` raster JPEG promotional banner in `CatalogPage.tsx` with a dedicated `src/components/FestiveBanner.tsx` component rendering razor-sharp HTML/SVG typography, botanical pine/holly/gold foliage SVG corners, Festive Additional Offers slab table (`2%–5% Off`), NO Cost EMI bank badges (`ICICI Bank`, `YES BANK`, `AXIS BANK`), fixed `Home Refresh` spelling, and a clickable **Register Now** button wired to open `WelcomeLeadModal` in `App.tsx`.
+- **Files Changed:** `src/components/FestiveBanner.tsx`, `src/components/CatalogPage.tsx`, `src/App.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-04 15:33 (IST) — Update Catalogue Promotional Banner to Christmas & New Year Banner
+- **Summary:** Saved the new Christmas & New Year promotional banner to `src/assets/images/catalogue_festive_banner.jpg`, uploaded it to the Supabase Storage `assets` bucket (`images/catalogue_festive_banner.jpg`), and updated `CatalogPage.tsx` (`festiveBannerImg` and `alt` text) so all browsers immediately load the fresh banner without stale cache.
+- **Files Changed:** `src/assets/images/catalogue_festive_banner.jpg`, `src/components/CatalogPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** Uploaded `images/catalogue_festive_banner.jpg` (`38.6 KB`) to Supabase Storage `assets` bucket on project `pnxoqswelandysjvpbpt`.
+- **Verification:** Supabase Storage `HEAD` returned `HTTP 200`; `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 18:35 (IST) — Add `SessionStart` Hook to Auto-Load `AGENT_HISTORY.md` for New Agents
+- **Summary:** Created `.agents/hooks.json` and `.agents/load-history.mjs` (`SessionStart` hook) so Antigravity automatically injects the latest up to 6 entries from `AGENT_HISTORY.md` into every new conversation's startup context without requiring manual reminders, and documented `.agents/` in `AGENTS.md`.
+- **Files Changed:** `.agents/hooks.json`, `.agents/load-history.mjs`, `AGENTS.md`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** Executed `node ./load-history.mjs` from `.agents/` with a `SessionStart` stdin payload (`HOOK_VALID= true`, `CHARS= 4577`); `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
+### 2026-12-03 18:20 (IST) — Compress 11 New Customise JPEGs & Upsert to Supabase Storage (`products/customise/*`)
+- **Summary:** Resized and compressed all 11 newly generated customisation photographs (`dining_edge_*.jpg`, `storage_doors_drawers.jpg`, `storage_sliding.jpg`, `hw_brass.jpg`, `hw_black.jpg`, `table_top_travertine.jpg`, `chair_lumbar.jpg`, `chair_cane_panel.jpg`, `chair_swivel.jpg`) from `1376×768` (`7.72 MB` total) down to `1100×614` progressive JPEGs (`0.98 MB` total, `59.0–123.5 KB` each, saving `6.75 MB` to match existing compressed assets), visually inspected compressed samples, and re-uploaded (`x-upsert: true`) all 11 to Supabase Storage bucket `products` under `customise/*`.
+- **Files Changed:** `src/assets/customise/{dining_edge_chamfer,dining_edge_bullnose,dining_edge_matte_seal,storage_doors_drawers,storage_sliding,hw_brass,hw_black,table_top_travertine,chair_lumbar,chair_cane_panel,chair_swivel}.jpg`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** Upserted 11 compressed `.jpg` objects into Supabase Storage `products` bucket (`customise/*`); verified HTTP `200` and compressed `Content-Length` (`60,394–126,486` bytes) on every public CDN URL.
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`); all 11 Supabase public `HEAD` checks returned `200`.
+
+### 2026-12-03 18:04 (IST) — Generate, Upload & Wire 11 Remaining Customise Studio Photographs (`customiseOptions.ts`)
+- **Summary:** Generated and visually verified 11 title-accurate 16:9 studio photographs via `image-generator` (`dining_edge_chamfer.jpg`, `dining_edge_bullnose.jpg`, `dining_edge_matte_seal.jpg`, `storage_doors_drawers.jpg`, `storage_sliding.jpg`, `hw_brass.jpg`, `hw_black.jpg`, `table_top_travertine.jpg`, `chair_lumbar.jpg`, `chair_cane_panel.jpg`, `chair_swivel.jpg`), saved them locally under `src/assets/customise/`, uploaded all 11 to the Supabase Storage `products` bucket (`customise/*.jpg`), and wired them into `src/data/customiseOptions.ts` using `productUrl(...)`. The remaining 2 non-dimension items (`carved-wood` / `hw-wood` and `pair-of-2` / `chair-pair`) hit the free image-generation quota limit (`429 RESOURCE_EXHAUSTED`, ~4h57m cooldown) after the first 11 completed and remain on their dedicated schematic SVGs until quota resets.
+- **Files Changed:** `src/assets/customise/{dining_edge_chamfer,dining_edge_bullnose,dining_edge_matte_seal,storage_doors_drawers,storage_sliding,hw_brass,hw_black,table_top_travertine,chair_lumbar,chair_cane_panel,chair_swivel}.jpg`, `src/data/customiseOptions.ts`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** Uploaded 11 `.jpg` objects to Supabase Storage `products` bucket under `customise/*` (all verified HTTP `200` on public URLs).
+- **Verification:** `npm run lint` (`tsc --noEmit`), `npm run build` (`vite build`), and all Supabase Storage public `HEAD` checks returned HTTP `200`.
+
 ### 2026-12-03 17:31 (IST) — Add Lenis Smooth Scrolling, GPU Parallax Depth & Top Editorial Progress Bar
 - **Summary:** Installed `lenis` (`package.json`, `bun.lock`) and created `src/lib/smoothScroll.ts` (`initSmoothScroll` with weighted easing, `MutationObserver` body-overflow lock awareness, `data-lenis-prevent` support for nested scrollable panels, and `prefers-reduced-motion` guard) plus `src/components/Parallax.tsx` (`ParallaxLayer` and `ScrollProgressBar` updating via `requestAnimationFrame` without React re-renders). Added parallax depth to `HeroSection.tsx`, `CustomiseFurnitureSection.tsx`, `AboutManufacturingSection.tsx`, and `CraftsmanshipAndFaq.tsx`, smoothed `Reveal.tsx` pacing, removed `scroll-smooth` from `index.html`, and updated `AGENTS.md`.
 - **Files Changed:** `package.json`, `bun.lock`, `index.html`, `src/index.css`, `src/lib/smoothScroll.ts`, `src/components/Parallax.tsx`, `src/components/Reveal.tsx`, `src/components/HeroSection.tsx`, `src/components/CustomiseFurnitureSection.tsx`, `src/components/AboutManufacturingSection.tsx`, `src/components/CraftsmanshipAndFaq.tsx`, `src/components/CatalogPage.tsx`, `src/components/Navbar.tsx`, `src/App.tsx`, `AGENTS.md`, `AGENT_HISTORY.md`

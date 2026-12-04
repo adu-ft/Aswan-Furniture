@@ -30,7 +30,7 @@ Client-side navigation uses URL hash routes (no React Router):
 ### Key Directories & Files
 - **Core UI (`src/components/`):**
   - `Navbar.tsx`, `Footer.tsx` (includes the **Leads** button opening `#leads`)
-  - `HeroSection.tsx`, `CatalogSection.tsx`, `CatalogPage.tsx`, `ProductDetailPage.tsx`
+  - `HeroSection.tsx`, `CatalogSection.tsx`, `CatalogPage.tsx`, `FestiveBanner.tsx`, `ProductDetailPage.tsx`
   - `CustomiseFurnitureSection.tsx`, `CustomiseStudioPage.tsx`, `CustomCraftModal.tsx`, `OptionVisual.tsx`
   - `ShopTheRoom.tsx`, `AboutManufacturingSection.tsx`, `CraftsmanshipAndFaq.tsx`
   - `CartDrawer.tsx`, `SearchAndWishlistModals.tsx`, `UtilityModals.tsx`, `ResilientImage.tsx`, `Reveal.tsx`, `Parallax.tsx`, `Skeletons.tsx`, `AtelierSvgs.tsx`
@@ -49,6 +49,8 @@ Client-side navigation uses URL hash routes (no React Router):
   - `supabase/schema.sql` — Authoritative Postgres schema, `GRANT`s, RLS policies, and RPC functions for Supabase project `pnxoqswelandysjvpbpt`
   - `vite.config.ts` — Includes `copy-unbundled-src-assets` plugin and `DISABLE_HMR` guards (do not remove either)
   - `worker.js`, `wrangler.jsonc` — Cloudflare Workers static asset serving + Open Graph / canonical URL `HTMLRewriter`
+- **Workspace Automation (`.agents/`):**
+  - `hooks.json` & `load-history.mjs` — `SessionStart` hook that automatically injects the latest `AGENT_HISTORY.md` entries into every new conversation's startup context
 
 ---
 

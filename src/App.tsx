@@ -675,6 +675,7 @@ export default function App() {
               onToggleWishlist={handleToggleWishlist}
               onQuickAdd={handleQuickAdd}
               onOpenCustomCraft={handleOpenCustomCraft}
+              onOpenRegister={() => setIsWelcomeLeadOpen(true)}
             />
           </Suspense>
         ) : isCustomisePage ? (
