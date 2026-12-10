@@ -128,6 +128,7 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
                 fetchPriority="high"
                 referrerPolicy="no-referrer"
                 onLoad={() => setIsSlideLoaded(true)}
+                onError={() => setIsSlideLoaded(true)}
                 className="block sm:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
               />
 
@@ -142,6 +143,7 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
                 fetchPriority="high"
                 referrerPolicy="no-referrer"
                 onLoad={() => setIsSlideLoaded(true)}
+                onError={() => setIsSlideLoaded(true)}
                 className="hidden sm:block lg:hidden relative z-[1] w-full h-full object-cover object-center cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
               />
 
@@ -156,6 +158,7 @@ export function HeroSection({ onExploreCategory }: HeroSectionProps) {
                 fetchPriority="high"
                 referrerPolicy="no-referrer"
                 onLoad={() => setIsSlideLoaded(true)}
+                onError={() => setIsSlideLoaded(true)}
                 className="hidden lg:block relative z-[1] w-full h-full object-cover object-[center_52%] cursor-pointer transition-transform duration-700 ease-out group-hover:scale-[1.01]"
               />
             </ParallaxLayer>

@@ -8,4 +8,8 @@ coverage/
 !.env.example
 .wrangler/
 .dev.vars
+public/products catalogue/
+.local-catalogue-cache/
+
+
 

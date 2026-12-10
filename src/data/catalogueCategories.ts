@@ -129,19 +129,51 @@ export const CATALOGUE_SUBCATEGORY_GROUPS: Record<CatalogueCategoryId, NavGroup[
 };
 
 export const TRENDING_DISPLAY_ORDER = [
-  'zenvora-walnut-sofa',
-  'nimbus-dining-set',
-  'amaira-cane-console',
-  'aria-slatted-coffee-table',
-  'venzia-fluted-bed',
-  'kavi-teak-lounge-chair',
-  'sienna-3-seater-sofa',
-  'aether-latex-mattress',
-  'tara-teak-study-desk',
-  'veranda-teak-balcony-set',
-  'alora-upholstered-bed',
-  'meera-sheesham-wardrobe',
+  'terra-botanical-sectional-sofa',
+  'azura-navy-wing-bed',
+  'teal-fluted-lounge-sofa-set',
+  'serena-channel-bed',
+  'emerald-fluted-velvet-sofa',
+  'kora-channel-storage-bed',
+  'modena-modular-corner-set',
+  'aranya-moss-brass-bed',
+  'marigold-hairpin-channel-sofa',
+  'elena-boucle-curve-bed',
+  'espresso-saddle-corner-sofa',
+  'noora-scallop-petal-bed',
+  'aurelia-curved-sofa-set',
+  'milo-bubble-tufted-bed',
+  'solis-pillow-ribbed-sofa',
+  'vedant-piped-wingback-bed',
+  'alva-ivory-plinth-sofa',
+  'cora-chesterfield-diamond-bed',
+  'verona-tufted-lounge-set',
+  'kiara-geometric-brass-bed',
+  'neela-floral-sofa-set',
+  'samrat-terracotta-clasp-bed',
+  'ira-channel-wingback-bed',
+  'ruha-arched-wingback-bed',
+  'layla-wave-boucle-bed',
 ];
+
+export function canonicalSubcategory(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[-_]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\bl shaped\b/g, 'l shape')
+    .replace(/\ball sofa cum beds?\b/g, 'sofa cum bed')
+    .replace(/\bsets\b/g, 'set')
+    .replace(/\bbeds\b/g, 'bed')
+    .replace(/\bsofas\b/g, 'sofa')
+    .replace(/\bchairs\b/g, 'chair')
+    .replace(/\btables\b/g, 'table')
+    .replace(/\bwardrobes\b/g, 'wardrobe')
+    .replace(/\bmattresses\b/g, 'mattress')
+    .replace(/\bott?omans\b/g, 'ottoman');
+}
 
 export function matchesCatalogueCategory(
   product: Product,
@@ -205,35 +237,18 @@ export function matchesCatalogueSubcategory(
   subcategory: string | null
 ): boolean {
   if (!subcategory) return true;
-  const subNormalized = subcategory.toLowerCase().replace(/-/g, ' ');
+  const target = canonicalSubcategory(subcategory);
 
-  if (
-    product.subcategories.some((s) => {
-      const sNorm = s.toLowerCase().replace(/-/g, ' ');
-      return (
-        sNorm === subNormalized ||
-        subNormalized.includes(sNorm) ||
-        sNorm.includes(subNormalized)
-      );
-    })
-  ) {
-    return true;
+  // Broad overview link "Sofas" matches any non-outdoor living seating/sofa
+  if (target === 'sofa') {
+    return (
+      product.category === 'Living' ||
+      product.subcategories.some((s) => canonicalSubcategory(s).includes('sofa'))
+    );
   }
 
-  const idAndName = `${product.id} ${product.name}`.toLowerCase().replace(/-/g, ' ');
-  if (
-    (subNormalized === 'coffee table' || subNormalized === 'coffee tables') &&
-    (idAndName.includes('coffee') || idAndName.includes('center table'))
-  ) {
-    return true;
-  }
-  if (subNormalized === 'center table' && idAndName.includes('center table')) {
-    return true;
-  }
-  if (
-    (subNormalized === 'side table' || subNormalized === 'side end tables') &&
-    idAndName.includes('side table')
-  ) {
+  // Exact canonical match only — avoids false substring matches like "Sofas" matching "Leather Sofas"
+  if (product.subcategories.some((s) => canonicalSubcategory(s) === target)) {
     return true;
   }
 

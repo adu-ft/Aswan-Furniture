@@ -38,15 +38,15 @@ export async function saveCustomerLead(
   const normalizedPhone = phone.replace(/\D/g, '').slice(-10);
   const normalizedName = name?.trim() || null;
 
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  if (!SUPABASE_PUBLISHABLE_KEY) {
     console.warn(
-      '[Aswan Leads] Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY in .env.'
+      '[Aswan Leads] Missing VITE_SUPABASE_PUBLISHABLE_KEY in .env.'
     );
     return { savedToSupabase: false, errorCode: 'MISSING_CONFIG' };
   }
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/customer_leads`, {
+    const response = await fetch('/__supabase_rest/v1/customer_leads', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -82,8 +82,8 @@ export async function fetchAdminLeads(
   username: string,
   password: string
 ): Promise<CustomerLead[]> {
-  const { url, key } = getSupabaseConfig();
-  const response = await fetch(`${url}/rest/v1/rpc/admin_get_leads`, {
+  const { key } = getSupabaseConfig();
+  const response = await fetch('/__supabase_rest/v1/rpc/admin_get_leads', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

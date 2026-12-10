@@ -214,7 +214,10 @@ export function CatalogSection({
                 role="tablist"
                 aria-label="Filter trending products by type"
               >
-                {CATALOGUE_CATEGORIES.map((tab) => {
+                {CATALOGUE_CATEGORIES.filter(
+                  (tab) =>
+                    tab.id === 'all' || products.some((p) => matchesCatalogueCategory(p, tab.id))
+                ).map((tab) => {
                   const isActive = trendingTab === tab.id && activeRoom === 'All' && !activeSubcategory;
                   return (
                     <button

@@ -31,24 +31,24 @@ Client-side navigation uses URL hash routes (no React Router):
 - **Core UI (`src/components/`):**
   - `Navbar.tsx`, `Footer.tsx` (includes the **Leads** button opening `#leads`)
   - `HeroSection.tsx`, `CatalogSection.tsx`, `CatalogPage.tsx`, `FestiveBanner.tsx`, `ProductDetailPage.tsx`
-  - `CustomiseFurnitureSection.tsx`, `CustomiseStudioPage.tsx`, `CustomCraftModal.tsx`, `OptionVisual.tsx`
+  - `CustomiseFurnitureSection.tsx`, `CustomiseStudioPage.tsx`, `CustomCraftModal.tsx`, `OptionVisual.tsx`, `OptionDiagramSvg.tsx`
   - `ShopTheRoom.tsx`, `AboutManufacturingSection.tsx`, `CraftsmanshipAndFaq.tsx`
   - `CartDrawer.tsx`, `SearchAndWishlistModals.tsx`, `UtilityModals.tsx`, `ResilientImage.tsx`, `Reveal.tsx`, `Parallax.tsx`, `Skeletons.tsx`, `AtelierSvgs.tsx`
   - `WelcomeLeadModal.tsx` — Welcome promo popup capturing customer **Full Name** + **10-digit Indian Mobile (`+91`)** into Supabase and `localStorage` (`aswan_customer_name`, `aswan_customer_phone`)
   - `LeadsDashboardPage.tsx` — Protected admin view for captured leads (`#leads`), with search, source filter, phone copy, and **Export Excel (`.xlsx`)**
   - `PoliciesPage.tsx` — Full 8-section **Customer Policies & Terms of Service** page (`#policies/<section>`)
 - **Static & Catalog Data (`src/data/`):**
-  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `policies.ts`, `productDetails.ts`, `productVariants.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`
+  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `newCatalogueProducts.ts`, `policies.ts`, `productDetails.ts`, `productVariants.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`
 - **Client Helpers (`src/lib/`):**
-  - `storage.ts` — `storageUrl`, `productUrl`, and `assetUrl` helpers resolving CDN URLs from the public `products` and `assets` Supabase Storage buckets
-  - `supabase.ts` — `saveCustomerLead` (public `POST /rest/v1/customer_leads`) & `fetchAdminLeads` (`POST /rest/v1/rpc/admin_get_leads`)
+  - `storage.ts` — `storageUrl`, `productUrl`, and `assetUrl` helpers resolving Supabase Storage objects through same-origin `/__supabase_storage/<bucket>/<path>` (served locally from `src/assets` + `.local-catalogue-cache` in Vite dev/preview, and edge-cached via `worker.js` in production to prevent Indian ISP `*.supabase.co` timeouts)
+  - `supabase.ts` — `saveCustomerLead` (`POST /__supabase_rest/v1/customer_leads`) & `fetchAdminLeads` (`POST /__supabase_rest/v1/rpc/admin_get_leads`)
   - `exportLeads.ts` — `formatLeadPhone`, `formatLeadSource`, `formatLeadDateTime`, and zero-dependency OOXML `.xlsx` generator (`buildLeadsXlsx`)
   - `orders.ts` — `localStorage`-backed recent order helpers (`aswan_recent_orders`, 24h cancellation window)
   - `smoothScroll.ts` — Weighted Lenis smooth-scroll controller (`initSmoothScroll`, `smoothScrollToTop`, `smoothScrollToElement`, `subscribeScrollFrame`) with reduced-motion and overlay scroll-lock awareness
 - **Database & Deployment:**
   - `supabase/schema.sql` — Authoritative Postgres schema, `GRANT`s, RLS policies, and RPC functions for Supabase project `pnxoqswelandysjvpbpt`
-  - `vite.config.ts` — Includes `copy-unbundled-src-assets` plugin and `DISABLE_HMR` guards (do not remove either)
-  - `worker.js`, `wrangler.jsonc` — Cloudflare Workers static asset serving + Open Graph / canonical URL `HTMLRewriter`
+  - `vite.config.ts` — Includes `supabase-local-storage-proxy`, `/__supabase_rest` dev proxy, `copy-unbundled-src-assets` plugin, and `DISABLE_HMR` guards (do not remove)
+  - `worker.js`, `wrangler.jsonc` — Cloudflare Workers static asset serving, edge-cached `/__supabase_storage/*` and `/__supabase_rest/*` reverse proxies, and Open Graph / canonical URL `HTMLRewriter`
 - **Workspace Automation (`.agents/`):**
   - `hooks.json` & `load-history.mjs` — `SessionStart` hook that automatically injects the latest `AGENT_HISTORY.md` entries into every new conversation's startup context
 
@@ -91,7 +91,30 @@ Client-side navigation uses URL hash routes (no React Router):
      - `"Allow admin lead reads"` (`SELECT`, `TO authenticated`, `USING (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')`)
      - `"Allow admin lead deletes"` (`DELETE`, `TO authenticated`, `USING (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')`)
 
-2. **`private.admin_credentials`** (unexposed `private` schema, `RLS: enabled`, no public/client policies — accessed only by `SECURITY DEFINER` RPCs)
+2. **`public.products`** (`RLS: enabled`)
+   - `id text PRIMARY KEY`
+   - `name text NOT NULL`
+   - `category text NOT NULL` (`CHECK (category IN ('Living', 'Bedroom', 'Storage', 'Dining'))`)
+   - `subcategories text[] NOT NULL DEFAULT '{}'::text[]`
+   - `wood text NOT NULL`
+   - `price integer NOT NULL CHECK (price > 0)`
+   - `compare_at_price integer NOT NULL CHECK (compare_at_price >= price)`
+   - `image_url text NOT NULL`
+   - `gallery_urls jsonb NOT NULL DEFAULT '[]'::jsonb`
+   - `variants jsonb NOT NULL DEFAULT '[]'::jsonb`
+   - `tag text NULL`
+   - `dimensions text NOT NULL`
+   - `lead_time text NOT NULL`
+   - `description text NOT NULL`
+   - `display_order integer NOT NULL DEFAULT 100`
+   - `created_at timestamptz NOT NULL DEFAULT now()`
+   - `updated_at timestamptz NOT NULL DEFAULT now()`
+   - **Indexes:** `products_pkey` (`id`), `products_category_display_order_idx` (`category, display_order`)
+   - **Grants:** `USAGE` on `public` to `anon, authenticated`; `SELECT` on `public.products` to `anon, authenticated`; `ALL` to `service_role`
+   - **RLS Policies:**
+     - `"Allow public catalog reads"` (`SELECT`, `TO anon, authenticated`, `USING (true)`)
+
+3. **`private.admin_credentials`** (unexposed `private` schema, `RLS: enabled`, no public/client policies — accessed only by `SECURITY DEFINER` RPCs)
    - `username text PRIMARY KEY`
    - `password_hash text NOT NULL` (bcrypt via `extensions.crypt(..., extensions.gen_salt('bf'))`)
    - `updated_at timestamptz NOT NULL DEFAULT now()`
@@ -101,7 +124,7 @@ Client-side navigation uses URL hash routes (no React Router):
 - **`public.admin_get_leads(p_username text, p_password text)`** (`SECURITY DEFINER`, `set search_path = ''`, `EXECUTE` granted to `anon, authenticated`): verifies `p_username` + `p_password` against `private.admin_credentials` and returns `id, name, phone, source, page_url, created_at` from `public.customer_leads` ordered by `created_at DESC` (limit `1000`).
 
 ### Storage Buckets (`storage.buckets`)
-- **`products`** (`public: true`): Product photography, product alt detail views, category thumbnails, product variant images, and `#customise` visual option assets (`customise/*`, `images/*`).
+- **`products`** (`public: true`): Product photography, product alt detail views, category thumbnails, product variant images (`catalogue/*`, `images/*`), and `#customise` visual option assets (`customise/*`).
 - **`assets`** (`public: true`): Storefront hero slides, brand emblem/lockup graphics, workshop manufacturing gallery, bespoke showcase backgrounds, catalogue winter banner, and welcome banner (`images/*`).
 
 ---

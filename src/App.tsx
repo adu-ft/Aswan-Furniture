@@ -7,6 +7,7 @@ import {
 } from './data/catalog';
 import {
   CATALOGUE_CATEGORIES,
+  matchesCatalogueSubcategory,
   roomToCatalogueCategory,
   type CatalogueCategoryId,
 } from './data/catalogueCategories';
@@ -178,9 +179,9 @@ export default function App() {
   const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
     try {
       const saved = window.localStorage.getItem('aaranya_wishlist');
-      return saved ? (JSON.parse(saved) as string[]) : ['kavi-teak-lounge-chair'];
+      return saved ? (JSON.parse(saved) as string[]) : ['azura-navy-wing-bed'];
     } catch {
-      return ['kavi-teak-lounge-chair'];
+      return ['azura-navy-wing-bed'];
     }
   });
 
@@ -486,18 +487,7 @@ export default function App() {
       const matchesTab = activeTab === 'all' || product.tabs.includes(activeTab);
 
       if (activeSubcategory) {
-        const subLower = activeSubcategory.toLowerCase();
-        const subNormalized = subLower.replace(/-/g, ' ');
-        const exactSubMatch = product.subcategories.some(
-          (s) => s.toLowerCase().replace(/-/g, ' ') === subNormalized
-        );
-        const keywordMatch =
-          product.name.toLowerCase().replace(/-/g, ' ').includes(subNormalized.split(' ')[0]) ||
-          product.subcategories.some((s) => {
-            const sNorm = s.toLowerCase().replace(/-/g, ' ');
-            return sNorm.includes(subNormalized) || subNormalized.includes(sNorm);
-          });
-        return matchesTab && (exactSubMatch || keywordMatch);
+        return matchesTab && matchesCatalogueSubcategory(product, activeSubcategory);
       }
 
       const matchesRoom = activeRoom === 'All' || product.category === activeRoom;

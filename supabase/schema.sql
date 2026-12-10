@@ -99,3 +99,41 @@ end;
 $$;
 
 grant execute on function public.admin_get_leads(text, text) to anon, authenticated;
+
+-- Storefront product catalog & gallery metadata (public read-only for visitors)
+create table if not exists public.products (
+  id text primary key,
+  name text not null,
+  category text not null check (category in ('Living', 'Bedroom', 'Storage', 'Dining')),
+  subcategories text[] not null default '{}'::text[],
+  wood text not null,
+  price integer not null check (price > 0),
+  compare_at_price integer not null check (compare_at_price >= price),
+  image_url text not null,
+  gallery_urls jsonb not null default '[]'::jsonb,
+  variants jsonb not null default '[]'::jsonb,
+  tag text,
+  dimensions text not null,
+  lead_time text not null,
+  description text not null,
+  display_order integer not null default 100,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists products_category_display_order_idx
+  on public.products (category, display_order);
+
+alter table public.products enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant select on table public.products to anon, authenticated;
+grant all on table public.products to service_role;
+
+drop policy if exists "Allow public catalog reads" on public.products;
+create policy "Allow public catalog reads"
+  on public.products
+  for select
+  to anon, authenticated
+  using (true);
+

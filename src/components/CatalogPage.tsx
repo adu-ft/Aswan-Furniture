@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { formatINR, type Product } from '../data/catalog';
 import {
+  canonicalSubcategory,
   CATALOGUE_CATEGORIES,
   CATALOGUE_SUBCATEGORY_GROUPS,
   getProductCategoryLabel,
@@ -49,7 +50,6 @@ const WOOD_FILTERS = [
   { id: 'sheesham', label: 'Solid Sheesham' },
   { id: 'teak', label: 'Burma-Grade Teak' },
   { id: 'walnut', label: 'Indian Walnut' },
-  { id: 'rattan', label: 'Woven Rattan Cane' },
 ] as const;
 
 const PRICE_RANGES: { id: PriceRangeId; label: string }[] = [
@@ -60,9 +60,12 @@ const PRICE_RANGES: { id: PriceRangeId; label: string }[] = [
 ];
 
 const FINISH_FILTERS = [
-  { name: 'Warm Teak', swatch: '#8E623D' },
-  { name: 'Deep Walnut', swatch: '#5E4232' },
-  { name: 'Natural Honey', swatch: '#B38554' },
+  { name: 'Ivory & Cream', swatch: '#EAE3D7', keywords: ['ivory', 'cream', 'pearl', 'oatmeal', 'champagne'] },
+  { name: 'Beige & Taupe', swatch: '#C9BCB0', keywords: ['beige', 'taupe', 'sand', 'greige', 'stone', 'ochre'] },
+  { name: 'Terracotta & Rust', swatch: '#B34D25', keywords: ['terracotta', 'rust', 'coral', 'rose'] },
+  { name: 'Navy & Teal', swatch: '#1E3A5F', keywords: ['navy', 'slate', 'cobalt', 'teal'] },
+  { name: 'Emerald & Olive', swatch: '#144D3D', keywords: ['emerald', 'olive', 'moss', 'forest'] },
+  { name: 'Espresso & Mocha', swatch: '#5E3D2E', keywords: ['espresso', 'mocha', 'cocoa', 'saddle'] },
 ] as const;
 
 export function CatalogPage({
@@ -171,6 +174,14 @@ export function CatalogPage({
     ? CATALOGUE_SUBCATEGORY_GROUPS[openDropdownCatId] ?? []
     : [];
 
+  const visibleCategories = useMemo(
+    () =>
+      CATALOGUE_CATEGORIES.filter(
+        (cat) => cat.id === 'all' || products.some((p) => matchesCatalogueCategory(p, cat.id))
+      ),
+    [products]
+  );
+
   const subcategoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const cat of CATALOGUE_CATEGORIES) {
@@ -185,6 +196,45 @@ export function CatalogPage({
     }
     return counts;
   }, [products]);
+
+  const activeSubcategoryOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const options: { label: string; count: number }[] = [];
+    const sourceCategories =
+      activeCategory === 'all'
+        ? visibleCategories.filter((c) => c.id !== 'all').map((c) => c.id)
+        : [activeCategory];
+
+    for (const catId of sourceCategories) {
+      const groups = CATALOGUE_SUBCATEGORY_GROUPS[catId] ?? [];
+      for (const group of groups) {
+        for (const item of group.items) {
+          const canon = canonicalSubcategory(item);
+          if (canon === 'sofa' || seen.has(canon)) continue;
+          const count = products.filter(
+            (p) => matchesCatalogueCategory(p, activeCategory) && matchesCatalogueSubcategory(p, item)
+          ).length;
+          if (count > 0) {
+            seen.add(canon);
+            options.push({ label: item, count });
+          }
+        }
+      }
+    }
+    return options;
+  }, [activeCategory, products, visibleCategories]);
+
+  const visibleDropdownGroups = useMemo(() => {
+    if (!openDropdownCatId) return [];
+    return (CATALOGUE_SUBCATEGORY_GROUPS[openDropdownCatId] ?? [])
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (item) => (subcategoryCounts[`${openDropdownCatId}::${item}`] ?? 0) > 0
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [openDropdownCatId, subcategoryCounts]);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -220,10 +270,17 @@ export function CatalogPage({
       if (priceRange === 'above-55k' && product.price <= 55000) return false;
 
       if (selectedFinish) {
-        const hasFinish = product.finishes.some(
-          (f) => f.name.toLowerCase() === selectedFinish.toLowerCase()
-        );
-        if (!hasFinish) return false;
+        const shadeDef = FINISH_FILTERS.find((f) => f.name === selectedFinish);
+        const shadeHaystack = [
+          product.wood,
+          ...product.finishes.map((f) => f.name),
+        ]
+          .join(' ')
+          .toLowerCase();
+        const matchesShade = shadeDef
+          ? shadeDef.keywords.some((kw) => shadeHaystack.includes(kw))
+          : shadeHaystack.includes(selectedFinish.toLowerCase());
+        if (!matchesShade) return false;
       }
 
       return true;
@@ -297,6 +354,57 @@ export function CatalogPage({
         </div>
       </div>
 
+      {/* Subcategory Filter */}
+      {activeSubcategoryOptions.length > 0 && (
+        <div className="pt-5 border-t border-[#F0ECE4]">
+          <div className="flex items-center justify-between mb-2.5">
+            <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5C635F]">
+              Subcategory
+            </p>
+            {activeSubcategory && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSubcategory(null);
+                  onChangeSubcategory?.(null);
+                }}
+                className="text-[11px] font-medium text-[#244237] hover:underline cursor-pointer"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="space-y-1">
+            {activeSubcategoryOptions.map((sub) => {
+              const isSelected =
+                Boolean(activeSubcategory) &&
+                canonicalSubcategory(activeSubcategory!) === canonicalSubcategory(sub.label);
+              return (
+                <button
+                  key={sub.label}
+                  type="button"
+                  onClick={() => {
+                    const nextSub = isSelected ? null : sub.label;
+                    setActiveSubcategory(nextSub);
+                    onChangeSubcategory?.(nextSub);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg text-left text-[13px] transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#EBF1EE] text-[#244237] font-semibold'
+                      : 'text-[#4E5551] hover:bg-[#F5F3EF] hover:text-[#1A1D1B]'
+                  }`}
+                >
+                  <span className="truncate">{sub.label}</span>
+                  <span className="text-[11.5px] tabular-nums opacity-75 shrink-0">
+                    {sub.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Wood & Material */}
       <div className="pt-5 border-t border-[#F0ECE4]">
         <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5C635F] mb-3">
@@ -351,10 +459,10 @@ export function CatalogPage({
         </div>
       </div>
 
-      {/* Polish / Finish Shade */}
+      {/* Upholstery & Shade */}
       <div className="pt-5 border-t border-[#F0ECE4]">
         <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5C635F] mb-3">
-          Wood Polish Finish
+          Upholstery Shade
         </p>
         <div className="flex flex-wrap gap-2">
           {FINISH_FILTERS.map((finish) => {
@@ -489,9 +597,11 @@ export function CatalogPage({
               aria-label="Browse catalogue categories"
               className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar border-b border-[#E6E2DA]"
             >
-              {CATALOGUE_CATEGORIES.map((cat) => {
+              {visibleCategories.map((cat) => {
                 const isActive = activeCategory === cat.id;
-                const hasSubs = (CATALOGUE_SUBCATEGORY_GROUPS[cat.id]?.length ?? 0) > 0;
+                const hasSubs = (CATALOGUE_SUBCATEGORY_GROUPS[cat.id] ?? []).some((g) =>
+                  g.items.some((item) => (subcategoryCounts[`${cat.id}::${item}`] ?? 0) > 0)
+                );
                 const isDropdownOpen = openDropdownCatId === cat.id;
 
                 return (
@@ -533,7 +643,7 @@ export function CatalogPage({
               })}
             </div>
 
-            {openDropdownCatId && openDropdownGroups.length > 0 && (
+            {openDropdownCatId && visibleDropdownGroups.length > 0 && (
               <div className="aswan-fade-up absolute left-0 right-0 top-full mt-1.5 z-40 rounded-2xl bg-white border border-[#E6E2DA] shadow-[0_18px_42px_rgba(26,29,27,0.12)] p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-3 pb-3 mb-3.5 border-b border-[#F0ECE4]">
                   <div className="flex items-center gap-2.5">
@@ -565,7 +675,7 @@ export function CatalogPage({
                   data-lenis-prevent
                   className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 max-h-[56vh] overflow-y-auto"
                 >
-                  {openDropdownGroups.map((group) => (
+                  {visibleDropdownGroups.map((group) => (
                     <div key={`${openDropdownCatId}-${group.heading}`}>
                       <p className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#7D837F] mb-1.5 px-2">
                         {group.heading}
@@ -573,7 +683,9 @@ export function CatalogPage({
                       <div className="space-y-0.5">
                         {group.items.map((subLabel) => {
                           const isSubSelected =
-                            activeCategory === openDropdownCatId && activeSubcategory === subLabel;
+                            Boolean(activeSubcategory) &&
+                            canonicalSubcategory(activeSubcategory!) === canonicalSubcategory(subLabel) &&
+                            activeCategory === openDropdownCatId;
                           const count = subcategoryCounts[`${openDropdownCatId}::${subLabel}`] ?? 0;
 
                           return (
@@ -590,11 +702,7 @@ export function CatalogPage({
                               <span className="truncate">{subLabel}</span>
                               <span
                                 className={`text-[11px] tabular-nums shrink-0 ${
-                                  isSubSelected
-                                    ? 'text-[#244237] font-semibold'
-                                    : count > 0
-                                      ? 'text-[#7D837F]'
-                                      : 'text-[#B8B1A5]'
+                                  isSubSelected ? 'text-[#244237] font-semibold' : 'text-[#7D837F]'
                                 }`}
                               >
                                 {count}

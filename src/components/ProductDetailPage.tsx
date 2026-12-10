@@ -39,6 +39,7 @@ import {
   type ProductVariantGroup,
   type ProductVariantOption,
 } from '../data/productVariants';
+import { OptionDiagramSvg } from './OptionDiagramSvg';
 import { ResilientImage } from './ResilientImage';
 
 type DetailTabId =
@@ -1065,7 +1066,7 @@ export function ProductDetailPage({
                         ))}
                       </div>
                     ) : (
-                      <div className="flex flex-wrap gap-2.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         {group.options.map((opt) => {
                           const selected = activeOpt?.id === opt.id;
                           const optionPrice = renderOptionPrice(opt);
@@ -1075,17 +1076,36 @@ export function ProductDetailPage({
                               type="button"
                               onClick={() => handleSelectVariant(opt)}
                               aria-pressed={selected}
-                              className={`min-w-[116px] px-3.5 py-2 rounded-xl border text-center sm:text-left transition-all cursor-pointer ${
+                              className={`relative p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col ${
                                 selected
-                                  ? 'border-2 border-[#244237] bg-[#EBF1EE]/40 text-[#1A1D1B] shadow-2xs'
+                                  ? 'border-2 border-[#244237] bg-[#EBF1EE]/45 text-[#1A1D1B] shadow-2xs'
                                   : 'border-[#E6E2DA] bg-white text-[#1A1D1B] hover:border-[#BEB7AC]'
                               }`}
                             >
-                              <span className="block text-xs font-semibold">
+                              {selected && (
+                                <span className="absolute top-1.5 right-1.5 z-10 w-4 h-4 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs">
+                                  <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                                </span>
+                              )}
+                              <div
+                                className={`w-full h-[64px] sm:h-[70px] rounded-lg border flex items-center justify-center px-1.5 py-1 mb-2 ${
+                                  selected
+                                    ? 'bg-white border-[#C8DAD2]'
+                                    : 'bg-[#FAF9F7] border-[#EAE6DF]'
+                                }`}
+                              >
+                                <OptionDiagramSvg
+                                  optionId={opt.id}
+                                  groupId={group.id}
+                                  label={opt.label}
+                                  selected={selected}
+                                />
+                              </div>
+                              <span className="block text-[11.5px] sm:text-xs font-semibold leading-snug line-clamp-2">
                                 {opt.label}
                               </span>
                               <span
-                                className={`block text-[11px] mt-0.5 tabular-nums ${
+                                className={`block text-[11px] mt-auto pt-1 tabular-nums ${
                                   selected
                                     ? 'text-[#244237] font-semibold'
                                     : 'text-[#6C736F]'
