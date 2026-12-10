@@ -16,6 +16,12 @@
 
 ## Log Entries
 
+### 2026-12-10 15:37 (IST) — Align Catalogue Category Tabs 1-to-1 with Navbar Categories & Remove Extra `Coffee Table` Tab
+- **Summary:** Removed the stray `'coffee-table'` top-level category tab from `src/data/catalogueCategories.ts` (which matched `teal-fluted-lounge-sofa-set` via its title and was absent from the main `Navbar`) and restored all Navbar-matched categories (`All`, `Living`, `Sofas`, `Bedroom`, `Mattress`, `Dining`, `Study Room`, `Storage`, `Outdoor`) in `src/components/CatalogPage.tsx` tabs instead of hiding categories without stocked items.
+- **Files Changed:** `src/data/catalogueCategories.ts`, `src/components/CatalogPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`).
+
 ### 2026-12-10 15:26 (IST) — Fix Swapped Azura/Noora Bed Photos & Isolate Per-Color Variant Galleries (`variantGalleries`)
 - **Summary:** Visually audited all `168` product images across the `28` folders and found `2` misplaced Noora taupe scalloped petal closeup/leg photos inside `azura-navy-wing-bed` (`04_headboard_quilting_closeup.webp` and `06_footboard_gold_leg_detail.webp`), moved them to `noora-scallop-petal-bed` locally and in Supabase Storage `products` bucket, and added `variantGalleries` support in `ProductExtendedInfo` (`productDetails.ts`, `newCatalogueProducts.ts`, `ProductDetailPage.tsx`) so multi-colorway items (`serena-channel-bed`, `modena-modular-corner-set`, `marigold-hairpin-channel-sofa`) display only the active colorway's `6` angles in the gallery strip and switch galleries cleanly when another shade is clicked.
 - **Files Changed:** `src/data/newCatalogueProducts.ts`, `src/data/productDetails.ts`, `src/components/ProductDetailPage.tsx`, `AGENT_HISTORY.md`

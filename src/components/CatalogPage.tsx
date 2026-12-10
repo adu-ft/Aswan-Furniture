@@ -170,17 +170,6 @@ export function CatalogPage({
   const openDropdownMeta = openDropdownCatId
     ? CATALOGUE_CATEGORIES.find((c) => c.id === openDropdownCatId)
     : undefined;
-  const openDropdownGroups = openDropdownCatId
-    ? CATALOGUE_SUBCATEGORY_GROUPS[openDropdownCatId] ?? []
-    : [];
-
-  const visibleCategories = useMemo(
-    () =>
-      CATALOGUE_CATEGORIES.filter(
-        (cat) => cat.id === 'all' || products.some((p) => matchesCatalogueCategory(p, cat.id))
-      ),
-    [products]
-  );
 
   const subcategoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -202,7 +191,7 @@ export function CatalogPage({
     const options: { label: string; count: number }[] = [];
     const sourceCategories =
       activeCategory === 'all'
-        ? visibleCategories.filter((c) => c.id !== 'all').map((c) => c.id)
+        ? CATALOGUE_CATEGORIES.filter((c) => c.id !== 'all').map((c) => c.id)
         : [activeCategory];
 
     for (const catId of sourceCategories) {
@@ -222,7 +211,7 @@ export function CatalogPage({
       }
     }
     return options;
-  }, [activeCategory, products, visibleCategories]);
+  }, [activeCategory, products]);
 
   const visibleDropdownGroups = useMemo(() => {
     if (!openDropdownCatId) return [];
@@ -597,7 +586,7 @@ export function CatalogPage({
               aria-label="Browse catalogue categories"
               className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar border-b border-[#E6E2DA]"
             >
-              {visibleCategories.map((cat) => {
+              {CATALOGUE_CATEGORIES.map((cat) => {
                 const isActive = activeCategory === cat.id;
                 const hasSubs = (CATALOGUE_SUBCATEGORY_GROUPS[cat.id] ?? []).some((g) =>
                   g.items.some((item) => (subcategoryCounts[`${cat.id}::${item}`] ?? 0) > 0)

@@ -10,7 +10,6 @@ export type CatalogueCategoryId =
   | 'dining'
   | 'study-room'
   | 'tv-unit'
-  | 'coffee-table'
   | 'outdoor';
 
 export interface CatalogueCategoryMeta {
@@ -88,14 +87,6 @@ export const CATALOGUE_CATEGORIES: CatalogueCategoryMeta[] = [
     eyebrowLabel: 'Storage & Media',
   },
   {
-    id: 'coffee-table',
-    tabLabel: 'Coffee Table',
-    sidebarLabel: 'Coffee & Center Tables',
-    viewAllLabel: 'View Coffee Tables',
-    pageHeading: 'Browse Solid-Wood Coffee & Center Tables',
-    eyebrowLabel: 'Living Room Accents',
-  },
-  {
     id: 'outdoor',
     tabLabel: 'Outdoor',
     sidebarLabel: 'Outdoor & Balcony',
@@ -119,12 +110,6 @@ export const CATALOGUE_SUBCATEGORY_GROUPS: Record<CatalogueCategoryId, NavGroup[
   dining: getNavGroupsForNavId('Dining'),
   'study-room': getNavGroupsForNavId('Study Room'),
   'tv-unit': getNavGroupsForNavId('Storage'),
-  'coffee-table': [
-    {
-      heading: 'TABLES',
-      items: ['Center Table', 'Coffee Table', 'Side Table'],
-    },
-  ],
   outdoor: getNavGroupsForNavId('Outdoor'),
 };
 
@@ -219,8 +204,6 @@ export function matchesCatalogueCategory(
         searchable.includes('wardrobe') ||
         searchable.includes('tv')
       );
-    case 'coffee-table':
-      return searchable.includes('coffee') || searchable.includes('center table');
     case 'outdoor':
       return (
         searchable.includes('outdoor') ||
