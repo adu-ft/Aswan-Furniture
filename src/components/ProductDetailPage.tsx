@@ -182,25 +182,37 @@ export function ProductDetailPage({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product.id]);
 
+  const activeGallery = useMemo(() => {
+    if (!details) return [];
+    if (details.variantGalleries) {
+      for (const optId of Object.values(selectedVariants)) {
+        if (optId && details.variantGalleries[optId]) {
+          return details.variantGalleries[optId];
+        }
+      }
+    }
+    return details.gallery;
+  }, [details, selectedVariants]);
+
   // Keyboard navigation inside lightbox
   useEffect(() => {
-    if (!lightboxOpen || !details) return;
+    if (!lightboxOpen || activeGallery.length === 0) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxOpen(false);
       if (e.key === 'ArrowRight') {
         setPreviewImageOverride(null);
-        setActiveSlideIdx((prev) => (prev + 1) % details.gallery.length);
+        setActiveSlideIdx((prev) => (prev + 1) % activeGallery.length);
       }
       if (e.key === 'ArrowLeft') {
         setPreviewImageOverride(null);
         setActiveSlideIdx(
-          (prev) => (prev - 1 + details.gallery.length) % details.gallery.length
+          (prev) => (prev - 1 + activeGallery.length) % activeGallery.length
         );
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [lightboxOpen, details]);
+  }, [lightboxOpen, activeGallery]);
 
   const selectedOptionByGroup = useMemo(() => {
     const map: Record<string, ProductVariantOption | undefined> = {};
@@ -298,7 +310,7 @@ export function ProductDetailPage({
 
   if (!details) return null;
 
-  const activeSlide = details.gallery[activeSlideIdx] || details.gallery[0];
+  const activeSlide = activeGallery[activeSlideIdx] || activeGallery[0];
   const isShowingPhoto = Boolean(previewImageOverride) || activeSlide.type === 'photo';
   const stageImage = previewImageOverride ?? activeSlide.image;
 
@@ -470,7 +482,7 @@ export function ProductDetailPage({
             <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4">
               {/* Thumbnail Strip (Vertical on sm+, Horizontal on mobile) */}
               <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar sm:w-[76px] shrink-0">
-                {details.gallery.map((slide, idx) => {
+                {activeGallery.map((slide, idx) => {
                   const isActive = !previewImageOverride && idx === activeSlideIdx;
                   return (
                     <button
@@ -740,7 +752,7 @@ export function ProductDetailPage({
                       : activeSlide.caption}
                   </span>
                   <span className="tabular-nums shrink-0 font-medium text-[#4E5551]">
-                    {activeSlideIdx + 1} / {details.gallery.length}
+                    {activeSlideIdx + 1} / {activeGallery.length}
                   </span>
                 </p>
 
@@ -958,8 +970,14 @@ export function ProductDetailPage({
 
                 const handleSelectVariant = (opt: ProductVariantOption) => {
                   setSelectedVariants((prev) => ({ ...prev, [group.id]: opt.id }));
+                  const nextGallery = details.variantGalleries?.[opt.id] ?? activeGallery;
+                  if (details.variantGalleries?.[opt.id]) {
+                    setActiveSlideIdx(0);
+                    setPreviewImageOverride(null);
+                    return;
+                  }
                   if (group.kind === 'visual-cards' && opt.image) {
-                    const matchedIdx = details.gallery.findIndex(
+                    const matchedIdx = nextGallery.findIndex(
                       (slide) => slide.type === 'photo' && slide.image === opt.image
                     );
                     if (matchedIdx >= 0) {
@@ -988,7 +1006,7 @@ export function ProductDetailPage({
                           type="button"
                           onClick={() => {
                             setPreviewImageOverride(null);
-                            setActiveSlideIdx(details.gallery.length - 1);
+                            setActiveSlideIdx(activeGallery.length - 1);
                           }}
                           className="inline-flex items-center gap-1 text-[#244237] font-medium hover:underline cursor-pointer shrink-0"
                         >
@@ -1999,7 +2017,7 @@ export function ProductDetailPage({
               e.stopPropagation();
               setPreviewImageOverride(null);
               setActiveSlideIdx(
-                (prev) => (prev - 1 + details.gallery.length) % details.gallery.length
+                (prev) => (prev - 1 + activeGallery.length) % activeGallery.length
               );
             }}
             aria-label="Previous gallery image"
@@ -2032,7 +2050,7 @@ export function ProductDetailPage({
             onClick={(e) => {
               e.stopPropagation();
               setPreviewImageOverride(null);
-              setActiveSlideIdx((prev) => (prev + 1) % details.gallery.length);
+              setActiveSlideIdx((prev) => (prev + 1) % activeGallery.length);
             }}
             aria-label="Next gallery image"
             className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"

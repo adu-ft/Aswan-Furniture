@@ -41,7 +41,11 @@ interface NewBedSeed {
   highlights: [string, string, string];
   baseFolder: string;
   angles: GalleryAngleSpec[];
-  extraVariantSlides?: GalleryAngleSpec[];
+  extraColorVariant?: {
+    defaultOptionId: string;
+    altOptionId: string;
+    angles: GalleryAngleSpec[];
+  };
   colorVariants: VariantColorSpec[];
   defaultStorageId?: 'without-storage' | 'with-box-storage' | 'hydraulic-storage';
   rating: number;
@@ -78,7 +82,11 @@ interface NewSofaSeed {
   highlights: [string, string, string];
   baseFolder: string;
   angles: GalleryAngleSpec[];
-  extraVariantSlides?: GalleryAngleSpec[];
+  extraColorVariant?: {
+    defaultOptionId: string;
+    altOptionId: string;
+    angles: GalleryAngleSpec[];
+  };
   colorVariants: VariantColorSpec[];
   configOptions: { id: string; label: string; priceDelta: number }[];
   defaultConfigId: string;
@@ -123,9 +131,7 @@ const BED_SEEDS: NewBedSeed[] = [
       { id: 'side', label: 'Side Profile', caption: 'Low-clearance side silhouette and cushioned side rails', file: '02_side_profile_white_bg.webp' },
       { id: 'lifestyle', label: 'Room View', caption: 'Styled in a contemporary master bedroom suite', file: '03_lifestyle_bedroom_view.webp' },
       { id: 'fabric', label: 'Weave Closeup', caption: 'Textured sapphire-navy weave along the layered border', file: '04_headboard_fabric_closeup.webp' },
-      { id: 'quilt', label: 'Border Stitch', caption: 'Precision double-piped upholstery seam detail', file: '04_headboard_quilting_closeup.webp' },
       { id: 'perspective', label: 'High Angle', caption: 'Overhead perspective showing mattress deck depth', file: '05_high_angle_perspective_view.webp' },
-      { id: 'gold-leg', label: 'Corner Foot', caption: 'Softly rounded corner apron and upholstered foot detail', file: '06_footboard_gold_leg_detail.webp' },
       { id: 'leg-close', label: 'Base Trim', caption: 'Mitered navy corner wrap for barefoot comfort', file: '06_footboard_leg_detail_closeup.webp' },
     ],
     colorVariants: [
@@ -170,7 +176,9 @@ const BED_SEEDS: NewBedSeed[] = [
       { id: 'hero', label: '3/4 Front', caption: 'Full petal headboard and matching quilted footboard', file: '01_main_hero_3_4_angle_white_bg.webp' },
       { id: 'side', label: 'Side Profile', caption: 'Sculpted rail flow and brass leg elevation', file: '02_side_profile_white_bg.webp' },
       { id: 'lifestyle', label: 'Room View', caption: 'Warm taupe velvet paired with soft ivory bedding', file: '03_lifestyle_bedroom_view.webp' },
+      { id: 'quilt', label: 'Petal & Diamond', caption: 'Diamond-quilted center petal and piped scalloped ear closeup', file: '04_headboard_quilting_closeup.webp' },
       { id: 'perspective', label: 'High Angle', caption: 'Symmetrical high angle showing petal depth and brass feet', file: '05_high_angle_perspective_view.webp' },
+      { id: 'gold-leg', label: 'Brass Foot & Petal', caption: 'Scalloped footboard flutes atop brushed brass tapered leg', file: '06_footboard_gold_leg_detail.webp' },
     ],
     colorVariants: [
       { id: 'warm-taupe', label: 'Warm Taupe', swatch: '#B39F91', priceDelta: 0, imageFile: '01_main_hero_3_4_angle_white_bg.webp' },
@@ -218,14 +226,18 @@ const BED_SEEDS: NewBedSeed[] = [
       { id: 'perspective', label: 'High Angle', caption: 'Wraparound rounded footboard geometry', file: '05_high_angle_perspective_view.webp' },
       { id: 'legs', label: 'Matte Legs', caption: 'Powder-coated angled black steel corner legs', file: '06_footboard_matte_black_leg_detail.webp' },
     ],
-    extraVariantSlides: [
-      { id: 'terracotta-hero', label: 'Terracotta Front', caption: 'Terracotta Suede edition with matching channel footboard', file: 'terracotta/01_main_hero_3_4_angle_white_bg.webp' },
-      { id: 'terracotta-room', label: 'Terracotta Suite', caption: 'Terracotta Suede edition in warm sunlit bedroom', file: 'terracotta/03_lifestyle_bedroom_view.webp' },
-      { id: 'terracotta-tufting', label: 'Terracotta Pleats', caption: 'Deep rust channel stitching closeup', file: 'terracotta/04_headboard_channel_tufting_closeup.webp' },
-      { id: 'terracotta-side', label: 'Terracotta Side', caption: 'Terracotta Suede side rail elevation', file: 'terracotta/02_side_profile_white_bg.webp' },
-      { id: 'terracotta-perspective', label: 'Terracotta Angle', caption: 'Terracotta Suede overhead deck angle', file: 'terracotta/05_high_angle_perspective_view.webp' },
-      { id: 'terracotta-legs', label: 'Terracotta Leg', caption: 'Terracotta corner wrap and black steel foot', file: 'terracotta/06_footboard_matte_black_leg_detail.webp' },
-    ],
+    extraColorVariant: {
+      defaultOptionId: 'warm-sand',
+      altOptionId: 'terracotta-suede',
+      angles: [
+        { id: 'terracotta-hero', label: 'Terracotta Front', caption: 'Terracotta Suede edition with matching channel footboard', file: 'terracotta/01_main_hero_3_4_angle_white_bg.webp' },
+        { id: 'terracotta-side', label: 'Terracotta Side', caption: 'Terracotta Suede side rail elevation', file: 'terracotta/02_side_profile_white_bg.webp' },
+        { id: 'terracotta-room', label: 'Terracotta Suite', caption: 'Terracotta Suede edition in warm sunlit bedroom', file: 'terracotta/03_lifestyle_bedroom_view.webp' },
+        { id: 'terracotta-tufting', label: 'Terracotta Pleats', caption: 'Deep rust channel stitching closeup', file: 'terracotta/04_headboard_channel_tufting_closeup.webp' },
+        { id: 'terracotta-perspective', label: 'Terracotta Angle', caption: 'Terracotta Suede overhead deck angle', file: 'terracotta/05_high_angle_perspective_view.webp' },
+        { id: 'terracotta-legs', label: 'Terracotta Leg', caption: 'Terracotta corner wrap and black steel foot', file: 'terracotta/06_footboard_matte_black_leg_detail.webp' },
+      ],
+    },
     colorVariants: [
       { id: 'warm-sand', label: 'Warm Sand', swatch: '#C6B9AA', priceDelta: 0, imageFile: '01_main_hero_3_4_angle_white_bg.webp' },
       { id: 'terracotta-suede', label: 'Terracotta Suede', swatch: '#A6522E', priceDelta: 1500, imageFile: 'terracotta/01_main_hero_3_4_angle_white_bg.webp' },
@@ -1110,14 +1122,18 @@ const SOFA_SEEDS: NewSofaSeed[] = [
       { id: 'perspective', label: 'High Angle', caption: '8-seater traffic layout around matching center table', file: '05_high_angle_perspective_view.webp' },
       { id: 'foot', label: 'Base Trim', caption: 'Fluted lower corner seam over solid wood glides', file: '06_lower_corner_stitching_foot_detail.webp' },
     ],
-    extraVariantSlides: [
-      { id: 'rose-hero', label: 'Dusty Rose Set', caption: 'Dusty Mauve Rose & Ivory complete suite with matching table & ottomans', file: 'dusty-rose/01_main_hero_3_4_angle_white_bg.webp' },
-      { id: 'rose-room', label: 'Rose Suite View', caption: 'Dusty Rose & Ivory edition in sunlit Scandinavian living room', file: 'dusty-rose/03_lifestyle_living_room_view.webp' },
-      { id: 'rose-side', label: 'Rose Side', caption: 'Dusty Rose ribbed exterior side rail profile', file: 'dusty-rose/02_side_profile_white_bg.webp' },
-      { id: 'rose-seam', label: 'Rose Fabric', caption: 'Soft mauve ribbed contrast alongside cream upholstery', file: 'dusty-rose/04_material_seam_pillow_closeup.webp' },
-      { id: 'rose-perspective', label: 'Rose High Angle', caption: 'Dusty Rose overhead conversational footprint', file: 'dusty-rose/05_high_angle_perspective_view.webp' },
-      { id: 'rose-foot', label: 'Rose Corner Foot', caption: 'Mitered mauve lower corner stitching detail', file: 'dusty-rose/06_lower_corner_stitching_foot_detail.webp' },
-    ],
+    extraColorVariant: {
+      defaultOptionId: 'espresso-mocha',
+      altOptionId: 'dusty-rose',
+      angles: [
+        { id: 'rose-hero', label: 'Dusty Rose Set', caption: 'Dusty Mauve Rose & Ivory complete suite with matching table & ottomans', file: 'dusty-rose/01_main_hero_3_4_angle_white_bg.webp' },
+        { id: 'rose-side', label: 'Rose Side', caption: 'Dusty Rose ribbed exterior side rail profile', file: 'dusty-rose/02_side_profile_white_bg.webp' },
+        { id: 'rose-room', label: 'Rose Suite View', caption: 'Dusty Rose & Ivory edition in sunlit Scandinavian living room', file: 'dusty-rose/03_lifestyle_living_room_view.webp' },
+        { id: 'rose-seam', label: 'Rose Fabric', caption: 'Soft mauve ribbed contrast alongside cream upholstery', file: 'dusty-rose/04_material_seam_pillow_closeup.webp' },
+        { id: 'rose-perspective', label: 'Rose High Angle', caption: 'Dusty Rose overhead conversational footprint', file: 'dusty-rose/05_high_angle_perspective_view.webp' },
+        { id: 'rose-foot', label: 'Rose Corner Foot', caption: 'Mitered mauve lower corner stitching detail', file: 'dusty-rose/06_lower_corner_stitching_foot_detail.webp' },
+      ],
+    },
     colorVariants: [
       { id: 'espresso-mocha', label: 'Espresso Mocha & Ivory', swatch: '#5E3D2E', priceDelta: 0, imageFile: '01_main_hero_3_4_angle_white_bg.webp' },
       { id: 'dusty-rose', label: 'Dusty Rose & Ivory', swatch: '#BA8587', priceDelta: 0, imageFile: 'dusty-rose/01_main_hero_3_4_angle_white_bg.webp' },
@@ -1227,14 +1243,18 @@ const SOFA_SEEDS: NewSofaSeed[] = [
       { id: 'perspective', label: 'High Angle', caption: 'Wide two-cushion deck and tall square backrest', file: '05_high_angle_perspective_view.webp' },
       { id: 'hairpin', label: 'Hairpin Leg', caption: 'Matte gunmetal-black steel hairpin corner frame', file: '06_lower_corner_gunmetal_leg_detail.webp' },
     ],
-    extraVariantSlides: [
-      { id: 'ivory-hero', label: 'Ivory Front', caption: 'Warm Ivory Velvet colorway on hairline steel legs', file: 'warm-ivory/01_main_hero_3_4_angle_white_bg.webp' },
-      { id: 'ivory-room', label: 'Ivory Room', caption: 'Warm Ivory edition in bright Scandinavian apartment', file: 'warm-ivory/03_lifestyle_living_room_view.webp' },
-      { id: 'ivory-side', label: 'Ivory Side', caption: 'Warm Ivory side track arm & cushioned profile', file: 'warm-ivory/02_side_profile_white_bg.webp' },
-      { id: 'ivory-pillow', label: 'Ivory Closeup', caption: 'Warm Ivory fluted channel velvet and piped cushions', file: 'warm-ivory/04_velvet_channel_pillow_closeup.webp' },
-      { id: 'ivory-perspective', label: 'Ivory Angle', caption: 'Warm Ivory deep deck perspective', file: 'warm-ivory/05_high_angle_perspective_view.webp' },
-      { id: 'ivory-leg', label: 'Ivory Base', caption: 'Warm Ivory lower apron & subtle wood/steel support', file: 'warm-ivory/06_lower_corner_wood_block_foot_detail.webp' },
-    ],
+    extraColorVariant: {
+      defaultOptionId: 'mustard-ochre',
+      altOptionId: 'warm-ivory',
+      angles: [
+        { id: 'ivory-hero', label: 'Ivory Front', caption: 'Warm Ivory Velvet colorway on hairline steel legs', file: 'warm-ivory/01_main_hero_3_4_angle_white_bg.webp' },
+        { id: 'ivory-side', label: 'Ivory Side', caption: 'Warm Ivory side track arm & cushioned profile', file: 'warm-ivory/02_side_profile_white_bg.webp' },
+        { id: 'ivory-room', label: 'Ivory Room', caption: 'Warm Ivory edition in bright Scandinavian apartment', file: 'warm-ivory/03_lifestyle_living_room_view.webp' },
+        { id: 'ivory-pillow', label: 'Ivory Closeup', caption: 'Warm Ivory fluted channel velvet and piped cushions', file: 'warm-ivory/04_velvet_channel_pillow_closeup.webp' },
+        { id: 'ivory-perspective', label: 'Ivory Angle', caption: 'Warm Ivory deep deck perspective', file: 'warm-ivory/05_high_angle_perspective_view.webp' },
+        { id: 'ivory-leg', label: 'Ivory Base', caption: 'Warm Ivory lower apron & subtle wood/steel support', file: 'warm-ivory/06_lower_corner_wood_block_foot_detail.webp' },
+      ],
+    },
     colorVariants: [
       { id: 'mustard-ochre', label: 'Mustard Ochre Velvet', swatch: '#B9781D', priceDelta: 0, imageFile: '01_main_hero_3_4_angle_white_bg.webp' },
       { id: 'warm-ivory', label: 'Warm Ivory Velvet', swatch: '#DCD5CA', priceDelta: 0, imageFile: 'warm-ivory/01_main_hero_3_4_angle_white_bg.webp' },
@@ -1444,17 +1464,45 @@ function toGallerySlides(folder: string, angles: GalleryAngleSpec[]): ProductGal
   }));
 }
 
+function buildGalleries(
+  baseFolder: string,
+  angles: GalleryAngleSpec[],
+  blueprintCaption: string,
+  extraColorVariant?: { defaultOptionId: string; altOptionId: string; angles: GalleryAngleSpec[] }
+): {
+  gallery: ProductGallerySlide[];
+  variantGalleries?: Record<string, ProductGallerySlide[]>;
+} {
+  const blueprintSlide: ProductGallerySlide = {
+    id: 'blueprint',
+    label: 'Dimensions',
+    caption: blueprintCaption,
+    type: 'blueprint',
+  };
+  const gallery: ProductGallerySlide[] = [...toGallerySlides(baseFolder, angles), blueprintSlide];
+
+  if (!extraColorVariant) {
+    return { gallery };
+  }
+
+  const variantGalleries: Record<string, ProductGallerySlide[]> = {
+    [extraColorVariant.defaultOptionId]: gallery,
+    [extraColorVariant.altOptionId]: [
+      ...toGallerySlides(baseFolder, extraColorVariant.angles),
+      blueprintSlide,
+    ],
+  };
+
+  return { gallery, variantGalleries };
+}
+
 function buildBedExtendedInfo(seed: NewBedSeed): ProductExtendedInfo {
-  const gallery: ProductGallerySlide[] = [
-    ...toGallerySlides(seed.baseFolder, seed.angles),
-    ...(seed.extraVariantSlides ? toGallerySlides(seed.baseFolder, seed.extraVariantSlides) : []),
-    {
-      id: 'blueprint',
-      label: 'Dimensions',
-      caption: 'Technical elevation & room clearance blueprint',
-      type: 'blueprint',
-    },
-  ];
+  const { gallery, variantGalleries } = buildGalleries(
+    seed.baseFolder,
+    seed.angles,
+    'Technical elevation & room clearance blueprint',
+    seed.extraColorVariant
+  );
 
   return {
     sku: seed.sku,
@@ -1476,6 +1524,7 @@ function buildBedExtendedInfo(seed: NewBedSeed): ProductExtendedInfo {
       { label: 'Delivery & Assembly', score: 4.8 },
     ],
     gallery,
+    variantGalleries,
     dimensionBlueprint: {
       width: seed.width,
       depth: seed.depth,
@@ -1550,16 +1599,12 @@ function buildBedExtendedInfo(seed: NewBedSeed): ProductExtendedInfo {
 }
 
 function buildSofaExtendedInfo(seed: NewSofaSeed): ProductExtendedInfo {
-  const gallery: ProductGallerySlide[] = [
-    ...toGallerySlides(seed.baseFolder, seed.angles),
-    ...(seed.extraVariantSlides ? toGallerySlides(seed.baseFolder, seed.extraVariantSlides) : []),
-    {
-      id: 'blueprint',
-      label: 'Dimensions',
-      caption: 'Technical seating depth & doorway clearance blueprint',
-      type: 'blueprint',
-    },
-  ];
+  const { gallery, variantGalleries } = buildGalleries(
+    seed.baseFolder,
+    seed.angles,
+    'Technical seating depth & doorway clearance blueprint',
+    seed.extraColorVariant
+  );
 
   return {
     sku: seed.sku,
@@ -1581,6 +1626,7 @@ function buildSofaExtendedInfo(seed: NewSofaSeed): ProductExtendedInfo {
       { label: 'White-Glove Setup', score: 4.8 },
     ],
     gallery,
+    variantGalleries,
     dimensionBlueprint: {
       width: seed.width,
       depth: seed.depth,

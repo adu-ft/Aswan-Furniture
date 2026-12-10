@@ -65,6 +65,7 @@ export interface ProductExtendedInfo {
   ratingDistribution: [number, number, number, number, number]; // [5★, 4★, 3★, 2★, 1★]
   aspectRatings: { label: string; score: number }[];
   gallery: ProductGallerySlide[];
+  variantGalleries?: Record<string, ProductGallerySlide[]>;
   dimensionBlueprint: ProductDimensionBlueprint;
   craftPillars: { title: string; detail: string }[];
   specGroups: ProductSpecGroup[];

@@ -16,6 +16,12 @@
 
 ## Log Entries
 
+### 2026-12-10 15:26 (IST) — Fix Swapped Azura/Noora Bed Photos & Isolate Per-Color Variant Galleries (`variantGalleries`)
+- **Summary:** Visually audited all `168` product images across the `28` folders and found `2` misplaced Noora taupe scalloped petal closeup/leg photos inside `azura-navy-wing-bed` (`04_headboard_quilting_closeup.webp` and `06_footboard_gold_leg_detail.webp`), moved them to `noora-scallop-petal-bed` locally and in Supabase Storage `products` bucket, and added `variantGalleries` support in `ProductExtendedInfo` (`productDetails.ts`, `newCatalogueProducts.ts`, `ProductDetailPage.tsx`) so multi-colorway items (`serena-channel-bed`, `modena-modular-corner-set`, `marigold-hairpin-channel-sofa`) display only the active colorway's `6` angles in the gallery strip and switch galleries cleanly when another shade is clicked.
+- **Files Changed:** `src/data/newCatalogueProducts.ts`, `src/data/productDetails.ts`, `src/components/ProductDetailPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** Moved `04_headboard_quilting_closeup.webp` and `06_footboard_gold_leg_detail.webp` from `products/catalogue/azura-navy-wing-bed/` to `products/catalogue/noora-scallop-petal-bed/` in Supabase Storage; upserted updated `25` rows in `public.products`.
+- **Verification:** Contact-sheet visual audit across all `168` images, Supabase Storage `POST`/`DELETE` (`200`), `seed_products.mjs` upsert (`25` rows), `npm run lint` (`tsc --noEmit`), and `npm run build` (`vite build`) passed (`exit code 0`).
+
 ### 2026-12-10 15:12 (IST) — Add Architectural Vector Diagrams to All Product Option Cards (`OptionDiagramSvg`)
 - **Summary:** Created `src/components/OptionDiagramSvg.tsx` rendering crisp, color-coded architectural SVG floorplans and elevation diagrams for every product size, seating layout, and storage option (Bed Sizes `72"×78" King` / `60"×78" Queen` / `36"×78" Single`, Bed Storage `Platform Open Base` / `Box Compartments` / `Hydraulic Lift`, Sofa Alignments `Left Chaise` / `Right Chaise` / `6-Seater L-Shape` / `Left-Return` / `Right-Return` / `Corner + Table + 2 Ottomans`, Sets `3+1+1 + Table` / `3+1+1` / `3+2` / `3+1` / `Pair of Armchairs`, and `2/3/4-Seater` widths) and integrated it into the variant option grid in `src/components/ProductDetailPage.tsx` (updating `AGENTS.md`).
 - **Files Changed:** `src/components/OptionDiagramSvg.tsx`, `src/components/ProductDetailPage.tsx`, `AGENTS.md`, `AGENT_HISTORY.md`
