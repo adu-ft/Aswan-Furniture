@@ -1,4 +1,5 @@
 import { productUrl } from '../lib/storage';
+import { BATCH2_PRODUCT_EXTENDED_INFO } from './catalogueBatch2';
 import { IMAGES } from './catalog';
 import { NEW_PRODUCT_EXTENDED_INFO } from './newCatalogueProducts';
 
@@ -76,6 +77,7 @@ export interface ProductExtendedInfo {
 
 export const PRODUCT_EXTENDED_INFO: Record<string, ProductExtendedInfo> = {
   ...NEW_PRODUCT_EXTENDED_INFO,
+  ...BATCH2_PRODUCT_EXTENDED_INFO,
 };
 
 export function getEstimatedDeliveryInfo(pincode: string, leadTime: string): {

@@ -38,7 +38,7 @@ Client-side navigation uses URL hash routes (no React Router):
   - `LeadsDashboardPage.tsx` — Protected admin view for captured leads (`#leads`), with search, source filter, phone copy, and **Export Excel (`.xlsx`)**
   - `PoliciesPage.tsx` — Full 8-section **Customer Policies & Terms of Service** page (`#policies/<section>`)
 - **Static & Catalog Data (`src/data/`):**
-  - `catalog.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `newCatalogueProducts.ts`, `policies.ts`, `productDetails.ts`, `productVariants.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`
+  - `catalog.ts`, `catalogueBatch2.ts`, `catalogueCategories.ts`, `customiseOptions.ts`, `navigation.ts`, `newCatalogueProducts.ts`, `policies.ts`, `productDetails.ts`, `productVariants.ts`, `variantsLiving.ts`, `variantsBedroomStorage.ts`
 - **Client Helpers (`src/lib/`):**
   - `storage.ts` — `storageUrl`, `productUrl`, and `assetUrl` helpers resolving Supabase Storage objects through same-origin `/__supabase_storage/<bucket>/<path>` (served locally from `src/assets` + `.local-catalogue-cache` in Vite dev/preview, and edge-cached via `worker.js` in production to prevent Indian ISP `*.supabase.co` timeouts)
   - `supabase.ts` — `saveCustomerLead` (`POST /__supabase_rest/v1/customer_leads`) & `fetchAdminLeads` (`POST /__supabase_rest/v1/rpc/admin_get_leads`)

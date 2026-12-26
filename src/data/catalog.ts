@@ -1,4 +1,5 @@
 import { assetUrl, productUrl } from '../lib/storage';
+import { BATCH2_PRODUCTS } from './catalogueBatch2';
 import { NEW_CATALOGUE_PRODUCTS } from './newCatalogueProducts';
 
 export type RoomCategory = 'Living' | 'Bedroom' | 'Storage' | 'Dining';
@@ -85,11 +86,11 @@ export const IMAGES = {
   brandEmblem: assetUrl('images/aswan_emblem_light_1796047413301.webp'),
   brandLockup: assetUrl('images/aswan_lockup_light_1796047413875.webp'),
   brandLockupTransparent: assetUrl('images/aswan_lockup_transparent.webp'),
-  factoryOverview: assetUrl('images/factory_overview_1796128296588.webp'),
-  factoryJoinery: assetUrl('images/factory_joinery_1796128298229.webp'),
-  factoryTailoring: assetUrl('images/factory_tailoring_1796128298847.webp'),
-  factoryPolishing: assetUrl('images/factory_polishing_1796128300349.webp'),
-  factoryDispatch: assetUrl('images/factory_dispatch_1796128300857.webp'),
+  factoryOverview: assetUrl('images/factory_overview_v2.webp'),
+  factoryJoinery: assetUrl('images/factory_joinery_v2.webp'),
+  factoryTailoring: assetUrl('images/factory_tailoring_v2.webp'),
+  factoryPolishing: assetUrl('images/factory_polishing_v2.webp'),
+  factoryDispatch: assetUrl('images/factory_dispatch_v2.webp'),
   customStudioHero: assetUrl('images/custom_furniture_studio_1796133923266.webp'),
   customStudioTablet: assetUrl('images/custom_studio_tablet_1796144617381.webp'),
   customStudioMobile: assetUrl('images/custom_studio_mobile_1796144618518.webp'),
@@ -146,7 +147,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-export const PRODUCTS: Product[] = [...NEW_CATALOGUE_PRODUCTS];
+export const PRODUCTS: Product[] = [...NEW_CATALOGUE_PRODUCTS, ...BATCH2_PRODUCTS];
 
 export const CATEGORIES: {
   id: RoomCategory;

@@ -111,10 +111,12 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
-          // Avoid shipping raw unoptimized source images copied from public/products catalogue
-          const distRawCatalogue = path.resolve(distDir, 'products catalogue');
-          if (fs.existsSync(distRawCatalogue)) {
-            fs.rmSync(distRawCatalogue, {recursive: true, force: true});
+          // Avoid shipping raw unoptimized source images copied from public/
+          for (const rawFolder of ['products catalogue', 'Product images']) {
+            const distRawDir = path.resolve(distDir, rawFolder);
+            if (fs.existsSync(distRawDir)) {
+              fs.rmSync(distRawDir, {recursive: true, force: true});
+            }
           }
         },
       },

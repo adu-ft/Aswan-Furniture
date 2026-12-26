@@ -9,6 +9,7 @@ coverage/
 .wrangler/
 .dev.vars
 public/products catalogue/
+public/Product images/
 .local-catalogue-cache/
 
 

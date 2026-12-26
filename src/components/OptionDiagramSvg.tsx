@@ -634,6 +634,16 @@ function renderDiagramContent(
       </g>
     );
   }
+  if (id === '1-seater' || (text.includes('1-seater') && !text.includes('3'))) {
+    return (
+      <g>
+        <ArmchairTopDown x={64} y={20} p={p} />
+        <text x={78} y={66} textAnchor="middle" fontSize="8.5" fontWeight="600" fill={p.muted}>
+          1-Seat Lounge
+        </text>
+      </g>
+    );
+  }
 
   // 5. Individual Linear Sofa Widths (4-Seater, 3-Seater, 2-Seater)
   if (text.includes('4-seater') || text.includes('104"')) {

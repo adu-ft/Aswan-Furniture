@@ -1,5 +1,6 @@
 # Exclude unused chat upload attachments and raw source catalogue folder from Cloudflare Workers asset uploads
 assets/aistudio/
 products catalogue/
+Product images/
 
 
