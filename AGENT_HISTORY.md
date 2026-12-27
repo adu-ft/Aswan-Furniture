@@ -16,6 +16,24 @@
 
 ## Log Entries
 
+### 2026-12-27 11:35 (IST) — Clean PDP Heading (Remove Variant Suffix) & Remove Storefront Italics
+- **Summary:** Removed the parenthetical `({titleVariantSuffix})` (colour, size, storage) from the product `<h1>` in `ProductDetailPage.tsx` so product titles stay clean and editorial (selections remain clearly shown in the pickers below and carry into bag/checkout). Removed `italic` styling across public storefront headings and labels (`CustomiseFurnitureSection.tsx`, `CustomiseStudioPage.tsx`, `FestiveBanner.tsx`, `PoliciesPage.tsx`) in favour of upright serif typography.
+- **Files Changed:** `src/components/ProductDetailPage.tsx`, `src/components/CustomiseFurnitureSection.tsx`, `src/components/CustomiseStudioPage.tsx`, `src/components/FestiveBanner.tsx`, `src/components/PoliciesPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** Confirmed `0` remaining `italic` classes across public storefront components (only architectural SVG annotations in `AtelierSvgs.tsx` and the admin empty-name fallback in `LeadsDashboardPage.tsx` remain); `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`, `3.13s`).
+
+### 2026-12-27 11:25 (IST) — Remove PDP `SPECS` Blueprint Slide & Route All Customise Actions to `#customise` Page
+- **Summary:** Filtered out the `type: 'blueprint'` (`SPECS`) slide from `activeGallery` and removed the `Size Blueprint` shortcut link in `ProductDetailPage.tsx` (leaving the full Specifications tab below untouched). Updated `handleOpenCustomCraft` in `src/App.tsx` to infer the matching piece category (`Sofas`, `Beds`, `Dining Sets`, `Storage`, `Center Tables`, or `Lounge Chairs`) from the product/label and navigate directly to `#customise` (`CustomiseStudioPage`) instead of opening the `CustomCraftModal` popup.
+- **Files Changed:** `src/components/ProductDetailPage.tsx`, `src/App.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`, `3.04s`).
+
+### 2026-12-27 11:12 (IST) — Replace PDP Photo Variant Thumbnails with Rounded Color Swatch Boxes
+- **Summary:** Updated product color selectors on `ProductDetailPage` from photo-thumbnail cards to tactile rounded-edge square color swatch boxes (`rounded-xl`, `w-10 h-10 sm:w-11 sm:h-11`) with automatic light/dark checkmark contrast, active forest-green ring, selected shade indicator pill in the header, and a subtle made-to-order helper line. Added `ASWAN_STANDARD_COLOR_SWATCHES` (`12` curated shades) and `enrichColorVariantGroup` in `src/data/productVariants.ts` so all `75` products filter out duplicate pseudo-shades (e.g. `Suite View` / `Living Room View`) and offer up to `10` distinct deduplicated color boxes without needing separate product photos — while preserving full gallery photo swapping on products that have real `variantGalleries` color sets (indicated by a subtle corner dot).
+- **Files Changed:** `src/data/productVariants.ts`, `src/components/ProductDetailPage.tsx`, `AGENT_HISTORY.md`
+- **Database / Infra Changes:** None
+- **Verification:** `check_swatches.mjs` confirmed all `75` products render clean deduplicated swatch boxes with `0` fake room-view labels; `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`) passed (`exit code 0`, `8.65s`).
+
 ### 2026-12-26 22:16 (IST) — Replace Manufacturing Gallery with 5 Cohesive Branded Aswan Factory Photos (`*_v2.webp`)
 - **Summary:** Generated a cohesive 5-photo branded documentary set for `AboutManufacturingSection` anchored to Slide 1 (`Workshop Floor`, `Carpentry & Joinery`, `Tailoring`, `Hand Finishing`, `Inspection & Dispatch`) depicting the exact same facility architecture (dark charcoal steel trusses, skylights, left clerestory windows, alabaster walls with `#244237` forest-green dado band & brass trim, yellow floor aisle lines, matching `#244237` collared polos with gold Aswan `A` chest crest, tan canvas aprons, and the `ASWAN FURNITURE & INTERIORS — Custom Design. Perfectly Yours.` back-wall sign). Composited Slide 5's crisp sign interior onto Slide 1 to fix a soft `"Yourt."` spelling artifact, encoded all `5` to `1344×756` WebP (`690.5 KB` total), saved them to `src/assets/images/factory_*_v2.webp`, removed the `5` superseded `factory_*_179612829*.webp` files, updated `IMAGES.factory*` in `src/data/catalog.ts`, and uploaded all `5/5` to Supabase Storage `assets` bucket.
 - **Files Changed:** `src/data/catalog.ts`, `src/assets/images/factory_{overview,joinery,tailoring,polishing,dispatch}_v2.webp` (added), `src/assets/images/factory_{overview,joinery,tailoring,polishing,dispatch}_179612829*.webp` (removed), `AGENT_HISTORY.md`

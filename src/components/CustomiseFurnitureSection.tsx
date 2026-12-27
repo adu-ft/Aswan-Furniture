@@ -159,7 +159,7 @@ export function CustomiseFurnitureSection({
 
                 <h2 className="mt-2 font-serif text-[26px] font-medium leading-[1.08] tracking-tight text-[#1A1D1B]">
                   Customise{' '}
-                  <span className="text-[#244237] italic font-normal">Your</span> Furniture
+                  <span className="text-[#244237] font-medium">Your</span> Furniture
                 </h2>
 
                 <p className="mt-1.5 text-[12.5px] text-[#3E4541] leading-[1.42] max-w-[290px]">
@@ -253,7 +253,7 @@ export function CustomiseFurnitureSection({
                   <h2 className="font-serif text-[40px] lg:text-[50px] font-medium leading-[1.06] tracking-tight text-[#1A1D1B]">
                     Customise
                     <span className="block">
-                      <span className="text-[#244237] italic font-normal">Your</span> Furniture
+                      <span className="text-[#244237] font-medium">Your</span> Furniture
                     </span>
                   </h2>
 

@@ -122,7 +122,7 @@ export function FestiveBanner({ onOpenRegister }: FestiveBannerProps) {
               aria-hidden="true"
             />
           </div>
-          <p className="font-serif italic text-[19px] sm:text-[22px] xl:text-[24px] font-medium leading-none text-[#8E4F2F] mt-1">
+          <p className="font-serif text-[19px] sm:text-[22px] xl:text-[24px] font-medium leading-none text-[#8E4F2F] mt-1">
             Home Refresh
           </p>
           <span

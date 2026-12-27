@@ -102,6 +102,17 @@ function groupVisualOptionsBySubGroup(
   return buckets;
 }
 
+function isLightHex(hex?: string): boolean {
+  if (!hex) return true;
+  const clean = hex.trim().replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if ([r, g, b].some((n) => Number.isNaN(n))) return false;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 165;
+}
+
 export function ProductDetailPage({
   product,
   allProducts,
@@ -116,12 +127,24 @@ export function ProductDetailPage({
   onShowToast,
 }: ProductDetailPageProps) {
   const details = PRODUCT_EXTENDED_INFO[product.id];
-  const variantGroups = useMemo(() => getVariantGroupsForProduct(product), [product]);
+  const variantGalleryIds = useMemo(
+    () => new Set(Object.keys(details?.variantGalleries ?? {})),
+    [details?.variantGalleries]
+  );
+  const variantGroups = useMemo(
+    () => getVariantGroupsForProduct(product, variantGalleryIds),
+    [product, variantGalleryIds]
+  );
 
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [previewImageOverride, setPreviewImageOverride] = useState<string | null>(null);
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() =>
-    buildInitialVariants(getVariantGroupsForProduct(product))
+    buildInitialVariants(
+      getVariantGroupsForProduct(
+        product,
+        new Set(Object.keys(PRODUCT_EXTENDED_INFO[product.id]?.variantGalleries ?? {}))
+      )
+    )
   );
   const [quantity, setQuantity] = useState(1);
 
@@ -166,7 +189,14 @@ export function ProductDetailPage({
   useEffect(() => {
     setActiveSlideIdx(0);
     setPreviewImageOverride(null);
-    setSelectedVariants(buildInitialVariants(getVariantGroupsForProduct(product)));
+    setSelectedVariants(
+      buildInitialVariants(
+        getVariantGroupsForProduct(
+          product,
+          new Set(Object.keys(PRODUCT_EXTENDED_INFO[product.id]?.variantGalleries ?? {}))
+        )
+      )
+    );
     setQuantity(1);
     setZoomActive(false);
     setLightboxOpen(false);
@@ -184,14 +214,17 @@ export function ProductDetailPage({
 
   const activeGallery = useMemo(() => {
     if (!details) return [];
+    let slides = details.gallery;
     if (details.variantGalleries) {
       for (const optId of Object.values(selectedVariants)) {
         if (optId && details.variantGalleries[optId]) {
-          return details.variantGalleries[optId];
+          slides = details.variantGalleries[optId];
+          break;
         }
       }
     }
-    return details.gallery;
+    const photosOnly = slides.filter((slide) => slide.type === 'photo');
+    return photosOnly.length > 0 ? photosOnly : slides;
   }, [details, selectedVariants]);
 
   // Keyboard navigation inside lightbox
@@ -246,12 +279,6 @@ export function ProductDetailPage({
     remainingSelectedLabels.length > 0
       ? remainingSelectedLabels.join(' · ')
       : product.sizes[0]?.label || 'Standard';
-
-  const titleVariantSuffix = variantGroups
-    .filter((g) => g.includeInTitle)
-    .map((g) => selectedOptionByGroup[g.id]?.label)
-    .filter((label): label is string => Boolean(label))
-    .join(', ');
 
   const unitPrice = Math.max(4999, product.price + totalDelta);
   const unitCompare = Math.max(unitPrice + 4000, product.compareAtPrice + totalDelta);
@@ -824,11 +851,6 @@ export function ProductDetailPage({
 
               <h1 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-medium text-[#1A1D1B] leading-tight mb-3">
                 {product.name}
-                {titleVariantSuffix && (
-                  <span className="font-normal text-[#4E5551] text-[0.72em] ml-2">
-                    ({titleVariantSuffix})
-                  </span>
-                )}
               </h1>
 
               {/* Verified Rating & Assurance Strip */}
@@ -970,22 +992,14 @@ export function ProductDetailPage({
 
                 const handleSelectVariant = (opt: ProductVariantOption) => {
                   setSelectedVariants((prev) => ({ ...prev, [group.id]: opt.id }));
-                  const nextGallery = details.variantGalleries?.[opt.id] ?? activeGallery;
                   if (details.variantGalleries?.[opt.id]) {
                     setActiveSlideIdx(0);
                     setPreviewImageOverride(null);
                     return;
                   }
-                  if (group.kind === 'visual-cards' && opt.image) {
-                    const matchedIdx = nextGallery.findIndex(
-                      (slide) => slide.type === 'photo' && slide.image === opt.image
-                    );
-                    if (matchedIdx >= 0) {
-                      setActiveSlideIdx(matchedIdx);
-                      setPreviewImageOverride(null);
-                    } else {
-                      setPreviewImageOverride(opt.image);
-                    }
+                  if (group.kind === 'visual-cards') {
+                    // Keep the current studio gallery intact for made-to-order color swatches
+                    setPreviewImageOverride(null);
                   }
                 };
 
@@ -997,27 +1011,30 @@ export function ProductDetailPage({
                 return (
                   <div key={group.id}>
                     <div className="flex items-center justify-between gap-2 text-xs mb-2.5">
-                      <span className="font-semibold text-[#1A1D1B]">
-                        {group.label} :{' '}
-                        <span className="font-normal text-[#4E5551]">{activeOpt?.label}</span>
+                      <span className="inline-flex items-center gap-2 font-semibold text-[#1A1D1B]">
+                        <span>{group.label} :</span>
+                        <span className="inline-flex items-center gap-1.5 font-normal text-[#4E5551]">
+                          {group.kind === 'visual-cards' && activeOpt?.swatch && (
+                            <span
+                              style={{ backgroundColor: activeOpt.swatch }}
+                              className="inline-block w-3 h-3 rounded-sm ring-1 ring-inset ring-black/15 shrink-0"
+                            />
+                          )}
+                          <span>{activeOpt?.label}</span>
+                          {group.kind === 'visual-cards' &&
+                            activeOpt &&
+                            activeOpt.priceDelta !== 0 && (
+                              <span className="text-[11px] font-semibold text-[#244237] tabular-nums">
+                                ({activeOpt.priceDelta > 0 ? '+' : ''}
+                                {formatINR(activeOpt.priceDelta)})
+                              </span>
+                            )}
+                        </span>
                       </span>
-                      {group.showSizeBlueprintLink && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPreviewImageOverride(null);
-                            setActiveSlideIdx(activeGallery.length - 1);
-                          }}
-                          className="inline-flex items-center gap-1 text-[#244237] font-medium hover:underline cursor-pointer shrink-0"
-                        >
-                          <Ruler className="w-3.5 h-3.5" />
-                          Size Blueprint
-                        </button>
-                      )}
                     </div>
 
                     {group.kind === 'visual-cards' ? (
-                      <div className="space-y-3">
+                      <div className="space-y-2.5">
                         {visualBuckets.map((bucket, bucketIdx) => (
                           <div key={bucket.subGroup ?? `bucket-${bucketIdx}`}>
                             {bucket.subGroup && (
@@ -1025,63 +1042,71 @@ export function ProductDetailPage({
                                 {bucket.subGroup}
                               </p>
                             )}
-                            <div className="flex flex-wrap gap-2.5">
+                            <div className="flex flex-wrap gap-2.5 sm:gap-3">
                               {bucket.options.map((opt) => {
                                 const selected = activeOpt?.id === opt.id;
-                                const optionPrice = renderOptionPrice(opt);
+                                const isLight = isLightHex(opt.swatch);
+                                const hasOwnGallery = Boolean(
+                                  details.variantGalleries?.[opt.id]
+                                );
                                 return (
                                   <button
                                     key={opt.id}
                                     type="button"
                                     onClick={() => handleSelectVariant(opt)}
                                     aria-pressed={selected}
-                                    className={`relative w-[92px] sm:w-[104px] rounded-xl p-1.5 flex flex-col items-center text-center transition-all cursor-pointer ${
+                                    aria-label={`${opt.label}${
+                                      opt.priceDelta !== 0
+                                        ? ` (${opt.priceDelta > 0 ? '+' : ''}${formatINR(
+                                            opt.priceDelta
+                                          )})`
+                                        : ''
+                                    }${hasOwnGallery ? ' — studio photos available' : ''}`}
+                                    title={`${opt.label}${
+                                      opt.priceDelta !== 0
+                                        ? ` (${opt.priceDelta > 0 ? '+' : ''}${formatINR(
+                                            opt.priceDelta
+                                          )})`
+                                        : ''
+                                    }${hasOwnGallery ? ' · Photo set' : ''}`}
+                                    style={{ backgroundColor: opt.swatch || '#D6CFC4' }}
+                                    className={`group relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244237] ${
                                       selected
-                                        ? 'border-2 border-[#244237] bg-[#EBF1EE]/30 shadow-2xs'
-                                        : 'border border-[#E6E2DA] bg-white hover:border-[#BEB7AC]'
+                                        ? 'ring-2 ring-[#244237] ring-offset-2 ring-offset-[#FAF9F7] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_4px_10px_rgba(26,29,27,0.14)] scale-[1.03]'
+                                        : 'border border-black/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1px_2px_rgba(0,0,0,0.08)] hover:scale-[1.06] hover:border-[#244237]/60'
                                     }`}
                                   >
                                     {selected && (
-                                      <span className="absolute top-1 right-1 z-10 w-4 h-4 rounded-full bg-[#244237] text-white flex items-center justify-center shadow-xs">
-                                        <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                                      </span>
+                                      <Check
+                                        className={`w-4 h-4 drop-shadow-2xs ${
+                                          isLight ? 'text-[#1A1D1B]' : 'text-white'
+                                        }`}
+                                        strokeWidth={2.75}
+                                      />
                                     )}
-                                    <div className="relative w-full h-[62px] sm:h-[68px] rounded-lg overflow-hidden bg-[#F2EFEA]">
-                                      {opt.image ? (
-                                        <>
-                                          <ResilientImage
-                                            src={opt.image}
-                                            alt={opt.label}
-                                            className="w-full h-full object-cover"
-                                          />
-                                          {opt.swatch && (
-                                            <span
-                                              style={{ backgroundColor: opt.swatch }}
-                                              className="absolute bottom-1 left-1 w-3.5 h-3.5 rounded-full ring-1 ring-white shadow-xs"
-                                            />
-                                          )}
-                                        </>
-                                      ) : (
-                                        <div
-                                          style={{
-                                            backgroundColor: opt.swatch || '#D6CFC4',
-                                          }}
-                                          className="w-full h-full ring-1 ring-inset ring-black/10"
-                                        />
-                                      )}
-                                    </div>
-                                    <span className="mt-1.5 text-[11.5px] leading-tight font-medium text-[#1A1D1B] line-clamp-2 text-center">
-                                      {opt.label}
-                                    </span>
-                                    <span className="mt-0.5 text-[11px] font-semibold text-[#4E5551] tabular-nums">
-                                      {formatINR(optionPrice)}
-                                    </span>
+                                    {!selected && hasOwnGallery && (
+                                      <span
+                                        aria-hidden="true"
+                                        className={`absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full ring-1 ${
+                                          isLight
+                                            ? 'bg-[#1A1D1B]/75 ring-white/70'
+                                            : 'bg-white/90 ring-black/20'
+                                        }`}
+                                      />
+                                    )}
                                   </button>
                                 );
                               })}
                             </div>
                           </div>
                         ))}
+                        <p className="text-[11px] text-[#6C736F] leading-snug">
+                          {activeOpt && !activeOpt.isCustomSwatch
+                            ? details.variantGalleries?.[activeOpt.id]
+                              ? 'Actual studio photos shown for this shade.'
+                              : 'Reference studio shade shown — custom colours crafted to order.'
+                            : 'Made to order in this shade — studio photos show reference finish.'}
+                        </p>
                       </div>
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">

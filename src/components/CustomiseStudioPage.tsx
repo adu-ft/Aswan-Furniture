@@ -587,12 +587,12 @@ export function CustomiseStudioPage({
             {pieceType === 'Sofas' ? (
               <>
                 Customise a sofa that&rsquo;s{' '}
-                <span className="text-[#244237] italic font-normal">uniquely</span> yours.
+                <span className="text-[#244237] font-medium">uniquely</span> yours.
               </>
             ) : (
               <>
                 {activeCategoryConfig?.heroTitleStart}
-                <span className="text-[#244237] italic font-normal">
+                <span className="text-[#244237] font-medium">
                   {activeCategoryConfig?.heroTitleAccent}
                 </span>
                 {activeCategoryConfig?.heroTitleEnd}

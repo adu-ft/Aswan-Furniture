@@ -237,7 +237,7 @@ export function PoliciesPage({
                 <span className="font-semibold tracking-[0.08em] uppercase text-white">
                   {SHOWROOM_INFO.businessName}
                 </span>
-                <span className="italic font-serif text-sm text-[#E6D5B8]">
+                <span className="font-serif text-sm text-[#E6D5B8]">
                   {SHOWROOM_INFO.tagline}
                 </span>
               </div>

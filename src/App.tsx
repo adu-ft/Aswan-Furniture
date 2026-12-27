@@ -408,10 +408,40 @@ export default function App() {
     }
   };
 
+  const inferCustomPieceType = (prefillLabel?: string): string => {
+    const text = `${prefillLabel ?? ''} ${selectedProduct?.name ?? ''}`.toLowerCase();
+    if (
+      selectedProduct?.category === 'Bedroom' ||
+      /\b(bed|beds|headboard|mattress)\b/.test(text)
+    ) {
+      return 'Beds';
+    }
+    if (selectedProduct?.category === 'Dining' || /\bdining\b/.test(text)) {
+      return 'Dining Sets';
+    }
+    if (
+      selectedProduct?.category === 'Storage' ||
+      /\b(wardrobe|sideboard|cabinet|bookshelf|chest|console|storage|tv unit)\b/.test(text)
+    ) {
+      return 'Storage';
+    }
+    if (/\b(coffee table|center table|centre table|study table|desk)\b/.test(text)) {
+      return 'Center Tables';
+    }
+    if (/\b(chair|chairs|recliner|ottoman|pouffe|stool|bench)\b/.test(text)) {
+      return 'Lounge Chairs';
+    }
+    return 'Sofas';
+  };
+
   const handleOpenCustomCraft = (prefillLabel?: string) => {
-    setCustomCraftPreset(null);
-    setCustomCraftSubject(prefillLabel ?? null);
-    setIsCustomCraftOpen(true);
+    setIsCustomCraftOpen(false);
+    handleStartCustomisingPage({
+      pieceType: inferCustomPieceType(prefillLabel),
+      fabric: 'Ivory Bouclé',
+      woodFinish: 'Warm Honey Teak',
+      style: 'Contemporary Fluted',
+    });
   };
 
   const handleStartCustomisingPage = (preset: CustomFurniturePreset) => {
